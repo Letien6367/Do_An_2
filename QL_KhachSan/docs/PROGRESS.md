@@ -18,8 +18,8 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 
 | Task | Chức năng | Cần đạt trước | Trạng thái |
 |---|---|---|---|
-| [T01](tasks/T01.md) · Khởi tạo Laravel, Inertia, ReactJS và Bootstrap | Nền tảng | — | Chưa làm |
-| [T02](tasks/T02.md) · Kết nối và khởi tạo MySQL từ SQL gốc | Nền tảng | T01 | Chưa làm |
+| [T01](tasks/T01.md) · Khởi tạo Laravel, Inertia, ReactJS và Bootstrap | Nền tảng | — | Đạt · [nhật ký](#t01-03122026) |
+| [T02](tasks/T02.md) · Kết nối và khởi tạo MySQL từ SQL gốc | Nền tảng | T01 | Đạt · [nhật ký](#t02-03122026) |
 | [T03](tasks/T03.md) · Dữ liệu mẫu dùng lại được | Nền tảng | T02 | Chưa làm |
 | [T04](tasks/T04.md) · Đăng ký, đăng nhập và đăng xuất | F01 | T03 | Chưa làm |
 | [T05](tasks/T05.md) · Hồ sơ và đặt lại mật khẩu | F01 | T04 | Chưa làm |
@@ -83,4 +83,26 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 
 ## Nhật ký thực hiện
 
-Mỗi lần chạy ghi mã task, ngày, trạng thái, file thay đổi, lệnh kiểm tra, kết quả thực tế và điểm còn vướng. Chưa có task lập trình nào được nghiệm thu.
+### T02 03/12/2026
+
+- Đã thêm lệnh `php artisan hotel:database` và lựa chọn `--testing`. Lệnh tạo schema trống, khóa lần nhập đồng thời, phát hiện cấu trúc có sẵn/nhập dở, kiểm tra bảng/cột và hai hạng thành viên.
+- Đã cấu hình kết nối `mysql` và `mysql_test`, charset utf8mb4, UTC. PHPUnit dùng mysql_test và kiểm tra tên database thực trước khi chạy ca có dữ liệu. Đã đưa ba migration mặc định về `database/migrations` theo yêu cầu. Composer setup gọi `hotel:database` để tạo 20 bảng từ SQL.
+- File thay đổi: `app/Console/Commands/InitializeDatabase.php`, `app/Support/TestDatabase.php`, `config/database.php`, `.env` local, `.env.example`, `phpunit.xml`, `tests/TestCase.php`, `tests/Feature/DatabaseSetupTest.php`, `composer.json`, thư mục migrations, `README.md`, nhật ký và phiếu T02.
+- Đã khởi tạo thành công hai schema trên một MySQL 26.10.0 tạm ở cổng 13308, dùng riêng cho kiểm chứng. `php artisan test` đạt 7 test / 38 assertions, gồm schema 20 bảng, ngưỡng hạng, tên DB/UTC/charset, chạy lại bảo toàn hồ sơ có dấu và emoji, từ chối cấu trúc nhập dở, chặn database phát triển làm test và hồi quy trang chủ.
+- Theo cấu hình đồ án 1, chuyển môi trường local và cấu hình mẫu sang XAMPP (MariaDB 10.4.32) ở cổng 3306. Cập nhật thêm `database/hotel_booking.sql` và `docs/DATABASE_DESIGN.md`. MySQL kiểm tra mảng JSON bằng JSON Schema. MariaDB dùng thủ tục và trigger cho cả thao tác thêm và sửa.
+- Đã chạy `php artisan config:clear`, `php artisan hotel:database` và `php artisan hotel:database --testing`. Hai database mới `quanlykhachsan` và `quanlykhachsan_test` có đủ 20 bảng. Cả hai lệnh khởi tạo chạy lại thành công. Trên XAMPP, `php artisan test` đạt 8 ca với 44 kiểm chứng, bao gồm kiểm tra dữ liệu JSON sai khi thêm và sửa loại phòng. Pint đạt. T02 đã nghiệm thu.
+
+### T01 03/12/2026
+
+- Hoàn thành nền tảng Laravel 12.75.0, Inertia Laravel 2.0.28, Inertia React 2.3.29, React 19.3.1, Bootstrap 5.3.9 và Vite 7.3.8. Tên khách sạn mẫu là An Nhiên; ảnh phòng và lời giới thiệu dùng minh họa.
+- File thay đổi trong T01: `composer.json`, `composer.lock`, `package.json`, `package-lock.json`, `vite.config.js`, `bootstrap/app.php`, `routes/web.php`, `.env.example`, `.env` local, `app/Http/Middleware/HandleInertiaRequests.php`, `resources/views/app.blade.php`, `resources/js/app.jsx`, `resources/js/pages/NguoiDung/TrangChu.jsx`, `resources/css/trang-chu.css`, `resources/images/phong-nghi.jpg`, `tests/Feature/ExampleTest.php`, `README.md`, phiếu T01 và nhật ký này.
+- `composer check-platform-reqs` đạt; `php artisan --version` trả Laravel 12.75.0. `php artisan test` đạt 3 test / 24 assertions, gồm kiểm tra tên trang Inertia và đổi tên từ cấu hình. `npm.cmd run build` thành công.
+- Kiểm tra Chrome headless thật ở 1440px và 390px cho cả Vite dev và bản build. Mở trực tiếp và tải lại trang đều thành công, ảnh tải được, Bootstrap có hiệu lực và giao diện vừa chiều ngang. Không ghi nhận lỗi JavaScript hoặc phản hồi HTTP lỗi trong các lượt này.
+- Đổi tạm APP_NAME trong `.env`, tải lại trang bằng bản build và thấy tên mới; đã khôi phục tên mẫu. Đối chiếu hash trước/sau xác nhận SQL và tài liệu nền tảng được bảo toàn trước khi cập nhật checklist nghiệm thu.
+- Có thể xem tại `http://127.0.0.1:8000` trong phiên hiện tại. README ghi cách khởi động lại khi dừng server. T01 đạt đủ năm tiêu chí; phần MySQL theo T02 đang chờ giao.
+
+- 03/12/2026 · Chuyển sang ba vai trò. Đồng bộ đặc tả, SQL khởi tạo, tài liệu CSDL, các phiếu task và cấu trúc trang React. Lễ tân tiếp nhận công việc buồng phòng; quản trị viên tiếp nhận điều hành kinh doanh.
+
+- 03/12/2026 · Tổ chức giao diện: tạo khung thư mục React theo khu vực và chức năng trong `resources/js/pages`, bố cục chung trong `resources/js/layouts`. Cập nhật quy ước trong `AGENTS.md` và vị trí trang chủ trong T01. Thay đổi này chỉ thiết lập cấu trúc thư mục.
+
+Mỗi lần chạy ghi mã task, ngày, trạng thái, file thay đổi, lệnh kiểm tra, kết quả thực tế và điểm còn vướng. T01 đã được nghiệm thu theo nhật ký phía trên.

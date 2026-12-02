@@ -107,7 +107,7 @@ Lệnh `php artisan hotel:database` khởi tạo kết nối `mysql` cho phát t
 
 Lệnh khởi tạo tạo schema nếu cần và nhập SQL khi schema trống. Khi schema đã đủ bảng và cột theo SQL, lệnh kiểm tra hai hạng rồi kết thúc để giữ các bản ghi hiện có. Nếu phát hiện bảng lạ, thiếu bảng/cột hoặc thiếu hạng, lệnh báo lỗi để người vận hành kiểm tra dữ liệu. MySQL có thể giữ các bảng tạo thành công trước khi một câu DDL bị lỗi; hãy sao lưu và kiểm tra nguyên nhân trước khi tiếp tục nhập.
 
-Các migrations mặc định đã chuyển sang `database/reference-migrations` để tham khảo. `database/hotel_booking.sql` là nguồn cấu trúc cho lần khởi tạo này. `composer setup` cũng sử dụng `hotel:database`. Bộ test T02 dùng transaction cho hồ sơ mẫu và dọn bảng kiểm tra do chính test tạo trong database test.
+Ba migration mặc định của Laravel nằm trong `database/migrations`. Chạy `php artisan migrate` sẽ tạo thêm các bảng mặc định. Để khởi tạo 20 bảng của đồ án từ `database/hotel_booking.sql`, dùng `php artisan hotel:database`. `composer setup` cũng dùng lệnh này. Bộ test T02 dùng transaction cho hồ sơ mẫu và dọn bảng kiểm tra do chính test tạo trong database test.
 
 ```powershell
 composer check-platform-reqs

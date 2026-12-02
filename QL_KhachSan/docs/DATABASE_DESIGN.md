@@ -28,13 +28,13 @@ erDiagram
 
 | Bảng | Dữ liệu và mục đích |
 |---|---|
-| `nguoi_dung` | Tài khoản đăng nhập, mật khẩu đã băm, một vai trò trong năm vai trò khách hàng, lễ tân, buồng phòng, quản lý, quản trị viên. |
+| `nguoi_dung` | Tài khoản đăng nhập, mật khẩu đã băm, một trong ba vai trò `khach_hang`, `le_tan`, `quan_tri_vien`. |
 | `ma_dat_lai_mat_khau` | Mã xác thực đã băm phục vụ đặt lại mật khẩu qua email theo quy ước Laravel. |
 | `khach_hang` | Hồ sơ khách, số điện thoại, hạng hiện tại. Khách tại quầy có thể chưa có tài khoản. Một tài khoản liên kết tối đa một hồ sơ khách. |
 | `hang_thanh_vien` | Tên hạng, ngưỡng số đêm và phần trăm giảm. SQL khởi tạo hạng Thường và VIP. |
 | `loai_phong` | Sức chứa, đơn giá, trạng thái mở bán, danh sách đường dẫn ảnh theo thứ tự hiển thị và danh sách tiện nghi. |
 | `phong` | Số phòng, tầng, loại phòng, trạng thái vệ sinh và trạng thái hoạt động. |
-| `gia_phong_theo_ngay` | Giá riêng của loại phòng cho một ngày. Quản lý có thể áp giá cho nhiều ngày cuối tuần hoặc dịp lễ trong một thao tác. |
+| `gia_phong_theo_ngay` | Giá riêng của loại phòng cho một ngày. Quản trị viên có thể áp giá cho nhiều ngày cuối tuần hoặc dịp lễ trong một thao tác. |
 | `chinh_sach_dat_phong` | Phiên bản điều khoản, hạn hủy miễn phí và phần trăm phí hủy muộn. Khi đổi quy định, thêm phiên bản mới và ngừng áp dụng bản cũ cho đơn mới. |
 | `khuyen_mai` | Mã ưu đãi, thời gian được đặt, mức giảm và giới hạn số lượt dùng. |
 | `phieu_dat_phong` | Mã đơn, chủ đơn, kênh đặt, liên hệ tại thời điểm đặt, yêu cầu, trạng thái, hạn giữ chỗ, hạng và tỷ lệ giảm đã chốt. Mỗi phiếu đã hoàn tất có thể nhận một đánh giá và một phản hồi. |
@@ -107,14 +107,18 @@ Khóa hồ sơ khách trước khi cập nhật hạng, chọn hạng có ngư�
 
 ## Nhập thiết kế vào MySQL
 
-Yêu cầu MySQL từ 8.0.17 để kiểm tra cấu trúc danh sách JSON bằng `JSON_SCHEMA_VALID`. Trong MySQL Workbench, dùng một schema **mới, trống**. Ví dụ, chạy hai lệnh dưới đây nếu chưa có schema tên `quan_ly_khach_san`, chọn schema làm mặc định rồi mở và chạy toàn bộ file `database/hotel_booking.sql`.
+Nếu đã nhập phiên bản năm vai trò, sao lưu dữ liệu và rà soát tài khoản trước khi chuyển đổi. Giữ nguyên ID và các liên kết lịch sử; chuyển `nhan_vien_buong_phong` sang `le_tan`, `quan_ly` sang `quan_tri_vien`, kiểm tra số lượng theo vai trò rồi mới thu hẹp ENUM. Hai phép ánh xạ mở rộng quyền của các tài khoản liên quan. Script khởi tạo bên dưới dành cho database trống.
+
+XAMPP của đồ án dùng MariaDB 10.4.32 và driver Laravel `mysql`. Chạy lệnh Artisan trong README để khởi tạo. MariaDB dùng trigger kiểm tra danh sách ảnh, tiện nghi và tên khách khi thêm hoặc sửa.
+
+Trên MySQL, cần phiên bản từ 8.0.17 để kiểm tra cấu trúc danh sách JSON bằng `JSON_SCHEMA_VALID`. Trong MySQL Workbench, dùng một schema **mới, trống**. Ví dụ, chạy hai lệnh dưới đây nếu chưa có schema tên `quanlykhachsan`, chọn schema làm mặc định rồi mở và chạy toàn bộ file `database/hotel_booking.sql`.
 
 ```sql
-CREATE DATABASE quan_ly_khach_san CHARACTER SET utf8mb4;
-USE quan_ly_khach_san;
+CREATE DATABASE quanlykhachsan CHARACTER SET utf8mb4;
+USE quanlykhachsan;
 ```
 
-Script tạo 20 bảng và khởi tạo hai hạng thành viên. Khi tích hợp Laravel, đặt `DB_DATABASE=quan_ly_khach_san` trong `.env` nếu dùng tên cơ sở dữ liệu ở ví dụ trên.
+Script tạo 20 bảng và khởi tạo hai hạng thành viên. Khi tích hợp Laravel, đặt `DB_DATABASE=quanlykhachsan` trong `.env` nếu dùng tên cơ sở dữ liệu ở ví dụ trên.
 
 ### Ánh xạ với Laravel
 
