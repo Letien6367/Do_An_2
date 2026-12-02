@@ -1,0 +1,86 @@
+# Tiến độ phát triển
+
+Hiện dự án có thiết kế 20 bảng và SQL khởi tạo. Các dòng dưới đây theo dõi phần triển khai ứng dụng. Bắt đầu với [T01](tasks/T01.md). Có thể chạy lần lượt từ T01 đến T42. Cột “Cần đạt trước” cho biết các phụ thuộc trực tiếp nếu chọn task theo chức năng.
+
+## Mẫu lệnh giao cho AI
+
+```text
+Chỉ thực hiện task T01 trong dự án này. Đọc AGENTS.md, docs/PROJECT_SPEC.md,
+docs/DATABASE_DESIGN.md, database/hotel_booking.sql, docs/PROGRESS.md và docs/tasks/T01.md.
+Kiểm tra hiện trạng và phụ thuộc, tóm tắt kế hoạch rồi triển khai đúng phạm vi.
+Chạy từng ca nghiệm thu và các kiểm thử hồi quy liên quan. Cập nhật docs/PROGRESS.md
+với file đã sửa, lệnh đã chạy và kết quả thực tế. Dừng sau T01.
+```
+
+Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục chứa tài liệu này. Trạng thái mỗi dòng là **Chưa làm**, **Đang làm**, **Đạt** hoặc **Bị chặn**. Sau khi chạy task, thêm một mục ở phần nhật ký cuối file và liên kết từ dòng task tới mục đó nếu cần.
+
+## I. Nền tảng, tài khoản và phân quyền
+
+| Task | Chức năng | Cần đạt trước | Trạng thái |
+|---|---|---|---|
+| [T01](tasks/T01.md) · Khởi tạo Laravel, Inertia, ReactJS và Bootstrap | Nền tảng | — | Chưa làm |
+| [T02](tasks/T02.md) · Kết nối và khởi tạo MySQL từ SQL gốc | Nền tảng | T01 | Chưa làm |
+| [T03](tasks/T03.md) · Dữ liệu mẫu dùng lại được | Nền tảng | T02 | Chưa làm |
+| [T04](tasks/T04.md) · Đăng ký, đăng nhập và đăng xuất | F01 | T03 | Chưa làm |
+| [T05](tasks/T05.md) · Hồ sơ và đặt lại mật khẩu | F01 | T04 | Chưa làm |
+| [T06](tasks/T06.md) · Phân quyền và bố cục cho từng vai trò | F01 F08 F09 F12 | T04 | Chưa làm |
+| [T07](tasks/T07.md) · Ghi và tra cứu nhật ký thao tác | F12 | T06 | Chưa làm |
+| [T08](tasks/T08.md) · Quản lý tài khoản nhân viên | F12 | T07 | Chưa làm |
+
+## II. Danh mục, giá và phòng trống
+
+| Task | Chức năng | Cần đạt trước | Trạng thái |
+|---|---|---|---|
+| [T09](tasks/T09.md) · Quản lý danh mục loại phòng | F11 | T07 | Chưa làm |
+| [T10](tasks/T10.md) · Quản lý giá theo ngày và chính sách hủy | F11 | T09 | Chưa làm |
+| [T11](tasks/T11.md) · Quản lý mã giảm giá và hạng thành viên | F06 F11 | T07 | Chưa làm |
+| [T12](tasks/T12.md) · Trang công khai xem loại phòng | F02 | T09, T10 | Chưa làm |
+| [T13](tasks/T13.md) · Tính báo giá từng đêm | F02 F03 F06 | T10, T11 | Chưa làm |
+| [T14](tasks/T14.md) · Truy vấn tồn phòng và quy ước khóa | F02 F03 F08 F09 | T03 | Chưa làm |
+| [T15](tasks/T15.md) · Quản lý phòng vật lý và lịch bảo trì | F09 F11 | T07, T09, T14 | Chưa làm |
+| [T16](tasks/T16.md) · Tìm phòng và xem tổng giá | F02 | T12, T13, T14 | Chưa làm |
+
+## III. Đặt phòng, thu tiền và đổi/hủy
+
+| Task | Chức năng | Cần đạt trước | Trạng thái |
+|---|---|---|---|
+| [T17](tasks/T17.md) · Tạo phiếu đặt nguyên tử và chống gửi trùng | F03 | T07, T13, T14 | Chưa làm |
+| [T18](tasks/T18.md) · Đặt phòng online, chọn trả tiền tại khách sạn | F03 F04 | T05, T06, T16, T17 | Chưa làm |
+| [T19](tasks/T19.md) · Lịch sử và chi tiết đơn của khách | F05 | T18 | Chưa làm |
+| [T20](tasks/T20.md) · Đặt tại quầy và tra cứu hồ sơ khách | F01 F08 F12 | T07, T17, T19 | Chưa làm |
+| [T21](tasks/T21.md) · Giữ chỗ có hạn và tự giải phóng | F03 F04 | T17 | Chưa làm |
+| [T22](tasks/T22.md) · Sổ thu, cọc và hoàn tiền tại quầy | F04 F10 | T07, T20 | Chưa làm |
+| [T23](tasks/T23.md) · Đặt cọc online qua cổng sandbox | F04 | T18, T21, T22 | Chưa làm |
+| [T24](tasks/T24.md) · Khách gửi yêu cầu đổi ngày hoặc hủy | F05 | T19 | Chưa làm |
+| [T25](tasks/T25.md) · Xét duyệt yêu cầu đổi ngày | F05 F08 | T17, T20, T24 | Chưa làm |
+| [T26](tasks/T26.md) · Duyệt hủy và xử lý khách không đến | F04 F05 F08 | T21, T22, T24 | Chưa làm |
+| [T27](tasks/T27.md) · Email xác nhận và hủy đặt phòng | F04 | T18, T23, T26 | Chưa làm |
+
+## IV. Vận hành khách sạn
+
+| Task | Chức năng | Cần đạt trước | Trạng thái |
+|---|---|---|---|
+| [T28](tasks/T28.md) · Bảng lễ tân và sơ đồ phòng | F08 F09 | T06, T15, T20 | Chưa làm |
+| [T29](tasks/T29.md) · Xếp phòng và làm thủ tục nhận phòng | F08 | T17, T28 | Chưa làm |
+| [T30](tasks/T30.md) · Chuyển phòng trong kỳ lưu trú | F08 | T29 | Chưa làm |
+| [T31](tasks/T31.md) · Gia hạn kỳ nghỉ | F08 | T13, T14, T29 | Chưa làm |
+| [T32](tasks/T32.md) · Quản lý danh mục dịch vụ | F10 F11 | T07 | Chưa làm |
+| [T33](tasks/T33.md) · Đặt và ghi nhận sử dụng dịch vụ | F03 F10 | T18, T29, T32 | Chưa làm |
+| [T34](tasks/T34.md) · Trả từng phòng và chốt đêm thực ở | F08 F09 F10 | T22, T26, T29, T33 | Chưa làm |
+| [T35](tasks/T35.md) · Quyết toán và phát hành hóa đơn | F05 F10 | T22, T26, T33, T34 | Chưa làm |
+| [T36](tasks/T36.md) · Tích lũy đêm và hiển thị quyền lợi VIP | F06 | T11, T19, T34 | Chưa làm |
+| [T37](tasks/T37.md) · Phân công dọn phòng và báo hỏng | F09 | T15, T30, T34 | Chưa làm |
+
+## V. Sau lưu trú, báo cáo và nghiệm thu
+
+| Task | Chức năng | Cần đạt trước | Trạng thái |
+|---|---|---|---|
+| [T38](tasks/T38.md) · Đánh giá, phản hồi và đặt lại | F02 F07 | T12, T19, T34 | Chưa làm |
+| [T39](tasks/T39.md) · Email nhắc nhận phòng theo lịch | F04 | T27, T28 | Chưa làm |
+| [T40](tasks/T40.md) · Báo cáo doanh thu và dòng tiền | F13 | T06, T35 | Chưa làm |
+| [T41](tasks/T41.md) · Báo cáo công suất và khách hàng | F13 | T15, T20, T34 | Chưa làm |
+| [T42](tasks/T42.md) · Nghiệm thu tích hợp và hướng dẫn demo | F01 F02 F03 F04 F05 F06 F07 F08 F09 F10 F11 F12 F13 | T08, T23, T25, T27, T31, T35, T36, T37, T38, T39, T40, T41 | Chưa làm |
+
+## Nhật ký thực hiện
+
+Mỗi lần chạy ghi mã task, ngày, trạng thái, file thay đổi, lệnh kiểm tra, kết quả thực tế và điểm còn vướng. Chưa có task lập trình nào được nghiệm thu.
