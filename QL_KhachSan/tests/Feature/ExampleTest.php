@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -12,8 +12,22 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
-        $response = $this->get('/');
+        $this->withoutVite()
+            ->get('/')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('NguoiDung/TrangChu')
+                ->where('appName', config('app.name')));
+    }
 
-        $response->assertStatus(200);
+    public function test_home_page_reads_the_name_from_laravel_configuration(): void
+    {
+        config(['app.name' => 'Khách sạn kiểm thử']);
+
+        $this->withoutVite()
+            ->get('/')
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('NguoiDung/TrangChu')
+                ->where('appName', 'Khách sạn kiểm thử'));
     }
 }

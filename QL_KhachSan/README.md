@@ -1,59 +1,119 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Website đặt phòng và quản lý khách sạn
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Ứng dụng Laravel/PHP, Inertia.js, ReactJS, Bootstrap và MySQL. T01 cung cấp trang chủ tiếng Việt và kết nối dữ liệu từ Laravel đến React. Xem chức năng dự kiến trong [đặc tả](docs/PROJECT_SPEC.md) và trạng thái từng task trong [tiến độ](docs/PROGRESS.md).
 
-## About Laravel
+## Môi trường đã kiểm tra
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Thành phần | Phiên bản |
+|---|---|
+| PHP | 8.2.12 |
+| Laravel | 12.75.0 |
+| Inertia Laravel | 2.0.28 |
+| Inertia React | 2.3.29 |
+| React / React DOM | 19.3.1 |
+| Bootstrap | 5.3.9 |
+| Vite | 7.3.8 |
+| Node.js / npm | 22.20.0 / 10.9.3 |
+| Composer | 2.8.11 |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Các bản cài cụ thể được ghi trong `composer.lock` và `package-lock.json`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Chạy trên Windows
 
-## Learning Laravel
+Mở terminal PowerShell tại thư mục chứa `artisan`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```powershell
+cd D:\hotel-booking\QL_KhachSan
+composer install
+npm.cmd ci
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Với một bản sao mới của dự án, tạo môi trường rồi sinh khóa. Giữ cấu hình môi trường của bản đang làm việc nếu file `.env` đã tồn tại.
 
-## Laravel Sponsors
+```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+    php artisan key:generate
+}
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Đặt `SESSION_DRIVER=file` và `CACHE_STORE=file`. Trang chủ T01 có thể chạy trước khi nhập MySQL. Kết nối và khởi tạo SQL được thực hiện theo [T02](docs/tasks/T02.md).
 
-### Premium Partners
+### Chế độ phát triển
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Chạy hai terminal trong cùng thư mục.
 
-## Contributing
+```powershell
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+npm.cmd run dev -- --host 127.0.0.1
+```
 
-## Code of Conduct
+Mở [trang chủ local](http://127.0.0.1:8000). Vite cập nhật trang khi sửa JSX hoặc CSS. Nhấn Ctrl+C tại terminal để kết thúc.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Chạy bằng bản build
 
-## Security Vulnerabilities
+Dừng Vite rồi chạy:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```powershell
+npm.cmd run build
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-## License
+Nếu Vite bị đóng đột ngột và file `public/hot` còn lại, kiểm tra Vite đã dừng rồi xóa file này bằng `Remove-Item -LiteralPath public/hot`. Laravel dùng `public/build/manifest.json` để tải JS/CSS đã build.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Các file của trang chủ
+
+- `routes/web.php` truyền `appName` từ `config('app.name')`.
+- `app/Http/Middleware/HandleInertiaRequests.php` nối Inertia vào nhóm route web.
+- `resources/views/app.blade.php` là HTML gốc.
+- `resources/js/app.jsx` khởi chạy React và tìm trang trong thư mục con.
+- `resources/js/pages/NguoiDung/TrangChu.jsx` là màn hình trang chủ.
+- `resources/css/trang-chu.css` bổ sung kiểu trình bày trên Bootstrap.
+- `resources/images/phong-nghi.jpg` là ảnh minh họa lưu trong dự án.
+
+Tên mẫu là **Khách sạn An Nhiên**. Đổi `APP_NAME` trong `.env`, chạy `php artisan config:clear` nếu đã cache cấu hình, rồi tải lại trang. Tên trên đầu trang, tiêu đề trình duyệt và lời chào nhận từ Laravel.
+
+Ảnh minh họa được tải từ [Unsplash](https://images.unsplash.com/photo-1611892440504-42a792e24d32). Trang dùng font DM Sans và Playfair Display từ Google Fonts, có font hệ thống dự phòng khi mất kết nối.
+
+## Kiểm tra
+
+### Khởi tạo MySQL
+
+Máy này dùng MariaDB của XAMPP tại `127.0.0.1:3306` qua driver `mysql`. Khi chạy local theo đồ án 1, dùng tài khoản `root` và để trống `DB_PASSWORD`.
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=quanlykhachsan
+DB_TEST_DATABASE=quanlykhachsan_test
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Sau khi lưu `.env` và bật MySQL trong XAMPP, chạy các lệnh trong thư mục chứa `artisan`.
+
+```powershell
+php artisan config:clear
+php artisan hotel:database
+php artisan hotel:database --testing
+php artisan test
+```
+
+Lệnh `php artisan hotel:database` khởi tạo kết nối `mysql` cho phát triển. Lệnh có `--testing` dùng kết nối `mysql_test`. Cả hai hỗ trợ MySQL từ 8.0.17 và MariaDB của XAMPP 10.4.32, dùng charset utf8mb4 và múi giờ kết nối UTC. Database test phải có hậu tố `_test` và tên khác database phát triển. Bộ test kiểm tra kết nối thực tế trước khi chạy các ca làm việc với dữ liệu.
+
+Lệnh khởi tạo tạo schema nếu cần và nhập SQL khi schema trống. Khi schema đã đủ bảng và cột theo SQL, lệnh kiểm tra hai hạng rồi kết thúc để giữ các bản ghi hiện có. Nếu phát hiện bảng lạ, thiếu bảng/cột hoặc thiếu hạng, lệnh báo lỗi để người vận hành kiểm tra dữ liệu. MySQL có thể giữ các bảng tạo thành công trước khi một câu DDL bị lỗi; hãy sao lưu và kiểm tra nguyên nhân trước khi tiếp tục nhập.
+
+Các migrations mặc định đã chuyển sang `database/reference-migrations` để tham khảo. `database/hotel_booking.sql` là nguồn cấu trúc cho lần khởi tạo này. `composer setup` cũng sử dụng `hotel:database`. Bộ test T02 dùng transaction cho hồ sơ mẫu và dọn bảng kiểm tra do chính test tạo trong database test.
+
+```powershell
+composer check-platform-reqs
+php artisan --version
+php artisan test
+npm.cmd run build
+```
+
+Kiểm tra trang bằng trình duyệt ở kích thước máy tính và điện thoại, mở trực tiếp và tải lại khi Vite đã dừng. Test trang chủ xác minh đúng tên component Inertia và tên ứng dụng từ cấu hình. Nhật ký T01 trong `docs/PROGRESS.md` ghi kết quả nghiệm thu.

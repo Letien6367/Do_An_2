@@ -1,4 +1,4 @@
--- Chạy trong cơ sở dữ liệu MySQL mới, trống (ví dụ: quan_ly_khach_san). Dùng utf8mb4 cho kết nối.
+-- Chạy trong cơ sở dữ liệu MySQL mới, trống (ví dụ: quanlykhachsan). Dùng utf8mb4 cho kết nối.
 SET NAMES utf8mb4;
 
 CREATE TABLE hang_thanh_vien (
@@ -20,7 +20,7 @@ CREATE TABLE nguoi_dung (
     email_verified_at TIMESTAMP NULL,
     password VARCHAR(255) NOT NULL,
     remember_token VARCHAR(100),
-    vai_tro ENUM('khach_hang','le_tan','nhan_vien_buong_phong','quan_ly','quan_tri_vien') NOT NULL DEFAULT 'khach_hang',
+    vai_tro ENUM('khach_hang','le_tan','quan_tri_vien') NOT NULL DEFAULT 'khach_hang',
     dang_hoat_dong BOOLEAN NOT NULL DEFAULT TRUE,
     thoi_diem_tao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     thoi_diem_cap_nhat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -51,8 +51,8 @@ CREATE TABLE loai_phong (
     mo_ta TEXT,
     danh_sach_anh JSON NOT NULL DEFAULT (JSON_ARRAY()),
     tien_nghi JSON NOT NULL DEFAULT (JSON_ARRAY()),
-    CHECK (JSON_SCHEMA_VALID('{"type":"array","items":{"type":"string","minLength":1,"maxLength":500}}', danh_sach_anh)),
-    CHECK (JSON_SCHEMA_VALID('{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":100}}', tien_nghi)),
+    /*!80017 CHECK (JSON_SCHEMA_VALID('{"type":"array","items":{"type":"string","minLength":1,"maxLength":500}}', danh_sach_anh)), */
+    /*!80017 CHECK (JSON_SCHEMA_VALID('{"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1,"maxLength":100}}', tien_nghi)), */
     so_khach_toi_da SMALLINT UNSIGNED NOT NULL,
     gia_co_ban DECIMAL(14,0) NOT NULL,
     dang_hoat_dong BOOLEAN NOT NULL DEFAULT TRUE,
@@ -154,7 +154,7 @@ CREATE TABLE chi_tiet_dat_phong (
     ngay_tra_phong DATE NOT NULL,
     so_khach SMALLINT UNSIGNED NOT NULL,
     danh_sach_khach JSON NOT NULL DEFAULT (JSON_ARRAY()),
-    CHECK (JSON_SCHEMA_VALID('{"type":"array","items":{"type":"string","minLength":1,"maxLength":150}}', danh_sach_khach)),
+    /*!80017 CHECK (JSON_SCHEMA_VALID('{"type":"array","items":{"type":"string","minLength":1,"maxLength":150}}', danh_sach_khach)), */
     CHECK (JSON_LENGTH(danh_sach_khach) <= so_khach),
     thoi_diem_nhan_phong DATETIME NULL,
     thoi_diem_tra_phong DATETIME NULL,
@@ -320,3 +320,54 @@ CREATE TABLE nhat_ky_thao_tac (
     FOREIGN KEY (nguoi_thuc_hien_id) REFERENCES nguoi_dung(id),
     FOREIGN KEY (phieu_dat_phong_id) REFERENCES phieu_dat_phong(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DELIMITER $$
+
+/*M!100400 CREATE PROCEDURE kiem_tra_danh_sach(IN danh_sach LONGTEXT CHARACTER SET utf8mb4, IN do_dai INT, IN duy_nhat BOOLEAN)
+BEGIN
+    DECLARE i INT DEFAULT 0;
+    DECLARE gia_tri LONGTEXT CHARACTER SET utf8mb4;
+    DECLARE da_gap LONGTEXT CHARACTER SET utf8mb4 DEFAULT '[]';
+
+    IF JSON_VALID(danh_sach) <> 1 OR JSON_TYPE(danh_sach) <> 'ARRAY' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Danh sach phai la mang JSON';
+    END IF;
+
+    WHILE i < JSON_LENGTH(danh_sach) DO
+        SET gia_tri = JSON_EXTRACT(danh_sach, CONCAT('$[', i, ']'));
+        IF JSON_TYPE(gia_tri) <> 'STRING' OR CHAR_LENGTH(JSON_UNQUOTE(gia_tri)) NOT BETWEEN 1 AND do_dai THEN
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Phan tu trong danh sach khong hop le';
+        END IF;
+        IF duy_nhat THEN
+            IF JSON_CONTAINS(da_gap, JSON_QUOTE(JSON_UNQUOTE(gia_tri))) THEN
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Danh sach co phan tu trung';
+            END IF;
+            SET da_gap = JSON_ARRAY_APPEND(da_gap, '$', JSON_UNQUOTE(gia_tri));
+        END IF;
+        SET i = i + 1;
+    END WHILE;
+END */$$
+
+/*M!100400 CREATE TRIGGER loai_phong_insert_json BEFORE INSERT ON loai_phong
+FOR EACH ROW
+BEGIN
+    CALL kiem_tra_danh_sach(NEW.danh_sach_anh, 500, FALSE);
+    CALL kiem_tra_danh_sach(NEW.tien_nghi, 100, TRUE);
+END */$$
+
+/*M!100400 CREATE TRIGGER chi_tiet_dat_phong_insert_json BEFORE INSERT ON chi_tiet_dat_phong
+FOR EACH ROW
+CALL kiem_tra_danh_sach(NEW.danh_sach_khach, 150, FALSE) */$$
+
+/*M!100400 CREATE TRIGGER loai_phong_update_json BEFORE UPDATE ON loai_phong
+FOR EACH ROW
+BEGIN
+    CALL kiem_tra_danh_sach(NEW.danh_sach_anh, 500, FALSE);
+    CALL kiem_tra_danh_sach(NEW.tien_nghi, 100, TRUE);
+END */$$
+
+/*M!100400 CREATE TRIGGER chi_tiet_dat_phong_update_json BEFORE UPDATE ON chi_tiet_dat_phong
+FOR EACH ROW
+CALL kiem_tra_danh_sach(NEW.danh_sach_khach, 150, FALSE) */$$
+
+DELIMITER ;
