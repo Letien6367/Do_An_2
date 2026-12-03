@@ -17,6 +17,10 @@ class HandleInertiaRequests extends Middleware
             'appName' => config('app.name'),
             'auth' => ['user' => $request->user()?->only('id', 'ten', 'vai_tro')],
             'quyen' => [
+                'capNhatDonPhong' => Gate::allows('cap_nhat_don_phong'),
+                'phong' => Gate::allows('quan_ly_phong'),
+                'khuyenMai' => Gate::allows('quan_ly_khuyen_mai'),
+                'hangThanhVien' => Gate::allows('quan_ly_hang_thanh_vien'),
                 'xemHoSo' => Gate::allows('xem_ho_so'),
                 'leTan' => Gate::allows('truy_cap_le_tan'),
                 'quanTri' => Gate::allows('truy_cap_quan_tri'),

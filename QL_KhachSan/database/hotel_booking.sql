@@ -1,5 +1,5 @@
 -- Chạy trong cơ sở dữ liệu MySQL mới, trống (ví dụ: quanlykhachsan). Dùng utf8mb4 cho kết nối.
-SET NAMES utf8mb4;
+SET NAMES utf8mb4;  
 
 CREATE TABLE hang_thanh_vien (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

@@ -1,5 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
+import AnhPhong from '../../../components/AnhPhong';
 import TruongNhap from '../../../components/TruongNhap';
 
 export default function BieuMau({ loaiPhong }) {
@@ -21,9 +22,11 @@ export default function BieuMau({ loaiPhong }) {
     }
     return (
         <NhanVienLayout title={loaiPhong ? 'Chỉnh sửa loại phòng' : 'Thêm loại phòng'}>
-            <form onSubmit={submit} noValidate>
+            <form onSubmit={submit} noValidate aria-busy={form.processing}>
+                <fieldset disabled={form.processing}>
                 <div className="row gx-4">
-                    <div className="col-lg-6">
+                    <div className="col-lg-6 photo-column">
+                        <h2 className="h5 mb-4">Thông tin phòng nghỉ</h2>
                         <TruongNhap name="ma" label="Mã loại phòng" value={form.data.ma} onChange={e => form.setData('ma', e.target.value)} error={form.errors.ma} />
                         <TruongNhap name="ten" label="Tên loại phòng" value={form.data.ten} onChange={e => form.setData('ten', e.target.value)} error={form.errors.ten} />
                         <TruongNhap name="so_khach_toi_da" label="Sức chứa (khách)" type="number" min="1" value={form.data.so_khach_toi_da}
@@ -31,8 +34,9 @@ export default function BieuMau({ loaiPhong }) {
                         <TruongNhap name="gia_co_ban" label="Giá cơ bản mỗi đêm (VND)" type="number" min="0" step="1" value={form.data.gia_co_ban}
                             onChange={e => form.setData('gia_co_ban', e.target.value)} error={form.errors.gia_co_ban} />
                         <label className="form-label" htmlFor="mo_ta">Mô tả</label>
-                        <textarea id="mo_ta" className="form-control mb-3" rows="4" value={form.data.mo_ta} onChange={e => form.setData('mo_ta', e.target.value)} />
-                        {form.errors.mo_ta && <p className="text-danger" role="alert">{form.errors.mo_ta}</p>}
+                        <textarea id="mo_ta" aria-invalid={Boolean(form.errors.mo_ta)} aria-describedby={form.errors.mo_ta ? 'mo_ta-error' : undefined} className="form-control mb-3" rows="4" value={form.data.mo_ta} onChange={e => form.setData('mo_ta', e.target.value)} />
+                        {form.errors.mo_ta && <p id="mo_ta-error" className="text-danger" role="alert">{form.errors.mo_ta}</p>}
+                        <h2 className="h5 mt-4">Tiện nghi</h2>
                         <label className="form-label" htmlFor="tien_nghi">Tiện nghi (mỗi dòng một tiện nghi)</label>
                         <textarea id="tien_nghi" className="form-control mb-3" rows="4" value={form.data.tien_nghi.join('\n')}
                             onChange={e => form.setData('tien_nghi', e.target.value === '' ? [] : e.target.value.split('\n'))} />
@@ -44,11 +48,11 @@ export default function BieuMau({ loaiPhong }) {
                         <h2 className="h5">Bộ ảnh</h2>
                         <p className="text-secondary">Ảnh đầu tiên dùng làm ảnh đại diện. Nhập URL ảnh bắt đầu bằng https hoặc http.</p>
                         {form.data.danh_sach_anh.map((url, index) => (
-                            <div key={index} className="border rounded p-3 mb-3">
+                            <div key={index} className="photo-editor border rounded p-3 mb-3">
                                 <TruongNhap name={`anh_${index}`} label={`URL ảnh ${index + 1}`} type="url" value={url}
                                     onChange={e => form.setData('danh_sach_anh', form.data.danh_sach_anh.map((value, i) => i === index ? e.target.value : value))}
                                     error={form.errors[`danh_sach_anh.${index}`]} />
-                                {url.startsWith('http') && <img src={url} alt={`Xem trước ảnh ${index + 1}`} className="img-fluid mb-3" style={{ maxHeight: 150 }} referrerPolicy="no-referrer" />}
+                                {url.startsWith('http') && <AnhPhong src={url} alt={`Xem trước ảnh ${index + 1}`} className="img-fluid mb-3" style={{ maxHeight: 150 }} referrerPolicy="no-referrer" />}
                                 <div className="d-flex gap-2 flex-wrap">
                                     <button type="button" className="btn btn-outline-secondary btn-sm" disabled={index === 0} onClick={() => move(index, -1)}>Lên</button>
                                     <button type="button" className="btn btn-outline-secondary btn-sm" disabled={index === form.data.danh_sach_anh.length - 1} onClick={() => move(index, 1)}>Xuống</button>
@@ -60,10 +64,11 @@ export default function BieuMau({ loaiPhong }) {
                         <button type="button" className="btn btn-outline-success mb-4" onClick={() => form.setData('danh_sach_anh', [...form.data.danh_sach_anh, ''])}>Thêm ảnh</button>
                     </div>
                 </div>
-                <div className="d-flex flex-wrap gap-3 align-items-center">
-                    <button className="btn btn-success" disabled={form.processing}>Lưu loại phòng</button>
+                <div className="form-actions">
+                    <button className="btn btn-success" disabled={form.processing}>{form.processing ? 'Đang lưu…' : 'Lưu loại phòng'}</button>
                     <Link href="/quan-tri/loai-phong">Quay lại danh sách</Link>
                 </div>
+                </fieldset>
             </form>
         </NhanVienLayout>
     );

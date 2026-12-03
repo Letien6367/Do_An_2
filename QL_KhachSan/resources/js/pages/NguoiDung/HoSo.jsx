@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import NguoiDungLayout from '../../layouts/NguoiDungLayout';
 import TruongNhap from '../../components/TruongNhap';
 
@@ -12,12 +12,13 @@ export default function HoSo({ hoSo }) {
 
     return (
         <NguoiDungLayout title="Hồ sơ của tôi">
-            <form onSubmit={submit} noValidate>
+            <p>Bạn đã đặt phòng tại quầy? <Link href="/ho-so/nhan-phieu-tai-quay">Nhận lịch sử đặt vào tài khoản</Link></p>
+            <form onSubmit={submit} noValidate aria-busy={form.processing}>
                 <TruongNhap name="ten" label="Họ và tên" autoComplete="name" required
                     value={form.data.ten} onChange={e => form.setData('ten', e.target.value)} error={form.errors.ten} />
                 <TruongNhap name="email" label="Email" type="email" autoComplete="email" required
                     value={form.data.email} onChange={e => form.setData('email', e.target.value)} error={form.errors.email} />
-                <TruongNhap name="so_dien_thoai" label="Số điện thoại" type="tel" autoComplete="tel"
+                <TruongNhap name="so_dien_thoai" label="Số điện thoại" placeholder="Nhập số điện thoại liên hệ" type="tel" autoComplete="tel"
                     value={form.data.so_dien_thoai} onChange={e => form.setData('so_dien_thoai', e.target.value)}
                     error={form.errors.so_dien_thoai} />
                 {(form.data.email !== hoSo.email || form.errors.current_password) && (

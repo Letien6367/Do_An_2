@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\CongViecPhong;
+use App\Models\LoaiPhong;
 use App\Models\User;
+use App\Services\NhatKyThaoTac;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -14,6 +16,32 @@ use Tests\TestCase;
 class PhanQuyenTest extends TestCase
 {
     use DatabaseTransactions;
+
+    public function test_admin_dashboard_uses_real_counts_and_exposes_only_activity_metadata(): void
+    {
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
+        User::factory()->create(['vai_tro' => 'le_tan', 'dang_hoat_dong' => false]);
+        LoaiPhong::create([
+            'ma' => 'UI-SUMMARY', 'ten' => 'Phòng tổng quan', 'so_khach_toi_da' => 2,
+            'gia_co_ban' => 700000, 'danh_sach_anh' => [], 'tien_nghi' => [], 'dang_hoat_dong' => false,
+        ]);
+        for ($index = 0; $index < 6; $index++) {
+            app(NhatKyThaoTac::class)->ghi('cap_nhat_ho_so', 'nguoi_dung', $admin->id,
+                $admin->id, [], ['email' => 'private@example.com']);
+        }
+
+        $this->withoutVite()->actingAs($admin)->get('/quan-tri')->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('tongQuan.loai_phong', DB::table('loai_phong')->count())
+                ->where('tongQuan.dang_mo_ban', DB::table('loai_phong')->where('dang_hoat_dong', true)->count())
+                ->where('tongQuan.nhan_vien', User::whereIn('vai_tro', ['quan_tri_vien', 'le_tan'])
+                    ->where('dang_hoat_dong', true)->count())
+                ->has('hoatDong', 5)
+                ->has('hoatDong.0', fn (Assert $log) => $log
+                    ->has('id')->has('thoi_diem_tao')
+                    ->where('hanh_dong', 'cap_nhat_ho_so')->where('nguoi_thuc_hien', $admin->ten))
+                ->missing('auth.user.password'));
+    }
 
     public function test_role_pages_enforce_access_and_share_navigation_permissions(): void
     {

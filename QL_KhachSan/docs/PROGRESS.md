@@ -33,11 +33,11 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 |---|---|---|---|
 | [T09](tasks/T09.md) · Quản lý danh mục loại phòng | F11 | T07 | Đạt · [nhật ký](#t09-03122026) |
 | [T10](tasks/T10.md) · Quản lý giá theo ngày và chính sách hủy | F11 | T09 | Đạt · [nhật ký](#t10-03122026) |
-| [T11](tasks/T11.md) · Quản lý mã giảm giá và hạng thành viên | F06 F11 | T07 | Chưa làm |
-| [T12](tasks/T12.md) · Trang công khai xem loại phòng | F02 | T09, T10 | Chưa làm |
-| [T13](tasks/T13.md) · Tính báo giá từng đêm | F02 F03 F06 | T10, T11 | Chưa làm |
-| [T14](tasks/T14.md) · Truy vấn tồn phòng và quy ước khóa | F02 F03 F08 F09 | T03 | Chưa làm |
-| [T15](tasks/T15.md) · Quản lý phòng vật lý và lịch bảo trì | F09 F11 | T07, T09, T14 | Chưa làm |
+| [T11](tasks/T11.md) · Quản lý mã giảm giá và hạng thành viên | F06 F11 | T07 | Đạt · [nhật ký](#t11-03122026) |
+| [T12](tasks/T12.md) · Trang công khai xem loại phòng | F02 | T09, T10 | Đạt · [nhật ký](#t12-03122026) |
+| [T13](tasks/T13.md) · Tính báo giá từng đêm | F02 F03 F06 | T10, T11 | Đạt · [nhật ký](#t13-03122026) |
+| [T14](tasks/T14.md) · Truy vấn tồn phòng và quy ước khóa | F02 F03 F08 F09 | T03 | Đạt · [nhật ký](#t14-03122026) |
+| [T15](tasks/T15.md) · Quản lý phòng vật lý và lịch bảo trì | F09 F11 | T07, T09, T14 | Đạt · [nhật ký](#t15-03122026) |
 | [T16](tasks/T16.md) · Tìm phòng và xem tổng giá | F02 | T12, T13, T14 | Chưa làm |
 
 ## III. Đặt phòng, thu tiền và đổi/hủy
@@ -180,3 +180,135 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 - 03/12/2026 · Tổ chức giao diện: tạo khung thư mục React theo khu vực và chức năng trong `resources/js/pages`, bố cục chung trong `resources/js/layouts`. Cập nhật quy ước trong `AGENTS.md` và vị trí trang chủ trong T01. Thay đổi này chỉ thiết lập cấu trúc thư mục.
 
 Mỗi lần chạy ghi mã task, ngày, trạng thái, file thay đổi, lệnh kiểm tra, kết quả thực tế và điểm còn vướng. T01 đã được nghiệm thu theo nhật ký phía trên.
+
+### UI 03/12/2026 · Thiết kế lại toàn bộ màn hình hiện có
+
+Trạng thái **Đạt** cho UI-01 đến UI-08 trong kế hoạch giao diện được duyệt. Phạm vi áp dụng gồm các màn hình của T01–T10. Các màn danh mục công khai, tìm phòng, đặt phòng, lịch sử, vận hành tại quầy và báo cáo được phát triển cùng các task nghiệp vụ T11–T42.
+
+| Phần việc | Kết quả |
+|---|---|
+| UI-01 · Thành phần dùng chung | Đồng bộ màu xanh rừng, Inter và Playfair Display, nút, form, lỗi, nhãn trạng thái, phân trang và phản hồi đang lưu. Có hiện/ẩn mật khẩu, ảnh dự phòng khi thiếu hoặc tải lỗi. |
+| UI-02 · Trang chủ | Ảnh lớn, phần giới thiệu không gian, bộ ảnh mở bằng hộp thoại có thể đóng bằng Escape, liên kết tài khoản theo vai trò. Bổ sung ảnh sân vườn minh họa tạo bằng ImageGen, đóng gói JPEG 518 KB. |
+| UI-03 · Tài khoản và hồ sơ | Bố cục ảnh và biểu mẫu cho bốn trang xác thực, hồ sơ có khu vực thông tin cá nhân riêng. Lỗi và thông báo dùng chung cách trình bày. |
+| UI-04 · Khu vực làm việc | Menu theo nhóm kinh doanh/hệ thống, đánh dấu trang hiện tại, thu gọn trên điện thoại. Tổng quan quản trị có số liệu thật về loại phòng, loại đang bán và nhân viên hoạt động, ba lối tắt và năm sự kiện mới nhất. Trang lễ tân hiển thị tài khoản làm việc và lối về trang khách sạn. |
+| UI-05 · Loại phòng | Bộ lọc, số kết quả, giá căn phải, ảnh dự phòng và trạng thái mở bán. Màn hình điện thoại dùng thẻ. Form tổ chức lại thông tin, tiện nghi và bộ ảnh. |
+| UI-06 · Nhân viên và nhật ký | Tên/email nhóm chung, trạng thái dễ đọc, form có thông tin và bảo mật. Nhật ký có tên hành động tiếng Việt và phần mở rộng nội dung trước/sau. |
+| UI-07 · Giá và chính sách | Cột thiết lập giá, vùng xem trước riêng và danh sách giá đã lưu. Ngày trong tuần chọn bằng các ô có nhãn. Chính sách hiện hành nằm đầu trang kể cả khi phân trang lịch sử, bên dưới có form xuất bản và các phiên bản mở rộng được. |
+| UI-08 · Nghiệm thu | Build đạt, 48 test Laravel với 677 assertions đạt, Pint và git diff --check đạt. Chrome được kiểm tra tại 1440, 768, 390 và 360 px cho cả ba vai trò. |
+
+Các file thay đổi trong đợt giao diện này gồm
+
+- Bố cục và thành phần trong `resources/js/layouts/{TaiKhoanLayout,NguoiDungLayout,NhanVienLayout}.jsx`, `resources/js/components/{ThuongHieu,DauTrang,ChanTrang,DieuHuongTaiKhoan,TruongNhap,AnhPhong,PhanTrang}.jsx`, `resources/js/nhatKy.js` và `resources/css/trang-chu.css`.
+- Các trang `resources/js/pages/NguoiDung/{TrangChu,HoSo}.jsx`, `resources/js/pages/LeTan/TrangChu.jsx`, `resources/js/pages/QuanTri/TrangChu.jsx`, các trang `DanhSach.jsx` trong `QuanTri/{LoaiPhong,NhanVien,NhatKy,GiaPhong,ChinhSach}` và các trang `BieuMau.jsx` trong `QuanTri/{LoaiPhong,NhanVien}`.
+- Ảnh mới `resources/images/san-vuon.jpg`.
+- Tích hợp dữ liệu hiển thị tại `app/Http/Controllers/{KhuVucController,ChinhSachController}.php`. Kiểm thử tổng quan bằng dữ liệu thật và giới hạn trường của nhật ký tại `tests/Feature/PhanQuyenTest.php`.
+- Nhật ký nghiệm thu trong `docs/PROGRESS.md`.
+
+Đã chạy `npm.cmd run build`, `php artisan test`, `vendor/bin/pint --test` cho các file PHP có sửa và `git diff --check`. Chrome kiểm tra điều hướng theo quyền, thẻ danh sách trên điện thoại, trường mật khẩu, bộ ảnh, biểu mẫu lỗi, danh sách rỗng, ảnh URL lỗi, xem trước giá và khóa nút áp giá khi thay điều kiện. Kiểm tra phím Tab, Space, Escape và chế độ giảm chuyển động trên bản build cuối.
+
+Các lượt lưu qua trình duyệt sử dụng server riêng ở cổng 8001 với database `quanlykhachsan_test`. Đã thử thêm/sửa loại phòng, áp giá hai ngày, tạo nhân viên, xuất bản chính sách, mở nhật ký, đăng ký khách, lưu hồ sơ và đặt lại mật khẩu từ liên kết thử nghiệm rồi đăng nhập bằng mật khẩu mới. Đã xóa dữ liệu tạm, đối chiếu số dòng các bảng về trạng thái ban đầu và dừng server kiểm thử. Bộ test Laravel cuối cùng chạy thành công sau khi dọn dữ liệu thử.
+
+Có thể mở bản giao diện tại `http://127.0.0.1:8000`. Các ảnh phòng và sân vườn được trình bày là hình minh họa cho đồ án.
+
+### T11 03/12/2026
+
+Trạng thái **Đạt**. Thêm màn Mã giảm giá và Hạng thành viên trong menu kinh doanh của quản trị.
+
+- Khuyến mãi có danh sách, tìm mã, lọc kích hoạt, phân trang, thêm và chỉnh sửa. Chuẩn hóa mã in hoa, chặn trùng, ngày kết thúc trước ngày bắt đầu, phần trăm ngoài khoảng (0, 100], quá hai chữ số thập phân và giới hạn lượt sai. Giới hạn để trống được lưu NULL để biểu diễn không giới hạn.
+- Hạng Thường và VIP được tra theo mã THUONG/VIP, cập nhật ngưỡng và tỷ lệ trong một transaction khóa các hạng theo ID. Hạng Thường bắt đầu từ 0 đêm, VIP tối thiểu 1 đêm. Mã và ID hạng ổn định. Hai cấu hình được kiểm tra và lưu cùng nhau.
+- Quy định hiệu lực được hiển thị trên giao diện. Tỷ lệ mới dùng cho báo giá/xác nhận đơn mới. Ngưỡng mới được dùng khi xét hạng sau hoàn tất lưu trú theo nghiệp vụ T36. Giá và khoản giảm của phiếu, đêm lưu trú đã chốt tiếp tục đọc bản chụp trong đơn.
+- Hai quyền mới chỉ cấp quản trị viên. Middleware, Form Request và menu dùng cùng quyền. Thao tác tạo/sửa mã và đổi hạng ghi nhật ký trong cùng transaction.
+- Đã chạy npm.cmd run build thành công, php artisan test đạt 52 test / 755 assertions. Các ca mới gồm tạo/sửa/lọc mã, giới hạn NULL và hữu hạn, mã trùng, ngày ngược/ngày không tồn tại, giảm quá 100%/0/quá độ chính xác, ngưỡng trùng hoặc sai, quyền khách/lễ tân trên các route, snapshot tỷ lệ và số tiền đêm cũ, rollback cấu hình khi nhật ký lỗi.
+- Chrome thực tế ở 1440 px và 390 px đạt với trạng thái trống, có dữ liệu, lỗi nhập, tạo và sửa mã, bật/tắt, lưu rồi tải lại cấu hình VIP. Các lượt lưu chạy server cổng 8001 trên quanlykhachsan_test. Dữ liệu tạm đã dọn, cấu hình hạng thử đã khôi phục và server kiểm thử đã dừng.
+
+File mới gồm app/Models/KhuyenMai.php, app/Models/HangThanhVien.php, app/Http/Requests/KhuyenMaiRequest.php, app/Http/Requests/HangThanhVienRequest.php, app/Http/Controllers/KhuyenMaiController.php, app/Http/Controllers/HangThanhVienController.php, resources/js/pages/QuanTri/KhuyenMai/DanhSach.jsx, resources/js/pages/QuanTri/KhuyenMai/BieuMau.jsx, resources/js/pages/QuanTri/HangThanhVien/DanhSach.jsx và tests/Feature/KhuyenMaiHangTest.php.
+
+File tích hợp gồm config/phan_quyen.php, routes/web.php, app/Http/Middleware/HandleInertiaRequests.php, resources/js/layouts/NhanVienLayout.jsx, resources/js/nhatKy.js, docs/tasks/T11.md và docs/PROGRESS.md.
+
+Mở /quan-tri/khuyen-mai và /quan-tri/hang-thanh-vien bằng tài khoản quản trị để kiểm tra. Phiếu T11 đã đạt đủ ba tiêu chí nghiệm thu.
+
+### T12 03/12/2026
+
+Trạng thái **Đạt**. Trang /phong và /phong/{id} đọc danh mục MySQL, hiển thị giá cơ bản tham khảo, bộ ảnh, mô tả, sức chứa, tiện nghi, điều khoản hủy hiện hành và giờ lưu trú theo Asia/Ho_Chi_Minh. Loại ngừng bán bị ẩn và trả 404 khi mở trực tiếp. Danh sách trống và ảnh thiếu/lỗi có thông báo. Liên kết Phòng nghỉ nằm trong đầu trang chung, gồm cả trang chủ.
+
+Chọn giờ mặc định nhận từ 14:00 và trả trước 12:00 tại config/khach_san.php. Đây là cấu hình ứng dụng có thể điều chỉnh theo khách sạn.
+
+File gồm config/khach_san.php, app/Http/Controllers/PhongCongKhaiController.php, resources/js/layouts/CongKhaiLayout.jsx, resources/js/pages/NguoiDung/LoaiPhong/{DanhSach,ChiTiet}.jsx, resources/js/components/DauTrang.jsx, resources/css/trang-chu.css, routes/web.php và tests/Feature/PhongCongKhaiTest.php.
+
+Kiểm thử HTTP đạt danh sách, giá khớp DB, dữ liệu ảnh rỗng, giờ địa phương, chặn loại tắt bán và danh sách rỗng. Chrome tại 1440/390 px đạt xem danh sách, chuyển ảnh, đọc chính sách và quay lại danh sách.
+
+### T13 03/12/2026
+
+Trạng thái **Đạt**. BaoGiaPhong::tinh nhận phong[] với loai_phong_id, ngay_nhan, ngay_tra, so_luong và so_khach tính cho mỗi phòng. Mã ưu đãi nhận qua ma_khuyen_mai. HTTP POST /bao-gia trả JSON báo giá để luồng tìm/đặt phòng tiếp tục sử dụng. Giá và hạng lấy từ DB cùng tài khoản phiên đăng nhập. Tính tiền bằng số nguyên đồng, tỷ lệ theo phần vạn, giảm hạng trước rồi giảm mã trên phần còn lại, làm tròn mỗi khoản của từng đêm. Dùng giá riêng nếu có, fallback giá cơ bản. Báo giá đọc dữ liệu, việc giữ chỗ/lượt mã thuộc giao dịch tạo phiếu ở các task sau.
+
+Mã được xét theo ngày tạo báo giá tại Việt Nam, trạng thái và số lượt đã dùng trên đơn có hiệu lực. Đơn chờ cọc hết hạn được loại khỏi số giữ lượt. Kết quả gồm chi tiết đêm, số lượng phòng, tổng giá gốc, tổng giảm hạng, tổng giảm mã và số tiền cuối. Tổng tiền vượt khả năng biểu diễn số nguyên được báo lỗi.
+
+File gồm app/Services/BaoGiaPhong.php, app/Services/PhieuDatHieuLuc.php, app/Http/Controllers/BaoGiaController.php, routes/web.php và tests/Feature/BaoGiaTest.php.
+
+Các ca đạt gồm 1.000.000đ giảm VIP 5% rồi mã 10% còn 855.000đ, hai giá đêm làm tròn riêng, khách Thường và dữ liệu giả hạng từ trình duyệt, mã hết hạn/chưa hiệu lực, quá sức chứa, báo giá không sinh phiếu.
+
+### T14 03/12/2026
+
+Trạng thái **Đạt**. TonPhong::doc(typeId, from, to, excludeDetailIds) trả tồn theo đêm và số nhỏ nhất cả kỳ. Khoảng lưu trú nửa mở, đếm phòng hoạt động, gộp lịch bảo trì theo phòng phân biệt, loại đêm đã trả chỗ và phiếu hết hiệu lực. Tham số loại trừ chi tiết hỗ trợ thay thế phần đặt cũ.
+
+GiaoDichTonPhong::chay(typeIds, closure) là điểm bắt đầu giao dịch ghi công suất, thiết lập READ COMMITTED cho giao dịch đó và khóa loại phòng tăng dần theo ID trước khi chạy closure. Caller bắt đầu giao dịch bằng điểm này để các luồng ghi dùng cùng thứ tự khóa. T15 sử dụng trực tiếp cơ chế này.
+
+File gồm app/Services/TonPhong.php, app/Services/GiaoDichTonPhong.php, app/Services/PhieuDatHieuLuc.php và tests/Feature/TonPhongTest.php. Ca kiểm thử MySQL đạt 3 phòng trừ 1 bảo trì và 1 đặt còn 1, hai lịch cùng phòng chỉ trừ một, ngày trả không chiếm đêm kế tiếp, dọn phòng không trừ tồn tương lai, giữ chỗ hết hạn không chặn, phiếu hủy được loại, loại trừ phần đặt cũ và một đêm hết chỗ làm cả kỳ hết chỗ.
+
+### T15 03/12/2026
+
+Trạng thái **Đạt**. Quản trị có danh sách phòng theo tầng, thêm/sửa số phòng, tầng, loại và mở/ngừng phục vụ. Mỗi phòng có lịch bảo trì với lý do, ngày khóa/ngày mở lại, người phụ trách và trạng thái. Có chỉnh ngày mở lại để kết thúc sớm và hủy lịch. Tất cả thay đổi cùng khóa công suất T14, kiểm tra cả tổng chỗ cho đơn chưa xếp và số phòng đã gán. Thiếu chỗ hoặc đụng phòng của khách đang ở thì transaction hoàn tác và trả lỗi rõ ràng. Phòng đã được gán trong lịch sử giữ loại hiện tại để bảo toàn liên kết khóa ngoại. Nhật ký lưu nội dung trước/sau cùng thời điểm cho các thay đổi vòng đời phòng và bảo trì.
+
+File gồm app/Models/Phong.php, app/Http/Requests/{PhongRequest,BaoTriRequest}.php, app/Http/Controllers/PhongController.php, app/Services/QuanLyPhong.php, resources/js/pages/QuanTri/Phong/{DanhSach,BieuMau,BaoTri}.jsx, config/phan_quyen.php, app/Http/Middleware/HandleInertiaRequests.php, resources/js/layouts/NhanVienLayout.jsx, resources/js/nhatKy.js, routes/web.php và tests/Feature/QuanLyPhongTest.php.
+
+Nghiệm thu đạt số phòng trùng, lịch ngày ngược, tồn giảm khi bảo trì và phục hồi khi rút ngắn/hủy, chặn thiếu chỗ cho đơn chưa xếp, chặn phòng đã gán và ngừng phòng có khách, quyền truy cập. Ca đồng thời dùng hai tiến trình PHP/MySQL thật, giữ khóa ở tiến trình thứ nhất để tiến trình thứ hai phải chờ, kết quả đúng một lịch được nhận khi chỉ còn một chỗ.
+
+Lượt nghiệm thu chung T12–T15 chạy npm.cmd run build thành công, php artisan test đạt **58 test / 845 assertions**, Pint các file PHP liên quan đạt. Chrome ở 1440/390 px đã thử lưu phòng, lỗi biểu mẫu, tạo/sửa/rút ngắn/hủy bảo trì và ngừng phục vụ. Dữ liệu thử chạy trên quanlykhachsan_test ở cổng HTTP 8001, đã dọn và dừng server thử. Một lệnh chuẩn bị QA bị bộ duyệt tự động chặn, đã thực hiện thành công bằng các bước tạo fixture và chạy server tách riêng.
+
+### T16 03/12/2026
+
+Trạng thái **Đạt**. Trang `/phong` có form ngày nhận/trả, số phòng, khách mỗi phòng, tiện nghi chính xác kể cả dấu, mã ưu đãi và khoảng **tổng tiền cho mọi phòng trong cả kỳ**. Kết quả dùng `TonPhong::doc` và `BaoGiaPhong::tinh` để hiển thị tồn cả kỳ, đủ/thiếu chỗ, số đêm, giá gốc, giảm hạng, giảm mã và tiền cuối. Chi tiết nhận cùng bộ lọc, hiển thị cùng báo giá và liên kết quay lại giữ điều kiện. Tìm lại chỉ đọc, không sinh phiếu hay giảm tồn. Tiện nghi được đối chiếu chính xác trên danh sách JSON đã ép kiểu của model, tương thích MariaDB hiện tại.
+
+File: `app/Services/TimPhong.php`, `app/Http/Controllers/PhongCongKhaiController.php`, `resources/js/components/TomTatBaoGia.jsx`, `resources/js/pages/NguoiDung/LoaiPhong/{DanhSach,ChiTiet}.jsx`, `tests/Feature/TimPhongTest.php`, `docs/tasks/T16.md`, `docs/PROGRESS.md`. Đã chạy `php artisan test --filter=TimPhongTest` đạt 1 test / 94 assertions và `npm.cmd run build` đạt. Ca ngày bằng nhau trả lỗi, lọc tiện nghi có dấu, giá tổng đúng/không khớp, sức chứa 3 và 4 khách/phòng, ba phòng chỉ còn hai chỗ, tổng danh sách/chi tiết cùng tham số và tìm lặp đạt.
+
+### T17 03/12/2026
+
+Trạng thái **Đạt**. `TaoPhieuDatPhong::tao` là nghiệp vụ chung cho kênh trực tuyến và tại quầy. Mã `DP` 32 ký tự được cấp bằng `capMa()` cho từng lần gửi, là khóa duy nhất trong `phieu_dat_phong.ma`; phía HTTP của T18 giữ mã trong session. Dịch vụ kiểm tra vai trò/chủ sở hữu, danh sách khách của từng phòng, ngày và sức chứa. Transaction READ COMMITTED khóa các loại phòng theo ID và khóa mã ưu đãi, đọc lại báo giá, dấu vân tay báo giá và từng đêm tồn trước khi ghi một phiếu, từng phòng, giá và khoản giảm mỗi đêm, phiên bản chính sách. Nhật ký lưu hash nội dung yêu cầu để gửi lại cùng mã trả phiếu cũ, nội dung/khách/kênh khác bị từ chối. Phiếu trả tại khách sạn bắt đầu `da_xac_nhan`; cọc sandbox là task riêng.
+
+File: `app/Services/TaoPhieuDatPhong.php`, `app/Services/BaoGiaPhong.php`, `tests/Feature/TaoPhieuDatPhongTest.php`, `docs/tasks/T17.md`, `docs/PROGRESS.md`. Đã chạy `php artisan test --filter=TaoPhieuDatPhongTest` đạt 3 test / 23 assertions. Kiểm thử 2 phòng × 2 đêm tạo 2 chi tiết và 4 đêm, giá/hạng/chính sách/khách lưu đúng, gửi lại không nhân đôi, sửa nội dung từ chối, giá đổi từ chối, lỗi tại bước ghi nhật ký rollback. Hai tiến trình PHP với hai kết nối MySQL chạy đồng thời tranh lượt mã cuối và phòng cuối, mỗi kịch bản chỉ một phiếu được tạo. Kênh tại quầy lấy hạng từ hồ sơ khách và ghi đúng nhân viên tạo.
+
+### T18 03/12/2026
+
+Trạng thái **Đạt**. Từ chi tiết phòng có thể vào `/dat-phong` với ngày, số phòng, số khách và mã ưu đãi đã chọn. Khách chưa đăng nhập được chuyển tới đăng nhập rồi trở về trang đặt. Form cho thêm/bỏ phòng và chọn loại, ngày, số người, tên từng khách theo từng phòng; số người ở hai phòng cùng loại có thể khác nhau. Nhập liên hệ, ghi chú, mã ưu đãi. Máy chủ kiểm tra báo giá và tồn trước màn xem lại. Màn xác nhận hiển thị từng phòng, từng đêm, giảm hạng/mã, điều khoản hiện hành, giờ nhận/trả và tổng. Chỉ có thanh toán tại khách sạn, phiếu vào trạng thái `da_xac_nhan` và chưa ghi nhận khoản thu.
+
+Mã lần đặt và dữ liệu đã xem trước nằm trong session; POST xác nhận không đọc `tong_tien` hoặc `khach_hang_id` từ trình duyệt. Dịch vụ T17 kiểm tra lại giá, chính sách, mã và tồn dưới khóa; khi thay đổi, trả lỗi và bắt khách mở form xem trước lại. Phiếu thành công có URL `/dat-phong/{ma}`, chỉ chủ sở hữu được mở; tên khách và giá mỗi đêm đọc từ bản chốt trong CSDL. POST lặp lại với cùng session trả về cùng phiếu. Mã mới được cấp khi khách bắt đầu lần đặt mới.
+
+File: `app/Http/Controllers/DatPhongOnlineController.php`, `app/Http/Controllers/TaiKhoanController.php`, `app/Services/{TaoPhieuDatPhong,TimPhong,BaoGiaPhong}.php`, `resources/js/pages/NguoiDung/DatPhong/{TaoMoi,XacNhan,ThanhCong}.jsx`, `resources/js/pages/NguoiDung/LoaiPhong/{DanhSach,ChiTiet}.jsx`, `routes/web.php`, `tests/Feature/DatPhongOnlineTest.php`, `docs/tasks/T18.md`, `docs/PROGRESS.md`. Kiểm thử HTTP đạt ca xem trước, tạo 2 phòng/4 đêm, tên khách khác nhau từng phòng, chống sửa chủ/tổng, chủ khác bị 404, gửi lại không nhân đôi, giá/tồn/chính sách thay đổi đều từ chối xác nhận cũ. Chrome thật 1440/390 px đi trọn luồng tìm→đăng nhập→xem trước→đặt→mở lại phiếu, trang kết quả rỗng và form lỗi; không có lỗi JavaScript, không tràn ngang sau khi ổn định phông chữ. Dữ liệu QA chỉ ở `quanlykhachsan_test`, đã xóa fixture và dừng server QA cổng 8001.
+
+Lượt kiểm tra cuối T16–T18: `php artisan test` đạt **64 test / 1066 assertions**, `npm.cmd run build` và Pint cho các file PHP đã sửa đều đạt. Đã sửa liên kết từ kết quả tìm kiếm sang chi tiết khi hai ô giá để trống, tránh truyền giá trị `null` thành chuỗi trong URL. Việc khóa hạng thành viên và bản chính sách hiện hành khi chốt phiếu giữ đúng ưu đãi/điều khoản trong lúc quản trị viên cập nhật. `git diff --check` toàn repository báo một dấu cách cuối dòng ở `database/hotel_booking.sql` do thay đổi ngoài các task này; file SQL không được chỉnh trong T16–T18.
+
+### Hiển thị phòng trên trang chủ · 03/12/2026
+
+Trạng thái **Đạt** theo yêu cầu bổ sung. Trang `/` hiển thị tối đa 6 loại phòng đang mở bán, xếp giá cơ bản tăng dần, ngay dưới ảnh chính. Thẻ phòng gồm ảnh đại diện, tên, sức chứa, tiện nghi, giá tham khảo mỗi đêm và liên kết xem chi tiết. Có nút tới danh sách/tìm phòng; nút trên ảnh chính cuộn tới khu vực phòng nghỉ. Thẻ có hiệu ứng hover nhẹ và tắt chuyển động khi người dùng chọn giảm hiệu ứng. Tái sử dụng `AnhPhong` cho ảnh trống/lỗi.
+
+File thay đổi: `routes/web.php`, `resources/js/pages/NguoiDung/TrangChu.jsx`, `resources/css/trang-chu.css`, `tests/Feature/ExampleTest.php`, `docs/PROGRESS.md`. `php artisan test --filter=ExampleTest` đạt 4 test / 56 assertions; `npm.cmd run build` và Pint hai file PHP đạt. Kiểm thử đảm bảo danh mục trống, chỉ hiện loại đang mở bán, giới hạn 6 và đúng thứ tự giá. Chrome tại 1440/390 px hiển thị dữ liệu hiện có, mở chi tiết đúng, không lỗi JavaScript hay tràn ngang. Dùng dữ liệu mô phỏng ở phản hồi trình duyệt để thử danh mục trống và ảnh tải lỗi; không sửa CSDL làm việc.
+
+### Gọn thanh điều hướng công khai · 03/12/2026
+
+Trạng thái **Đạt**. Bỏ liên kết “Phòng nghỉ” ở thanh đầu trang sau khi danh sách phòng đã hiển thị ngay trên trang chủ. Nút “Xem tất cả & tìm phòng” trong khu vực phòng tiếp tục mở danh sách `/phong`. File thay đổi: `resources/js/components/DauTrang.jsx`, `docs/PROGRESS.md`. Đã chạy build và kiểm tra điều hướng trên màn hình máy tính, điện thoại.
+
+### T19 03/12/2026
+
+Trạng thái **Đạt**. Trang `/dat-phong-cua-toi` lọc hồ sơ của tài khoản hiện tại, nhóm sắp tới/đang ở/hoàn tất/đã đóng và phân trang 10 phiếu. Mỗi phiếu hiển thị mã, trạng thái, kênh, loại/số phòng, ngày, giá gốc, hai khoản giảm và tổng từ `dem_luu_tru` đã chốt. Chi tiết `/dat-phong/{ma}` kiểm tra chủ sở hữu, hiện tên khách từng phòng, giá từng đêm, bản chính sách gắn phiếu, hạn giữ, tiền cọc/đã thu; chỉ hiện dịch vụ, giao dịch và hóa đơn khi có dữ liệu. Thanh điều hướng khách có liên kết lịch sử.
+
+File: `app/Http/Controllers/{LichSuDatPhongController,DatPhongOnlineController}.php`, `resources/js/pages/NguoiDung/DatPhong/{LichSu,ThanhCong}.jsx`, `resources/js/components/DieuHuongTaiKhoan.jsx`, `routes/web.php`, `tests/Feature/DatPhongOnlineTest.php`, `docs/tasks/T19.md`, `docs/PROGRESS.md`. Đã chạy `php artisan test --filter=DatPhongOnlineTest` đạt 3 test / 195 assertions và Vite build đạt. Ca thử gồm rỗng, 12 phiếu/2 trang, nhóm hủy, 2 phòng, cọc/dịch vụ/hóa đơn, đổi giá cơ bản và hạng hiện tại không đổi tiền cũ; khách khác chỉ thấy danh sách rỗng và bị 404 khi đoán mã/ID.
+
+### T20 03/12/2026
+
+Trạng thái **Đạt**. Lễ tân và quản trị tra khách theo tên, email, điện thoại hoặc mã phiếu; hồ sơ trùng tên/số được giữ thành từng dòng riêng với ID. Có form tạo khách vãng lai không cần tài khoản, hồ sơ thể hiện hạng, liên hệ và lịch sử đặt; từ đó tạo phiếu `tai_quay` qua cùng dịch vụ báo giá, kiểm tra tồn, khóa công suất và chốt giá/chính sách như online. Mã yêu cầu giữ trong phiên; gửi lại cùng yêu cầu trả về phiếu cũ. Phiếu ghi `nguoi_tao_id` và nhật ký.
+
+Khách có tài khoản nhận lại lịch sử vãng lai tại `/ho-so/nhan-phieu-tai-quay` bằng mật khẩu hiện tại, mã phiếu, số điện thoại và email khớp cả hồ sơ vãng lai, phiếu, tài khoản. Giao dịch chuyển toàn bộ phiếu của hồ sơ vãng lai sang hồ sơ tài khoản và ghi nhật ký. Hệ thống không tự ghép hồ sơ vì trùng số điện thoại. Hồ sơ vãng lai thiếu email hoặc dùng email khác chưa thể tự nhận bằng màn hình này; lễ tân cần xác minh bên ngoài trước khi xử lý theo quy trình riêng.
+
+File chính: `app/Http/Controllers/{KhachTaiQuayController,DatPhongTaiQuayController,NhanPhieuTaiQuayController}.php`, `resources/js/pages/LeTan/{KhachHang,DatPhong}/`, `resources/js/pages/NguoiDung/DatPhong/NhanPhieuTaiQuay.jsx`, các form đặt dùng chung ở `resources/js/pages/NguoiDung/DatPhong/`, `resources/js/pages/NguoiDung/HoSo.jsx`, `resources/js/layouts/NhanVienLayout.jsx`, `app/Http/Middleware/HandleInertiaRequests.php`, `routes/web.php`, `tests/Feature/{DatPhongTaiQuayTest,NhanPhieuTaiQuayTest,TaoPhieuDatPhongTest}.php`, `docs/tasks/T20.md`, `docs/PROGRESS.md`.
+
+Kiểm thử T20 đạt: khách mới tạo/tìm theo mã, gửi lại không nhân phiếu, khách VIP giữ chủ và giảm giá, khách thường bị chặn trang nhân viên, xác minh nhận phiếu sai mật khẩu/số/email không chuyển dữ liệu, hai kết nối online/tại quầy tranh phòng cuối chỉ một đơn thành công. Toàn bộ `php artisan test` đạt **70 test / 1311 assertions**; `npm.cmd run build` và Pint các file PHP liên quan đạt. Chrome tại 1440/390 px kiểm tra đăng nhập, tra khách VIP, hồ sơ, form đặt quầy, lỗi nhập liệu, trang lịch sử và form nhận phiếu; không lỗi JavaScript hay tràn ngang. Lượt kiểm tra trình duyệt trên dữ liệu demo chỉ đọc và gửi form rỗng; các giao dịch tạo phiếu/ghép hồ sơ đã thử tự động trên `quanlykhachsan_test`.

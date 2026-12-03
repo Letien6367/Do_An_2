@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\BaoTriRequest;
+use App\Http\Requests\PhongRequest;
+use App\Models\LoaiPhong;
+use App\Models\Phong;
+use App\Models\User;
+use App\Services\QuanLyPhong;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+
+class PhongController extends Controller
+{
+    public function index(Request $request)
+    {
+        $data = $request->validate(['tang' => ['nullable', 'string', 'max:20'], 'page' => ['nullable', 'integer', 'min:1']]);
+        $query = DB::table('phong as p')->join('loai_phong as l', 'l.id', '=', 'p.loai_phong_id')
+            ->select('p.*', 'l.ten as ten_loai_phong');
+        if ($request->filled('tang')) {
+            $query->where('p.tang', $data['tang']);
+        }
+
+        return Inertia::render('QuanTri/Phong/DanhSach', [
+            'phong' => $query->orderBy('p.tang')->orderBy('p.so_phong')->paginate(20)->withQueryString(),
+            'boLoc' => $request->only('tang'),
+        ]);
+    }
+
+    public function create()
+    {
+        return $this->form();
+    }
+
+    public function edit(int $phong)
+    {
+        return $this->form(Phong::findOrFail($phong));
+    }
+
+    private function form(?Phong $room = null)
+    {
+        return Inertia::render('QuanTri/Phong/BieuMau', [
+            'phong' => $room, 'loaiPhong' => LoaiPhong::orderBy('ten')->get(['id', 'ten']),
+            'baoTri' => $room ? DB::table('cong_viec_phong')->where('phong_id', $room->id)->where('loai', 'bao_tri')->orderByDesc('id')->paginate(10) : null,
+        ]);
+    }
+
+    public function store(PhongRequest $request, QuanLyPhong $service)
+    {
+        $service->luu(null, $request->validated(), $request->user()->id);
+
+        return to_route('admin.rooms')->with('status', 'Đã thêm phòng.');
+    }
+
+    public function update(PhongRequest $request, int $phong, QuanLyPhong $service)
+    {
+        $service->luu($phong, $request->validated(), $request->user()->id);
+
+        return back()->with('status', 'Đã lưu phòng.');
+    }
+
+    public function maintenance(int $phong, ?int $congViec = null)
+    {
+        return Inertia::render('QuanTri/Phong/BaoTri', [
+            'phong' => Phong::findOrFail($phong),
+            'congViec' => $congViec ? DB::table('cong_viec_phong')->where('id', $congViec)->where('phong_id', $phong)->where('loai', 'bao_tri')->firstOrFail() : null,
+            'nhanVien' => User::whereIn('vai_tro', ['le_tan', 'quan_tri_vien'])->where('dang_hoat_dong', true)->orderBy('ten')->get(['id', 'ten']),
+        ]);
+    }
+
+    public function saveMaintenance(BaoTriRequest $request, int $phong, QuanLyPhong $service, ?int $congViec = null)
+    {
+        $data = $request->validated();
+        $data['thoi_diem_hoan_tat'] = $data['trang_thai'] === 'da_hoan_tat' ? now('UTC') : null;
+        $service->baoTri($phong, $data, $request->user()->id, $congViec);
+
+        return redirect('/quan-tri/phong/'.$phong.'/sua')->with('status', 'Đã lưu lịch bảo trì.');
+    }
+}

@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Phong;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class QuanLyPhong
+{
+    public function __construct(private GiaoDichTonPhong $transaction, private TonPhong $inventory) {}
+
+    private function kiemTra(int $typeId): void
+    {
+        $today = CarbonImmutable::now('Asia/Ho_Chi_Minh')->toDateString();
+        $dates = $this->inventory->demHieuLuc($typeId)->where('n.ngay_luu_tru', '>=', $today)->distinct()->pluck('n.ngay_luu_tru');
+        foreach ($dates as $date) {
+            $result = $this->inventory->doc($typeId, $date, CarbonImmutable::parse($date)->addDay()->toDateString());
+            if ($result['dem'][0]['so_du'] < 0) {
+                throw ValidationException::withMessages(['cong_suat' => "Thay đổi làm thiếu phòng cho đơn đang có hiệu lực vào ngày $date."]);
+            }
+        }
+        $assigned = $this->inventory->demHieuLuc($typeId)->join('phong as r', 'r.id', '=', 'n.phong_duoc_xep_id')
+            ->where(function ($q) use ($today) {
+                $q->where('n.ngay_luu_tru', '>=', $today)->orWhere(function ($q) {
+                    $q->where('p.trang_thai', 'dang_luu_tru')->whereNull('d.thoi_diem_tra_phong');
+                });
+            })->get(['r.id', 'r.dang_hoat_dong', 'n.ngay_luu_tru']);
+        foreach ($assigned as $night) {
+            $blocked = DB::table('cong_viec_phong')->where('phong_id', $night->id)->where('loai', 'bao_tri')
+                ->where('trang_thai', '<>', 'da_huy')->where('ngay_bat_dau', '<=', $night->ngay_luu_tru)->where('ngay_ket_thuc', '>', $night->ngay_luu_tru)->exists();
+            if (! $night->dang_hoat_dong || $blocked) {
+                throw ValidationException::withMessages(['cong_suat' => 'Phòng đã được xếp cho đơn còn hiệu lực hoặc có khách đang lưu trú.']);
+            }
+        }
+    }
+
+    public function luu(?int $id, array $data, int $actor): void
+    {
+        $old = $id ? Phong::findOrFail($id) : null;
+        $types = [$data['loai_phong_id'], ...($old ? [$old->loai_phong_id] : [])];
+        try {
+            $this->transaction->chay($types, function () use ($id, $old, $types, $data, $actor) {
+                $room = $id ? Phong::lockForUpdate()->findOrFail($id) : new Phong;
+                if ($old && $old->loai_phong_id !== $room->loai_phong_id) {
+                    throw ValidationException::withMessages(['loai_phong_id' => 'Phòng vừa thay đổi loại, hãy tải lại rồi lưu.']);
+                }
+                if ($room->exists && $room->loai_phong_id != $data['loai_phong_id']
+                    && DB::table('dem_luu_tru')->where('phong_duoc_xep_id', $room->id)->exists()) {
+                    throw ValidationException::withMessages(['loai_phong_id' => 'Phòng đã có lịch sử xếp phòng, hãy giữ loại phòng hiện tại.']);
+                }
+                $before = $room->getAttributes();
+                $room->fill($data)->save();
+                foreach (array_unique($types) as $type) {
+                    $this->kiemTra((int) $type);
+                }
+                app(NhatKyThaoTac::class)->ghi($id ? 'cap_nhat_phong' : 'tao_phong', 'phong', $room->id, $actor, $before, $room->getAttributes());
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages(['so_phong' => 'Số phòng đã được sử dụng.']);
+        }
+    }
+
+    public function baoTri(int $roomId, array $data, int $actor, ?int $jobId = null): void
+    {
+        $typeId = Phong::findOrFail($roomId)->loai_phong_id;
+        $this->transaction->chay([$typeId], function () use ($roomId, $typeId, $data, $actor, $jobId) {
+            $room = Phong::lockForUpdate()->findOrFail($roomId);
+            if ($room->loai_phong_id != $typeId) {
+                throw ValidationException::withMessages(['cong_suat' => 'Loại phòng vừa thay đổi, hãy tải lại trang.']);
+            }
+            $before = $jobId ? (array) DB::table('cong_viec_phong')->where('id', $jobId)->where('phong_id', $roomId)->where('loai', 'bao_tri')->lockForUpdate()->first() : [];
+            abort_if($jobId && ! $before, 404);
+            $values = [...$data, 'phong_id' => $roomId, 'loai' => 'bao_tri',
+                'thoi_diem_huy' => ($data['trang_thai'] ?? '') === 'da_huy' ? now('UTC') : null];
+            if ($jobId) {
+                DB::table('cong_viec_phong')->where('id', $jobId)->update($values);
+            } else {
+                $jobId = DB::table('cong_viec_phong')->insertGetId($values);
+            }
+            $this->kiemTra($typeId);
+            $after = (array) DB::table('cong_viec_phong')->where('id', $jobId)->first();
+            app(NhatKyThaoTac::class)->ghi('luu_bao_tri', 'cong_viec_phong', $jobId, $actor, $before, $after);
+        });
+    }
+}

@@ -1,24 +1,27 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import DieuHuongTaiKhoan from '../components/DieuHuongTaiKhoan';
+import { Head, usePage } from '@inertiajs/react';
+import DauTrang from '../components/DauTrang';
+import ChanTrang from '../components/ChanTrang';
 
 export default function NguoiDungLayout({ title, children }) {
-    const { appName, status } = usePage().props;
+    const { status, auth } = usePage().props;
     return (
         <>
             <Head title={title} />
-            <header className="site-header">
-                <div className="container py-4 d-flex justify-content-between gap-4 flex-wrap">
-                    <Link href="/" className="brand-name text-decoration-none">{appName} · Trang chủ</Link>
-                    <DieuHuongTaiKhoan />
-                </div>
-            </header>
-            <main className="container py-4 py-lg-5">
-                <section className="auth-form mx-auto">
-                    <h1 className="h2 mb-4">{title}</h1>
+            <DauTrang />
+            <main className="profile-shell">
+                <aside className="profile-heading">
+                    <span className="avatar" aria-hidden="true">{auth.user.ten.trim().slice(0, 1)}</span>
+                    <h1>{title}</h1>
+                    <p>{auth.user.ten}</p>
+                    <small>Cập nhật thông tin liên hệ để khách sạn có thể hỗ trợ bạn trong kỳ nghỉ.</small>
+                </aside>
+                <section className="profile-body" aria-label="Thông tin cá nhân">
+                    <h2 className="h5 mb-4">Thông tin liên hệ</h2>
                     {status && <p className="alert alert-success" role="status">{status}</p>}
                     {children}
                 </section>
             </main>
+            <ChanTrang />
         </>
     );
 }

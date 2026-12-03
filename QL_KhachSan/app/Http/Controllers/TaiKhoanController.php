@@ -62,6 +62,10 @@ class TaiKhoanController extends Controller
         }
         $request->session()->regenerate();
 
+        if (Auth::user()->vai_tro === 'khach_hang') {
+            return redirect()->intended(route('home'));
+        }
+
         return redirect()->route(match (Auth::user()->vai_tro) {
             'le_tan' => 'reception.home',
             'quan_tri_vien' => 'admin.home',

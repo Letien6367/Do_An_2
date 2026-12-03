@@ -11,9 +11,12 @@ class ChinhSachController extends Controller
 {
     public function index()
     {
+        $current = ChinhSachDatPhong::where('dang_hoat_dong', true)->orderByDesc('id')->first();
+
         return Inertia::render('QuanTri/ChinhSach/DanhSach', [
             'chinhSach' => ChinhSachDatPhong::orderByDesc('id')->paginate(10),
-            'hienHanhId' => ChinhSachDatPhong::where('dang_hoat_dong', true)->orderByDesc('id')->value('id'),
+            'hienHanhId' => $current?->id,
+            'hienHanh' => $current,
         ]);
     }
 

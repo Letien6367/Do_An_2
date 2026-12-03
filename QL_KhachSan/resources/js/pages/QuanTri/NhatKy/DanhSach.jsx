@@ -2,10 +2,7 @@ import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongNhap from '../../../components/TruongNhap';
 
-const tenHanhDong = {
-    dang_ky: 'Đăng ký tài khoản', cap_nhat_ho_so: 'Cập nhật hồ sơ',
-    dat_lai_mat_khau: 'Đặt lại mật khẩu', doi_ngay: 'Đổi ngày', hoan_tien: 'Hoàn tiền',
-};
+import { tenHanhDong, tenDoiTuong } from '../../../nhatKy';
 
 export default function DanhSach({ nhatKy, boLoc, hanhDong, loaiDoiTuong, tacNhan }) {
     const form = useForm({
@@ -21,8 +18,8 @@ export default function DanhSach({ nhatKy, boLoc, hanhDong, loaiDoiTuong, tacNha
     }
 
     return (
-        <NhanVienLayout title="Nhật ký thao tác">
-            <form onSubmit={submit} noValidate>
+        <NhanVienLayout title="Nhật ký thao tác" description="Tra cứu người thực hiện và nội dung thay đổi theo thời gian Việt Nam.">
+            <form onSubmit={submit} noValidate className="filter-bar">
                 <div className="row gx-3">
                     <div className="col-md-4">
                         <TruongNhap name="ma_phieu" label="Mã đặt phòng" maxLength={32}
@@ -41,7 +38,7 @@ export default function DanhSach({ nhatKy, boLoc, hanhDong, loaiDoiTuong, tacNha
                         <select id="loai_doi_tuong" className="form-select" value={form.data.loai_doi_tuong}
                             onChange={e => form.setData('loai_doi_tuong', e.target.value)}>
                             <option value="">Tất cả loại đối tượng</option>
-                            {loaiDoiTuong.map(value => <option key={value} value={value}>{value}</option>)}
+                            {loaiDoiTuong.map(value => <option key={value} value={value}>{tenDoiTuong[value] ?? value}</option>)}
                         </select>
                     </div>
                     <div className="col-md-4 mb-3">
@@ -84,10 +81,10 @@ export default function DanhSach({ nhatKy, boLoc, hanhDong, loaiDoiTuong, tacNha
                                     <td className="text-nowrap">{new Date(log.thoi_diem_tao).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</td>
                                     <td>{log.ten_nguoi_thuc_hien ?? 'Hệ thống'}</td>
                                     <td>{tenHanhDong[log.hanh_dong] ?? log.hanh_dong}</td>
-                                    <td className="text-break">{log.loai_doi_tuong} #{log.doi_tuong_id}</td>
+                                    <td className="text-break">{tenDoiTuong[log.loai_doi_tuong] ?? log.loai_doi_tuong} #{log.doi_tuong_id}</td>
                                     <td>{log.ma_phieu ?? '—'}</td>
                                     <td>
-                                        <details>
+                                        <details className="log-detail">
                                             <summary>Xem thay đổi</summary>
                                             <div className="mt-2" style={{ minWidth: '180px', maxWidth: '360px' }}>
                                                 <strong>Trước</strong>

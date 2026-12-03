@@ -1,23 +1,32 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import roomImage from '../../images/phong-nghi.jpg';
+import { Head, Link } from '@inertiajs/react';
+import ThuongHieu from '../components/ThuongHieu';
+import gardenImage from '../../images/san-vuon.jpg';
+
+const descriptions = {
+    'Đăng nhập': 'Chào mừng bạn trở lại. Đăng nhập để tiếp tục.',
+    'Tạo tài khoản': 'Bắt đầu với thông tin của bạn để tạo tài khoản.',
+    'Quên mật khẩu': 'Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu.',
+    'Đặt lại mật khẩu': 'Chọn mật khẩu mới để bảo vệ tài khoản của bạn.',
+};
 
 export default function TaiKhoanLayout({ title, children }) {
-    const { appName } = usePage().props;
     return (
-        <main className="container py-4 py-lg-5">
+        <>
             <Head title={title} />
-            <Link href="/" className="brand-name text-decoration-none">{appName} · Trang chủ</Link>
-            <div className="row align-items-center gx-0 gx-lg-5 gy-5 mt-1">
-                <div className="col-lg-6 d-none d-lg-block">
-                    <img src={roomImage} className="img-fluid auth-image" alt="Không gian phòng nghỉ tại khách sạn" />
+            <header className="guest-header"><ThuongHieu /><Link href="/" className="subtle-link">Về trang chủ</Link></header>
+            <main className="account-shell">
+                <div className="account-photo">
+                    <img src={gardenImage} alt="Sân vườn khách sạn minh họa" />
+                    <div><p>Một kỳ nghỉ, nhiều kỷ niệm.</p><span>Bình yên bắt đầu<br />từ những điều nhỏ.</span></div>
                 </div>
-                <section className="col-12 col-lg-6">
-                    <div className="auth-form mx-auto">
-                        <h1 className="h2 mb-4">{title}</h1>
+                <section className="account-body">
+                    <div className="auth-form">
+                        <h1>{title}</h1>
+                        <p className="text-secondary mb-4">{descriptions[title]}</p>
                         {children}
                     </div>
                 </section>
-            </div>
-        </main>
+            </main>
+        </>
     );
 }
