@@ -34,6 +34,9 @@ h1 em { color: #6d7659; }
 .note-line { display: block; height: 1px; width: 28px; background: #8b967d; flex-shrink: 0; }
 .footer-content { border-top: 1px solid #dedfd5; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: .75rem; }
 a:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+.auth-form { max-width: 420px; }
+.auth-image { border-radius: 45% 45% 4px 4px; max-height: 650px; width: 100%; object-fit: cover; }
+.account-name { overflow-wrap: anywhere; max-width: 240px; }
 
 @media (max-width: 991px) {
     .hero-copy { padding-top: 1rem; }

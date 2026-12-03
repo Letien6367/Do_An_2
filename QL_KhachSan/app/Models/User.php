@@ -10,6 +10,12 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
+    protected $table = 'nguoi_dung';
+
+    public const CREATED_AT = 'thoi_diem_tao';
+
+    public const UPDATED_AT = 'thoi_diem_cap_nhat';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -19,7 +25,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'ten',
         'email',
         'password',
     ];
@@ -44,6 +50,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'dang_hoat_dong' => 'boolean',
         ];
     }
 }

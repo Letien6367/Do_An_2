@@ -109,6 +109,54 @@ Lệnh khởi tạo tạo schema nếu cần và nhập SQL khi schema trống. 
 
 Ba migration mặc định của Laravel nằm trong `database/migrations`. Chạy `php artisan migrate` sẽ tạo thêm các bảng mặc định. Để khởi tạo 20 bảng của đồ án từ `database/hotel_booking.sql`, dùng `php artisan hotel:database`. `composer setup` cũng dùng lệnh này. Bộ test T02 dùng transaction cho hồ sơ mẫu và dọn bảng kiểm tra do chính test tạo trong database test.
 
+### Dữ liệu mẫu T03
+
+Điền `DEMO_PASSWORD` trong `.env` bằng mật khẩu demo bạn chọn, sau đó chạy trong thư mục dự án.
+
+```powershell
+php artisan config:clear
+php artisan db:seed
+php artisan test
+```
+
+Môi trường local trên máy này đã được nạp mẫu, mật khẩu demo ngẫu nhiên đã lưu tại `DEMO_PASSWORD` trong `.env`. Seeder dùng giá trị này khi tạo tài khoản lần đầu. Các lần chạy sau giữ mật khẩu đã băm và đối chiếu dữ liệu theo mã, số phòng, email hoặc khóa ghép. Nếu dữ liệu hiện có xung đột với mẫu, toàn bộ lần seed được hoàn tác và thông báo tên bảng/cột để bạn kiểm tra.
+
+| Email demo | Vai trò / hạng |
+|---|---|
+| `thuong@demo.example` | Khách hàng Thường |
+| `vip@demo.example` | Khách hàng VIP |
+| `letan1@demo.example` | Lễ tân 1 |
+| `letan2@demo.example` | Lễ tân 2 |
+| `quantri@demo.example` | Quản trị viên |
+
+T04 đã có màn hình đăng nhập. Hồ sơ VIP được gán hạng để thử ưu đãi. Seeder tạo danh mục và hồ sơ, các bài test tự quản lý dữ liệu giao dịch trong database test.
+
+### Tài khoản T04
+
+Mở `http://127.0.0.1:8000/dang-ky` để tạo tài khoản khách hàng. Nhập họ tên, email, mật khẩu từ 8 ký tự và xác nhận mật khẩu. Laravel tạo tài khoản cùng hồ sơ khách hạng Thường, sau đó đăng nhập và đưa về trang chủ.
+
+Mở `http://127.0.0.1:8000/dang-nhap` để đăng nhập. Năm tài khoản demo trong bảng phía trên dùng mật khẩu đã lưu trong `DEMO_PASSWORD` của `.env` khi seed lần đầu. Trang chủ hiển thị tên người dùng và nút Đăng xuất. Các form có lỗi tiếng Việt, giữ họ tên/email và xóa trường mật khẩu sau khi gửi. Đăng nhập kiểm tra trạng thái tài khoản, tạo lại mã phiên và giới hạn số lần gửi form. Đăng xuất dùng POST với CSRF và hủy phiên.
+
+Chạy `php artisan test` để kiểm tra backend và `npm.cmd run build` để đóng gói giao diện. Các ca đăng ký/đăng nhập tự tạo dữ liệu trong transaction trên database test.
+
+### Hồ sơ và đặt lại mật khẩu T05
+
+Đăng nhập bằng tài khoản khách rồi mở **Hồ sơ** trên trang chủ hoặc `http://127.0.0.1:8000/ho-so`. Khách có thể cập nhật họ tên, số điện thoại và email. Đổi email yêu cầu mật khẩu hiện tại.
+
+Trên trang đăng nhập, chọn **Quên mật khẩu?**, nhập email của tài khoản rồi mở hộp thư Mailpit tại `http://127.0.0.1:8025`. Mở thư **Đặt lại mật khẩu**, bấm liên kết và nhập mật khẩu mới. Liên kết có hiệu lực 60 phút và dùng một lần. Mailpit nhận thư qua SMTP trên máy local. Gmail và các hộp thư bên ngoài cần cấu hình SMTP gửi thư thực tế.
+
+Máy này dùng `MAIL_HOST=127.0.0.1` và `MAIL_PORT=1025`. Khi `MAIL_MAILER=log`, thư đặt lại mật khẩu dùng kết nối SMTP để giữ mã đặt lại ngoài log ứng dụng. Khi khởi động lại máy, có thể chạy Mailpit đã cài bằng PowerShell.
+
+```powershell
+& "$env:LOCALAPPDATA\HotelBooking\Mailpit\mailpit.exe" --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025
+```
+
+Nếu cài trên máy khác, tải chương trình tại [trang cài đặt Mailpit](https://mailpit.axllent.org/docs/install/).
+
+Trong HeidiSQL, làm mới `quanlykhachsan` và xem `loai_phong`, `phong`, `gia_phong_theo_ngay`, `chinh_sach_dat_phong`, `khuyen_mai`, `dich_vu`, `nguoi_dung`, `khach_hang`. Standard có phòng 201 với giá 600.000đ, Deluxe có phòng 301 và 302 với giá 900.000đ. Đêm 31/12/2026, giá Deluxe là 1.100.000đ. Mã DEMO10 giảm 10%, tối đa 100 lượt, áp dụng từ 01/01/2026 đến 31/12/2026. Ăn sáng giá 80.000đ/suất, giặt ủi giá 40.000đ/kg. Chính sách demo cho hủy miễn phí trước giờ nhận ít nhất 24 giờ, hủy muộn thu 50% tiền phòng sau giảm của các đêm bị hủy.
+
+Seeder chỉ chạy ở `local` và `testing`. Để nạp mẫu vào database test, dùng `php artisan db:seed --database=mysql_test --env=testing`. Bộ test tự gọi seeder trong transaction và hoàn tác dữ liệu sau mỗi ca.
+
 ```powershell
 composer check-platform-reqs
 php artisan --version

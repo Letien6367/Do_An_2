@@ -20,9 +20,9 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 |---|---|---|---|
 | [T01](tasks/T01.md) · Khởi tạo Laravel, Inertia, ReactJS và Bootstrap | Nền tảng | — | Đạt · [nhật ký](#t01-03122026) |
 | [T02](tasks/T02.md) · Kết nối và khởi tạo MySQL từ SQL gốc | Nền tảng | T01 | Đạt · [nhật ký](#t02-03122026) |
-| [T03](tasks/T03.md) · Dữ liệu mẫu dùng lại được | Nền tảng | T02 | Chưa làm |
-| [T04](tasks/T04.md) · Đăng ký, đăng nhập và đăng xuất | F01 | T03 | Chưa làm |
-| [T05](tasks/T05.md) · Hồ sơ và đặt lại mật khẩu | F01 | T04 | Chưa làm |
+| [T03](tasks/T03.md) · Dữ liệu mẫu dùng lại được | Nền tảng | T02 | Đạt · [nhật ký](#t03-03122026) |
+| [T04](tasks/T04.md) · Đăng ký, đăng nhập và đăng xuất | F01 | T03 | Đạt · [nhật ký](#t04-03122026) |
+| [T05](tasks/T05.md) · Hồ sơ và đặt lại mật khẩu | F01 | T04 | Đạt · [nhật ký](#t05-03122026) |
 | [T06](tasks/T06.md) · Phân quyền và bố cục cho từng vai trò | F01 F08 F09 F12 | T04 | Chưa làm |
 | [T07](tasks/T07.md) · Ghi và tra cứu nhật ký thao tác | F12 | T06 | Chưa làm |
 | [T08](tasks/T08.md) · Quản lý tài khoản nhân viên | F12 | T07 | Chưa làm |
@@ -82,6 +82,34 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | [T42](tasks/T42.md) · Nghiệm thu tích hợp và hướng dẫn demo | F01 F02 F03 F04 F05 F06 F07 F08 F09 F10 F11 F12 F13 | T08, T23, T25, T27, T31, T35, T36, T37, T38, T39, T40, T41 | Chưa làm |
 
 ## Nhật ký thực hiện
+
+### T05 03/12/2026
+
+- Khách chỉnh tên, số điện thoại và email của chính mình tại `/ho-so`. Laravel lấy hồ sơ theo phiên đăng nhập, đồng bộ tên/email trong transaction và xác nhận mật khẩu hiện tại trước khi đổi email. Email trùng được báo cạnh trường nhập.
+- Thêm `/quen-mat-khau` và `/dat-lai-mat-khau` qua Laravel password broker. Token băm lưu ở `ma_dat_lai_mat_khau`, hết hạn sau 60 phút và bị xóa sau khi dùng. Các yêu cầu gửi thư trả cùng thông báo. Liên kết dùng fragment để trình duyệt đọc token, còn giá trị token bị loại khỏi dữ liệu flash.
+- File thay đổi gồm `HoSoController.php`, `MatKhauController.php`, ba Form Request mới, `DangKyRequest.php`, `DoDaiMatKhau.php`, `KhachHang.php`, `AppServiceProvider.php`, `HandleInertiaRequests.php`, `config/auth.php`, `bootstrap/app.php`, `routes/web.php`, `.env`, `.env.example`, các trang React trong `NguoiDung` và `TaiKhoan`, `TaiKhoanLayout.jsx`, `HoSoMatKhauTest.php`, README, phiếu T05 và tiến độ.
+- Pint đạt, `php artisan test` đạt 23 ca với 276 kiểm chứng. Kiểm tra cập nhật và đăng nhập lại, email trùng, thiếu mật khẩu hiện tại, sửa hồ sơ người khác, quyền khách, thông báo gửi email, hết hạn, dùng lại token và mật khẩu cũ mất hiệu lực. `npm.cmd run build` thành công.
+- Chrome headless ở 1440 px và 390 px kiểm tra lưu hồ sơ, lỗi form, nhận thư qua Mailpit, mở liên kết, xác nhận mật khẩu và đăng nhập lại. Mailpit chạy ở 127.0.0.1 với SMTP cổng 1025 và hộp thư cổng 8025. Các bản ghi trình duyệt được dọn khỏi `quanlykhachsan_test`. Kiểm thử email dùng SMTP local.
+
+### T04 03/12/2026
+
+- Sửa lỗi đăng nhập trả HTTP 500 khi cột mật khẩu chứa giá trị sai định dạng Bcrypt. Form trả lỗi đăng nhập, Laravel vẫn từ chối thông tin không hợp lệ. Cập nhật `TaiKhoanController.php` và `TaiKhoanTest.php`. Pint đạt, `php artisan test` đạt 19 ca / 217 assertions.
+
+- Thêm đăng ký, đăng nhập, đăng xuất qua Laravel session và Inertia. Đăng ký tạo tài khoản cùng hồ sơ Thường trong transaction, gán vai trò khách bằng mặc định CSDL. Đăng nhập kiểm tra tài khoản hoạt động và tái tạo mã phiên. Đăng xuất hủy phiên và tạo lại CSRF token. Các form POST có giới hạn tần suất.
+- Ánh xạ User và factory sang bảng/cột tiếng Việt, thêm model KhachHang. Inertia chỉ gửi id, tên và vai trò tài khoản. Trang chủ có nút đăng nhập/đăng ký hoặc tên và đăng xuất. Hai form React dùng Bootstrap và layout chung theo phong cách trang chủ.
+- File thay đổi gồm `app/Models/User.php`, `app/Models/KhachHang.php`, `database/factories/UserFactory.php`, `app/Http/Controllers/TaiKhoanController.php`, hai Form Request trong `app/Http/Requests`, `HandleInertiaRequests.php`, `routes/web.php`, `resources/js/pages/TaiKhoan/DangKy.jsx`, `DangNhap.jsx`, `resources/js/layouts/TaiKhoanLayout.jsx`, `resources/js/components/TruongNhap.jsx`, `NguoiDung/TrangChu.jsx`, `resources/css/trang-chu.css`, `tests/Feature/TaiKhoanTest.php`, README, phiếu T04 và tiến độ.
+- Pint đạt, `php artisan test` đạt 18 ca / 212 assertions. Kiểm tra tạo đúng cặp tài khoản/hồ sơ, băm mật khẩu, email trùng, validation và mật khẩu Unicode quá dài, rollback khi tạo hồ sơ lỗi, ngăn gửi thêm quyền quản trị, ba vai trò đăng nhập được, tài khoản khóa/sai mật khẩu bị chặn, đổi mã phiên, hủy phiên/token và giới hạn trang guest.
+- `npm.cmd run build` thành công. Chrome headless kiểm tra 1440px và 390px trên server dùng database test, gồm form trống, đăng ký thật, tải lại giữ đăng nhập, sai mật khẩu giữ email, đăng nhập đúng, đăng xuất và email trùng. Trang chủ vừa chiều ngang, các lượt kiểm tra hoàn tất có 0 lỗi JavaScript. Hai tài khoản trình duyệt tạo trong database test đã được dọn theo email xác định.
+- Kiểm tra trên server local cổng 8000 xác nhận cả năm tài khoản demo đăng nhập/đăng xuất thành công. T05 đang chờ được giao.
+
+### T03 03/12/2026
+
+- Tạo dữ liệu demo qua `php artisan db:seed`, dùng bảng tiếng Việt. Seeder chạy trong transaction, khóa hai hạng theo thứ tự để tuần tự hóa các lần chạy đồng thời. Dùng mã/số phòng/email ổn định, phát hiện dữ liệu xung đột và hoàn tác toàn bộ lần seed.
+- Có Standard 600.000đ với phòng 201, Deluxe 900.000đ với phòng 301/302, giá Deluxe 1.100.000đ đêm 31/12/2026, chính sách hủy 24 giờ/50%, mã DEMO10 trong năm 2026, ăn sáng và giặt ủi. Tạo 5 tài khoản cho ba vai trò và 2 hồ sơ khách Thường/VIP.
+- Mật khẩu tạo mới lấy từ cấu hình `DEMO_PASSWORD`, băm bằng Hash. Đã tạo mật khẩu demo ngẫu nhiên trong .env local. Seeder giữ hash cũ khi chạy lại và chỉ cho local/testing. Hồ sơ VIP được gán hạng mẫu, các bảng giao dịch giữ số dòng cũ.
+- File thay đổi gồm `database/seeders/DatabaseSeeder.php`, `database/seeders/HotelDemoSeeder.php`, `config/demo.php`, `.env` local, `.env.example`, `tests/Feature/DemoSeederTest.php`, `README.md`, phiếu T03 và tiến độ.
+- Chạy Pint, `php artisan test`, `php artisan config:clear`, `php artisan db:seed`. Khởi động lại MySQL XAMPP cổng 3306 để xử lý lỗi kết nối do dịch vụ đang tắt ở lượt test đầu. Lượt kiểm tra sau khi dịch vụ hoạt động đạt 12 test / 101 assertions. Kiểm thử gồm chạy lại giữ dữ liệu/liên kết/hash, giá riêng, phòng Deluxe, ba vai trò, hạng khách, hoàn tác khi email trùng dữ liệu khác, thiếu mật khẩu và chặn production.
+- Đã seed trên database chính, chạy lại và so sánh nội dung toàn bộ 20 bảng đều giữ nguyên. Xác minh hash của 5 tài khoản khớp DEMO_PASSWORD. Các bảng đặt phòng, đêm lưu trú, giao dịch, hóa đơn đều có 0 dòng. T04 đang chờ được giao.
 
 ### T02 03/12/2026
 
