@@ -153,6 +153,12 @@ Máy này dùng `MAIL_HOST=127.0.0.1` và `MAIL_PORT=1025`. Khi `MAIL_MAILER=log
 
 Nếu cài trên máy khác, tải chương trình tại [trang cài đặt Mailpit](https://mailpit.axllent.org/docs/install/).
 
+### Phân quyền T06
+
+Đăng nhập với lễ tân sẽ tới `/le-tan`, quản trị viên tới `/quan-tri` và khách tới trang chủ. Menu hiện theo quyền do Laravel cung cấp. Quản trị viên mở được cả khu quản trị và khu lễ tân. Khách chỉnh hồ sơ tại `/ho-so`. Tài khoản bị khóa sẽ mất phiên ở request tiếp theo.
+
+Quyền các thao tác nằm trong `config/phan_quyen.php`. Các route riêng tư dùng `auth` và `can:tên_quyền`. Khi triển khai cập nhật công việc dọn ở T37, gọi Policy `update` trên model `CongViecPhong` để kiểm tra người được giao. Nghiệp vụ thu tiền, sửa giá, duyệt hoàn, dọn phòng và báo cáo được triển khai ở các task tương ứng. Trang khu vực hiện hiển thị thông tin tài khoản đăng nhập.
+
 Trong HeidiSQL, làm mới `quanlykhachsan` và xem `loai_phong`, `phong`, `gia_phong_theo_ngay`, `chinh_sach_dat_phong`, `khuyen_mai`, `dich_vu`, `nguoi_dung`, `khach_hang`. Standard có phòng 201 với giá 600.000đ, Deluxe có phòng 301 và 302 với giá 900.000đ. Đêm 31/12/2026, giá Deluxe là 1.100.000đ. Mã DEMO10 giảm 10%, tối đa 100 lượt, áp dụng từ 01/01/2026 đến 31/12/2026. Ăn sáng giá 80.000đ/suất, giặt ủi giá 40.000đ/kg. Chính sách demo cho hủy miễn phí trước giờ nhận ít nhất 24 giờ, hủy muộn thu 50% tiền phòng sau giảm của các đêm bị hủy.
 
 Seeder chỉ chạy ở `local` và `testing`. Để nạp mẫu vào database test, dùng `php artisan db:seed --database=mysql_test --env=testing`. Bộ test tự gọi seeder trong transaction và hoàn tác dữ liệu sau mỗi ca.

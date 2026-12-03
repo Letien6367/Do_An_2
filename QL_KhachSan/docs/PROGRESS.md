@@ -23,7 +23,7 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | [T03](tasks/T03.md) · Dữ liệu mẫu dùng lại được | Nền tảng | T02 | Đạt · [nhật ký](#t03-03122026) |
 | [T04](tasks/T04.md) · Đăng ký, đăng nhập và đăng xuất | F01 | T03 | Đạt · [nhật ký](#t04-03122026) |
 | [T05](tasks/T05.md) · Hồ sơ và đặt lại mật khẩu | F01 | T04 | Đạt · [nhật ký](#t05-03122026) |
-| [T06](tasks/T06.md) · Phân quyền và bố cục cho từng vai trò | F01 F08 F09 F12 | T04 | Chưa làm |
+| [T06](tasks/T06.md) · Phân quyền và bố cục cho từng vai trò | F01 F08 F09 F12 | T04 | Đạt · [nhật ký](#t06-03122026) |
 | [T07](tasks/T07.md) · Ghi và tra cứu nhật ký thao tác | F12 | T06 | Chưa làm |
 | [T08](tasks/T08.md) · Quản lý tài khoản nhân viên | F12 | T07 | Chưa làm |
 
@@ -82,6 +82,14 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | [T42](tasks/T42.md) · Nghiệm thu tích hợp và hướng dẫn demo | F01 F02 F03 F04 F05 F06 F07 F08 F09 F10 F11 F12 F13 | T08, T23, T25, T27, T31, T35, T36, T37, T38, T39, T40, T41 | Chưa làm |
 
 ## Nhật ký thực hiện
+
+### T06 03/12/2026
+
+- Áp ma trận ba vai trò bằng Gate trong `config/phan_quyen.php` và Policy công việc phòng. Chỉ người được giao đang hoạt động với vai trò nhân viên mới được cập nhật việc dọn. Quyền duyệt hoàn, báo cáo và sửa giá dành cho quản trị viên. Các endpoint nghiệp vụ cụ thể thuộc các task tương ứng, test T06 sử dụng route riêng trong test để kiểm tra middleware quyền.
+- Middleware kiểm tra lại tài khoản mỗi request. Tài khoản khóa bị đăng xuất, hủy phiên và chuyển tới đăng nhập. Khi đổi vai trò, quyền mới có hiệu lực ở request tiếp theo. Laravel gửi ba quyền điều hướng cho React.
+- Có trang `/le-tan` và `/quan-tri` với dữ liệu tài khoản thật. Đăng nhập lễ tân tới khu lễ tân, quản trị viên tới khu quản trị, khách tới trang chủ. Hồ sơ khách dùng layout riêng, các khu dùng menu và vùng thông báo theo quyền, liên kết tới route đã có.
+- File thay đổi gồm `config/phan_quyen.php`, `KiemTraTaiKhoan.php`, `HandleInertiaRequests.php`, `AppServiceProvider.php`, `CongViecPhong.php`, `CongViecPhongPolicy.php`, `KhuVucController.php`, `TaiKhoanController.php`, `bootstrap/app.php`, `routes/web.php`, `DieuHuongTaiKhoan.jsx`, `NguoiDungLayout.jsx`, `NhanVienLayout.jsx`, các trang chủ trong `NguoiDung`, `LeTan`, `QuanTri`, trang `HoSo.jsx`, `TaiKhoanTest.php`, `PhanQuyenTest.php`, README, phiếu T06 và tiến độ.
+- Pint và `php artisan test` đạt 28 ca với 400 kiểm chứng, `npm.cmd run build` thành công. Chrome headless kiểm tra ba vai trò ở 1440 px và 390 px, đúng menu, đúng trang, tải lại, truy cập trực tiếp bị chặn và khóa tài khoản mất phiên. Các lượt hoàn tất có 0 lỗi JavaScript và trang vừa chiều ngang. Ba tài khoản trình duyệt ở database test đã được dọn.
 
 ### T05 03/12/2026
 

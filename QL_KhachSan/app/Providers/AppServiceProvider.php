@@ -7,6 +7,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +26,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        foreach (config('phan_quyen') as $permissions) {
+            foreach ($permissions as $permission) {
+                Gate::define($permission, fn (User $user) => $user->dang_hoat_dong
+                    && in_array($permission, config('phan_quyen.'.$user->vai_tro, []), true));
+            }
+        }
+
         RateLimiter::for('password-email', fn (Request $request) => Limit::perMinute(6)->by($request->ip()));
         RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 

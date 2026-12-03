@@ -1,7 +1,8 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import DieuHuongTaiKhoan from '../../components/DieuHuongTaiKhoan';
 import roomImage from '../../../images/phong-nghi.jpg';
 
-export default function TrangChu({ appName, auth }) {
+export default function TrangChu({ appName }) {
     return (
         <>
             <Head title={appName}>
@@ -13,20 +14,7 @@ export default function TrangChu({ appName, auth }) {
                     <a className="brand-name text-decoration-none" href="/" aria-label={`${appName} — Trang chủ`}>
                         {appName}
                     </a>
-                    <nav aria-label="Tài khoản" className="ms-auto d-flex align-items-center gap-3 flex-wrap">
-                        {auth.user ? (
-                            <>
-                                <span className="account-name">{auth.user.ten}</span>
-                                {auth.user.vai_tro === 'khach_hang' && <Link href="/ho-so" className="text-success">Hồ sơ</Link>}
-                                <Link href="/dang-xuat" method="post" as="button" className="btn btn-outline-success btn-sm">Đăng xuất</Link>
-                            </>
-                        ) : (
-                            <>
-                                <Link href="/dang-nhap" className="text-success">Đăng nhập</Link>
-                                <Link href="/dang-ky" className="btn btn-outline-success btn-sm">Đăng ký</Link>
-                            </>
-                        )}
-                    </nav>
+                    <div className="ms-auto"><DieuHuongTaiKhoan /></div>
                 </div>
             </header>
             <main className="container py-4 py-lg-5">

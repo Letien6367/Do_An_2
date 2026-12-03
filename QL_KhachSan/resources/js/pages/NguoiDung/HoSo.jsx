@@ -1,9 +1,8 @@
-import { useForm, usePage } from '@inertiajs/react';
-import TaiKhoanLayout from '../../layouts/TaiKhoanLayout';
+import { useForm } from '@inertiajs/react';
+import NguoiDungLayout from '../../layouts/NguoiDungLayout';
 import TruongNhap from '../../components/TruongNhap';
 
 export default function HoSo({ hoSo }) {
-    const { status } = usePage().props;
     const form = useForm({ ...hoSo, so_dien_thoai: hoSo.so_dien_thoai ?? '', current_password: '' });
 
     function submit(event) {
@@ -12,8 +11,7 @@ export default function HoSo({ hoSo }) {
     }
 
     return (
-        <TaiKhoanLayout title="Hồ sơ của tôi">
-            {status && <p className="alert alert-success" role="status">{status}</p>}
+        <NguoiDungLayout title="Hồ sơ của tôi">
             <form onSubmit={submit} noValidate>
                 <TruongNhap name="ten" label="Họ và tên" autoComplete="name" required
                     value={form.data.ten} onChange={e => form.setData('ten', e.target.value)} error={form.errors.ten} />
@@ -30,6 +28,6 @@ export default function HoSo({ hoSo }) {
                 )}
                 <button className="btn btn-success w-100" disabled={form.processing}>{form.processing ? 'Đang lưu…' : 'Lưu hồ sơ'}</button>
             </form>
-        </TaiKhoanLayout>
+        </NguoiDungLayout>
     );
 }

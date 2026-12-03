@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HoSoController;
+use App\Http\Controllers\KhuVucController;
 use App\Http\Controllers\MatKhauController;
 use App\Http\Controllers\TaiKhoanController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,8 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/dang-xuat', [TaiKhoanController::class, 'dangXuat'])->middleware('auth')->name('logout');
 Route::middleware('auth')->group(function () {
-    Route::get('/ho-so', [HoSoController::class, 'show'])->name('profile.show');
-    Route::patch('/ho-so', [HoSoController::class, 'update'])->middleware('throttle:10,1');
+    Route::get('/ho-so', [HoSoController::class, 'show'])->middleware('can:xem_ho_so')->name('profile.show');
+    Route::patch('/ho-so', [HoSoController::class, 'update'])->middleware(['can:xem_ho_so', 'throttle:10,1']);
+    Route::get('/le-tan', [KhuVucController::class, 'leTan'])->middleware('can:truy_cap_le_tan')->name('reception.home');
+    Route::get('/quan-tri', [KhuVucController::class, 'quanTri'])->middleware('can:truy_cap_quan_tri')->name('admin.home');
 });

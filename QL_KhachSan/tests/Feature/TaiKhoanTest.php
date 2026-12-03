@@ -89,7 +89,11 @@ class TaiKhoanTest extends TestCase
             $user = User::factory()->create(['vai_tro' => $role, 'password' => 'test-password-123']);
             $oldSession = session()->getId();
             $this->post('/dang-nhap', ['email' => $user->email, 'password' => 'test-password-123'])
-                ->assertRedirect('/');
+                ->assertRedirect(match ($role) {
+                    'le_tan' => '/le-tan',
+                    'quan_tri_vien' => '/quan-tri',
+                    default => '/',
+                });
             $this->assertAuthenticatedAs($user);
             $this->assertNotSame($oldSession, session()->getId());
             $this->get('/dang-ky')->assertRedirect('/');

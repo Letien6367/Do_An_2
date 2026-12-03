@@ -1,0 +1,10 @@
+<?php
+
+return [
+    'khach_hang' => ['xem_ho_so'],
+    'le_tan' => ['truy_cap_le_tan', 'thu_tien', 'cap_nhat_don_phong', 'bao_hong'],
+    'quan_tri_vien' => [
+        'truy_cap_le_tan', 'truy_cap_quan_tri', 'thu_tien', 'cap_nhat_don_phong',
+        'bao_hong', 'duyet_hoan_tien', 'xem_bao_cao', 'sua_gia',
+    ],
+];

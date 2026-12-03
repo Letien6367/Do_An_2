@@ -60,7 +60,11 @@ class TaiKhoanController extends Controller
         }
         $request->session()->regenerate();
 
-        return redirect()->route('home');
+        return redirect()->route(match (Auth::user()->vai_tro) {
+            'le_tan' => 'reception.home',
+            'quan_tri_vien' => 'admin.home',
+            default => 'home',
+        });
     }
 
     public function dangXuat(Request $request): RedirectResponse
