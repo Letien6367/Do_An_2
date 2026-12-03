@@ -9,7 +9,7 @@ export default function NhanVienLayout({ title, children }) {
             <header className="site-header">
                 <div className="container py-4 d-flex justify-content-between gap-4 flex-wrap">
                     <Link href="/" className="brand-name text-decoration-none">{appName}</Link>
-                    <DieuHuongTaiKhoan />
+                    <DieuHuongTaiKhoan noiBo />
                 </div>
             </header>
             <main className="container py-4 py-lg-5">

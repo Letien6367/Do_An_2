@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CapNhatHoSoRequest;
 use App\Models\KhachHang;
 use App\Models\User;
+use App\Services\NhatKyThaoTac;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,7 @@ class HoSoController extends Controller
                 $user = User::lockForUpdate()->findOrFail($request->user()->id);
                 abort_unless($user->vai_tro === 'khach_hang' && $user->dang_hoat_dong, 403);
                 $customer = KhachHang::where('nguoi_dung_id', $user->id)->lockForUpdate()->firstOrFail();
+                $before = $customer->only('ten', 'email', 'so_dien_thoai');
                 if ($user->email !== $data['email']) {
                     if (! Hash::check($data['current_password'] ?? '', $user->getAuthPassword())) {
                         throw ValidationException::withMessages(['current_password' => 'Nhập đúng mật khẩu hiện tại để đổi email.']);
@@ -53,6 +55,10 @@ class HoSoController extends Controller
                     'email' => $data['email'],
                     'so_dien_thoai' => $data['so_dien_thoai'] ?? null,
                 ]);
+                $after = $customer->only('ten', 'email', 'so_dien_thoai');
+                if ($before !== $after) {
+                    app(NhatKyThaoTac::class)->ghi('cap_nhat_ho_so', 'khach_hang', $customer->id, $user->id, $before, $after);
+                }
             });
         } catch (UniqueConstraintViolationException $exception) {
             if (User::where('email', $data['email'])->whereKeyNot($request->user()->id)->exists()) {

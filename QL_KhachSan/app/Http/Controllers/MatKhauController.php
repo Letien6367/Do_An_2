@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DatLaiMatKhauRequest;
 use App\Http\Requests\QuenMatKhauRequest;
 use App\Models\User;
+use App\Services\NhatKyThaoTac;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,7 @@ class MatKhauController extends Controller
                 $user->password = Hash::make($password);
                 $user->setRememberToken(Str::random(60));
                 $user->save();
+                app(NhatKyThaoTac::class)->ghi('dat_lai_mat_khau', 'nguoi_dung', $user->id, $user->id, [], ['da_dat_lai' => true]);
                 $updatedUser = $user;
             });
         });

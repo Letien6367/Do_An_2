@@ -159,6 +159,25 @@ Nếu cài trên máy khác, tải chương trình tại [trang cài đặt Mail
 
 Quyền các thao tác nằm trong `config/phan_quyen.php`. Các route riêng tư dùng `auth` và `can:tên_quyền`. Khi triển khai cập nhật công việc dọn ở T37, gọi Policy `update` trên model `CongViecPhong` để kiểm tra người được giao. Nghiệp vụ thu tiền, sửa giá, duyệt hoàn, dọn phòng và báo cáo được triển khai ở các task tương ứng. Trang khu vực hiện hiển thị thông tin tài khoản đăng nhập.
 
+### Nhật ký thao tác T07
+
+Đăng nhập bằng quản trị viên, chọn **Nhật ký** trên menu hoặc mở `http://127.0.0.1:8000/quan-tri/nhat-ky`. Dùng bộ lọc mã đặt phòng, hành động, loại đối tượng, người thực hiện và khoảng ngày. Mỗi trang có tối đa 20 sự kiện. Chọn **Xem thay đổi** để đọc dữ liệu trước/sau. Thời gian hiển thị và ngày lọc theo múi giờ Việt Nam.
+
+Đăng ký, cập nhật hồ sơ và đặt lại mật khẩu bắt đầu ghi sự kiện từ T07. Để tạo dữ liệu thật xem thử, đăng nhập bằng khách, sửa tên hoặc số điện thoại trong Hồ sơ rồi đăng nhập bằng quản trị viên để tra hành động **Cập nhật hồ sơ**.
+
+Các task sau dùng `app(NhatKyThaoTac::class)->ghi($hanhDong, $loaiDoiTuong, $doiTuongId, $nguoiThucHienId, $truoc, $sau, $phieuDatPhongId)` trong transaction của nghiệp vụ. Hai snapshot lấy các trường nghiệp vụ đã chọn, mã phiếu là ID nội bộ và có thể là null. Hệ thống tự ghi thời gian UTC và loại trường mật khẩu/token/khóa bí mật. Nếu ghi nhật ký thất bại, exception làm hoàn tác transaction của nghiệp vụ.
+
+### Quản lý nhân viên, loại phòng và giá T08–T10
+
+Đăng nhập quản trị viên để sử dụng các menu sau.
+
+- **Nhân viên** tại `/quan-tri/nhan-vien` có danh sách lọc vai trò/trạng thái và form tạo/sửa/khóa/mở. Khi sửa, để trống mật khẩu để giữ mật khẩu hiện tại. Hệ thống bảo vệ quản trị viên hoạt động cuối cùng trong transaction.
+- **Loại phòng** tại `/quan-tri/loai-phong` cho nhập mã, sức chứa, giá cơ bản, mô tả, tiện nghi và bộ ảnh. Bộ ảnh dùng URL http/https, nút Lên/Xuống đổi thứ tự, ảnh đầu làm đại diện. Tiện nghi nhập mỗi dòng một tên và được chuẩn hóa trước khi lưu.
+- **Giá theo ngày** tại `/quan-tri/gia-phong` áp dụng cho khoảng ngày bao gồm hai đầu. Chọn loại phòng, giá, khoảng ngày và các thứ trong tuần, bấm **Xem trước ngày áp dụng**, kiểm tra rồi bấm **Áp giá**. Muốn áp giá dịp lễ, chọn khoảng ngày của dịp lễ và cả tuần. Giá theo ngày có một dòng cho mỗi loại/ngày.
+- **Chính sách hủy** tại `/quan-tri/chinh-sach` xuất bản phiên bản mới với điều khoản, số giờ hủy miễn phí và phần trăm phí hủy muộn. Bản mới trở thành hiện hành cho đơn mới, các đơn cũ tiếp tục tham chiếu bản cũ.
+
+Các thay đổi trên có nhật ký. Kiểm tra bằng `php artisan test` và `npm.cmd run build`. Hai ca đồng thời dùng tiến trình PHP độc lập trên database test.
+
 Trong HeidiSQL, làm mới `quanlykhachsan` và xem `loai_phong`, `phong`, `gia_phong_theo_ngay`, `chinh_sach_dat_phong`, `khuyen_mai`, `dich_vu`, `nguoi_dung`, `khach_hang`. Standard có phòng 201 với giá 600.000đ, Deluxe có phòng 301 và 302 với giá 900.000đ. Đêm 31/12/2026, giá Deluxe là 1.100.000đ. Mã DEMO10 giảm 10%, tối đa 100 lượt, áp dụng từ 01/01/2026 đến 31/12/2026. Ăn sáng giá 80.000đ/suất, giặt ủi giá 40.000đ/kg. Chính sách demo cho hủy miễn phí trước giờ nhận ít nhất 24 giờ, hủy muộn thu 50% tiền phòng sau giảm của các đêm bị hủy.
 
 Seeder chỉ chạy ở `local` và `testing`. Để nạp mẫu vào database test, dùng `php artisan db:seed --database=mysql_test --env=testing`. Bộ test tự gọi seeder trong transaction và hoàn tác dữ liệu sau mỗi ca.

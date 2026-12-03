@@ -24,15 +24,15 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | [T04](tasks/T04.md) · Đăng ký, đăng nhập và đăng xuất | F01 | T03 | Đạt · [nhật ký](#t04-03122026) |
 | [T05](tasks/T05.md) · Hồ sơ và đặt lại mật khẩu | F01 | T04 | Đạt · [nhật ký](#t05-03122026) |
 | [T06](tasks/T06.md) · Phân quyền và bố cục cho từng vai trò | F01 F08 F09 F12 | T04 | Đạt · [nhật ký](#t06-03122026) |
-| [T07](tasks/T07.md) · Ghi và tra cứu nhật ký thao tác | F12 | T06 | Chưa làm |
-| [T08](tasks/T08.md) · Quản lý tài khoản nhân viên | F12 | T07 | Chưa làm |
+| [T07](tasks/T07.md) · Ghi và tra cứu nhật ký thao tác | F12 | T06 | Đạt · [nhật ký](#t07-03122026) |
+| [T08](tasks/T08.md) · Quản lý tài khoản nhân viên | F12 | T07 | Đạt · [nhật ký](#t08-03122026) |
 
 ## II. Danh mục, giá và phòng trống
 
 | Task | Chức năng | Cần đạt trước | Trạng thái |
 |---|---|---|---|
-| [T09](tasks/T09.md) · Quản lý danh mục loại phòng | F11 | T07 | Chưa làm |
-| [T10](tasks/T10.md) · Quản lý giá theo ngày và chính sách hủy | F11 | T09 | Chưa làm |
+| [T09](tasks/T09.md) · Quản lý danh mục loại phòng | F11 | T07 | Đạt · [nhật ký](#t09-03122026) |
+| [T10](tasks/T10.md) · Quản lý giá theo ngày và chính sách hủy | F11 | T09 | Đạt · [nhật ký](#t10-03122026) |
 | [T11](tasks/T11.md) · Quản lý mã giảm giá và hạng thành viên | F06 F11 | T07 | Chưa làm |
 | [T12](tasks/T12.md) · Trang công khai xem loại phòng | F02 | T09, T10 | Chưa làm |
 | [T13](tasks/T13.md) · Tính báo giá từng đêm | F02 F03 F06 | T10, T11 | Chưa làm |
@@ -82,6 +82,44 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | [T42](tasks/T42.md) · Nghiệm thu tích hợp và hướng dẫn demo | F01 F02 F03 F04 F05 F06 F07 F08 F09 F10 F11 F12 F13 | T08, T23, T25, T27, T31, T35, T36, T37, T38, T39, T40, T41 | Chưa làm |
 
 ## Nhật ký thực hiện
+
+### Gọn menu khu vực làm việc 03/12/2026
+
+- Theo phản hồi giao diện, bỏ hai liên kết Lễ tân/Quản trị trong menu nội bộ. Trang công khai dùng một liên kết Khu vực làm việc, trỏ tới khu quản trị hoặc lễ tân theo quyền của tài khoản.
+- File thay đổi gồm `DieuHuongTaiKhoan.jsx`, `NhanVienLayout.jsx` và nhật ký này. Build thành công. Chrome 1440/390 px kiểm tra cả quản trị viên và lễ tân, menu trang nội bộ, trang chủ, liên kết quay về khu vực làm việc và đăng xuất.
+
+### Chỉnh font 03/12/2026
+
+- Theo yêu cầu chỉnh font, đổi font nội dung sang Inter với các độ đậm 400/500/600/700, đồng bộ biến font Bootstrap để form/nút/bảng dùng cùng font. Các tiêu đề dùng Inter, riêng tiêu đề lớn ở trang chủ dùng Playfair Display. Nhãn form và tiêu đề bảng dùng độ đậm 600.
+- File thay đổi gồm `resources/css/trang-chu.css` và nhật ký tiến độ này. `npm.cmd run build` thành công. Chrome ở 1440 px và 390 px kiểm tra font đã tải, computed font của nội dung, tiêu đề, ô nhập và bảng, hiển thị tiếng Việt, trang vừa chiều ngang và 0 lỗi JavaScript.
+
+### T10 03/12/2026
+
+- Áp giá theo loại phòng, khoảng ngày bao gồm hai đầu và các thứ trong tuần, có chọn nhanh cuối tuần/cả tuần và xem trước số ngày. Ghi theo khóa ghép loại/ngày bằng upsert trong transaction khóa loại phòng. Áp lại cập nhật giá, giá đêm đã chốt trong đơn được giữ nguyên.
+- Xuất bản chính sách thành dòng phiên bản mới, chuyển bản cũ sang lưu trữ, giữ nguyên điều khoản và tham chiếu của đơn cũ. ChinhSachDatPhong::hienHanh chọn chính sách hiện hành cho đơn mới. Việc xuất bản có khóa transaction và nhật ký người thay đổi.
+- File thay đổi gồm ChinhSachDatPhong, GiaPhongController, ChinhSachController, GiaPhongRequest, ChinhSachRequest, QuanLyGiaPhong, XuatBanChinhSach, hai trang QuanTri/GiaPhong và QuanTri/ChinhSach, route/quyền/menu, GiaChinhSachTest, ChinhSachConcurrencyTest, README, phiếu T10 và tiến độ. Tích hợp nhỏ ở NhanVienController chuyển người tự hạ quyền về khu lễ tân.
+- Pint đạt, bộ test đầy đủ đạt 47 ca / 650 kiểm chứng. Kiểm tra hai tuần chỉ thay bốn ngày cuối tuần, upsert giữ một giá/ngày, validation, bảo toàn giá cũ và điều khoản cũ, quyền quản trị. Hai tiến trình PHP xuất bản đồng thời để lại đúng một bản hiện hành, hai bản mới và hai nhật ký.
+- Chrome 1440/390 px kiểm tra xem trước bốn ngày, thay giá yêu cầu xem trước lại, áp giá và xác nhận bảng có bốn dòng; chặn phí hủy 101% rồi xuất bản hợp lệ, có đúng một nhãn chính sách hiện hành. Các fixture trình duyệt trong database test được dọn, trạng thái chính sách trước kiểm thử được khôi phục.
+
+### T09 03/12/2026
+
+- Quản trị thêm/sửa mã, tên, mô tả, sức chứa, giá cơ bản, trạng thái bán, bộ ảnh và tiện nghi. Bộ ảnh nhập URL http/https, đổi thứ tự bằng nút Lên/Xuống, ảnh đầu đại diện. Tiện nghi được chuẩn hóa dấu cách/chữ hoa và tên Wi-Fi, trùng bị từ chối. Thay đổi cùng nhật ký nằm trong transaction.
+- File thay đổi gồm LoaiPhong, LoaiPhongController, LoaiPhongRequest, hai trang trong QuanTri/LoaiPhong, route/quyền/menu, tests/Support/PhieuDatFixture, LoaiPhongTest, phiếu T09 và tiến độ.
+- Pint/build đạt, toàn bộ bộ test đạt 42 ca / 588 kiểm chứng. Kiểm tra bộ ảnh, thứ tự, giá/sức chứa/mã trùng, phân quyền và giữ nguyên giá đêm đã chốt khi sửa giá hoặc dừng bán. Chrome 1440/390 px tạo hai ảnh, đổi thứ tự, gửi sai sức chứa rồi sửa và lưu, đọc lại tiện nghi chuẩn hóa và ngừng bán. Fixture trình duyệt đã dọn.
+
+### T08 03/12/2026
+
+- Tạo/sửa nhân viên, vai trò và khóa/mở tài khoản. Danh sách có lọc và phân trang, mật khẩu mới được băm, thay đổi có nhật ký cùng transaction. Khóa các dòng nhân viên theo ID và kiểm tra lại người thao tác cùng số quản trị đang hoạt động trong transaction.
+- File thay đổi gồm NhanVienController, NhanVienRequest, QuanLyNhanVien, hai trang React trong QuanTri/NhanVien, TruongChon, PhanTrang, routes/web.php, config/phan_quyen.php, HandleInertiaRequests, DieuHuongTaiKhoan, NhanVienTest, NhanVienConcurrencyTest, phiếu T08 và tiến độ.
+- Pint/build đạt, bộ test đạt 39 ca / 552 kiểm chứng. Hai tiến trình PHP độc lập thử đồng thời hạ quyền hai quản trị, một thành công và một bị từ chối, còn một quản trị hoạt động và một nhật ký. Chrome ở 1440/390 px thử form trống, tạo, sửa, khóa và lọc danh sách. Dữ liệu trình duyệt trong database test đã dọn.
+
+### T07 03/12/2026
+
+- Thêm service `NhatKyThaoTac::ghi` dùng chung. Service yêu cầu transaction đang mở, lưu tác nhân/đối tượng/phiếu/thời điểm cùng snapshot trước/sau. Lọc khóa nhạy cảm đệ quy trước khi ghi và khi đọc nhật ký cũ. Đăng ký, cập nhật hồ sơ và đặt lại mật khẩu gọi service trong cùng transaction của thay đổi dữ liệu.
+- Trang `/quan-tri/nhat-ky` dành cho quản trị viên, có lọc mã phiếu, hành động, loại đối tượng, người thực hiện và khoảng ngày Việt Nam. Phân trang 20 dòng, sắp xếp thời gian/ID mới nhất, mở xem nội dung trước/sau. Menu Nhật ký chỉ hiện khi có quyền.
+- File thay đổi gồm `app/Services/NhatKyThaoTac.php`, `app/Http/Controllers/NhatKyController.php`, `app/Http/Requests/TraNhatKyRequest.php`, `HoSoController.php`, `TaiKhoanController.php`, `MatKhauController.php`, `HandleInertiaRequests.php`, `config/phan_quyen.php`, `routes/web.php`, `resources/js/components/DieuHuongTaiKhoan.jsx`, `resources/js/pages/QuanTri/NhatKy/DanhSach.jsx`, `tests/Feature/NhatKyTest.php`, README, phiếu T07 và tiến độ.
+- Pint đạt, `php artisan test` đạt 35 ca / 500 assertions, `npm.cmd run build` thành công. Kiểm tra một thay đổi hồ sơ sinh một sự kiện, lưu lại cùng dữ liệu giữ số nhật ký, rollback nghiệp vụ xóa cả thay đổi và log, lỗi ghi log hoàn tác hồ sơ. Fixture phiếu có hai sự kiện đổi ngày/hoàn tiền lọc đúng mã và hành động. Kiểm tra lọc người/loại, ngày UTC quy đổi ngày Việt Nam, phân trang, che dữ liệu nhạy cảm, phân quyền.
+- Chrome headless ở 1440 px và 390 px kiểm tra trang có dữ liệu, chi tiết, bộ lọc, phân trang giữ bộ lọc, tải lại, trạng thái trống và báo lỗi ngày. Tạo thay đổi hồ sơ qua HTTP trên database test và tìm được sự kiện trong trang quản trị. Các lượt hoàn tất có 0 lỗi JavaScript, trang vừa chiều ngang. Các tài khoản và nhật ký fixture được dọn khỏi database test sau kiểm tra.
 
 ### T06 03/12/2026
 

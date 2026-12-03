@@ -6,6 +6,7 @@ use App\Http\Requests\DangKyRequest;
 use App\Http\Requests\DangNhapRequest;
 use App\Models\KhachHang;
 use App\Models\User;
+use App\Services\NhatKyThaoTac;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class TaiKhoanController extends Controller
                     'email' => $user->email,
                     'hang_thanh_vien_id' => DB::table('hang_thanh_vien')->where('ma', 'THUONG')->sole()->id,
                 ]);
+                app(NhatKyThaoTac::class)->ghi('dang_ky', 'nguoi_dung', $user->id, $user->id, [], $user->only('ten', 'email'));
 
                 return $user;
             });
