@@ -44,6 +44,7 @@ class DatPhongTaiQuayTest extends TestCase
             $details = DB::table('chi_tiet_dat_phong')->whereIn('phieu_dat_phong_id', $bookings)->pluck('id');
             DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', $details)->delete();
             DB::table('chi_tiet_dat_phong')->whereIn('id', $details)->delete();
+            DB::table('nhat_ky_thao_tac')->whereIn('phieu_dat_phong_id', $bookings)->delete();
             DB::table('nhat_ky_thao_tac')->where('nguoi_thuc_hien_id', $this->staff->id)->delete();
             DB::table('phieu_dat_phong')->whereIn('id', $bookings)->delete();
             foreach ($this->customers as $customer) {
@@ -87,6 +88,8 @@ class DatPhongTaiQuayTest extends TestCase
         $this->assertSame('tai_quay', $booking->kenh_dat);
         $this->assertSame($this->staff->id, (int) $booking->nguoi_tao_id);
         $this->assertSame('da_xac_nhan', $booking->trang_thai);
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking->id)
+            ->where('hanh_dong', 'email_cho_gui')->count());
         $this->post('/le-tan/dat-phong/xac-nhan')->assertRedirect('/le-tan/khach-hang/'.$customer->id);
         $this->assertSame(1, DB::table('phieu_dat_phong')->where('khach_hang_id', $customer->id)->count());
         $this->get('/le-tan/khach-hang?tim='.$booking->ma)->assertOk()->assertInertia(fn ($page) => $page

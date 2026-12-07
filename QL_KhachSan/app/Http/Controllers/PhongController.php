@@ -8,6 +8,7 @@ use App\Models\LoaiPhong;
 use App\Models\Phong;
 use App\Models\User;
 use App\Services\QuanLyPhong;
+use App\Services\XoaDanhMuc;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -24,7 +25,11 @@ class PhongController extends Controller
         }
 
         return Inertia::render('QuanTri/Phong/DanhSach', [
-            'phong' => $query->orderBy('p.tang')->orderBy('p.so_phong')->paginate(20)->withQueryString(),
+            'phong' => $query->orderBy('p.tang')->orderBy('p.so_phong')->paginate(20)->withQueryString()->through(function ($row) {
+                $row->xoa_ly_do = app(XoaDanhMuc::class)->lyDo('phong', $row);
+
+                return $row;
+            }),
             'boLoc' => $request->only('tang'),
         ]);
     }

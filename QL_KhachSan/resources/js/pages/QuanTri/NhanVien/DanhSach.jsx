@@ -1,3 +1,4 @@
+import ThaoTac from '../../../components/ThaoTac';
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongChon from '../../../components/TruongChon';
@@ -32,7 +33,7 @@ export default function DanhSach({ nhanVien, boLoc }) {
                             <div><strong>{user.ten}</strong><small className="text-break">{user.email}</small></div></div></td>
                         <td data-label="Vai trò">{user.vai_tro === 'quan_tri_vien' ? 'Quản trị viên' : 'Lễ tân'}</td>
                         <td data-label="Trạng thái"><span className={user.dang_hoat_dong ? 'status-pill' : 'status-pill inactive'}>{user.dang_hoat_dong ? 'Đang hoạt động' : 'Đã khóa'}</span></td>
-                        <td><Link aria-label={`Chỉnh sửa nhân viên ${user.ten}`} className="btn btn-outline-success btn-sm" href={`/quan-tri/nhan-vien/${user.id}/sua`}>Chỉnh sửa</Link></td>
+                        <td><ThaoTac ten={user.ten} lienKet={[{href: `/quan-tri/nhan-vien/${user.id}/sua`}]} /></td>
                     </tr>)}</tbody>
                 </table></div>
             )}

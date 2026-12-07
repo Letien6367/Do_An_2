@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\LoaiPhong;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Support\PhieuDatFixture;
 use Tests\TestCase;
@@ -64,5 +66,63 @@ class LoaiPhongTest extends TestCase
             $this->actingAs($user)->get('/quan-tri/loai-phong')->assertForbidden();
             $this->put('/quan-tri/loai-phong/'.$type->id, $this->data())->assertForbidden();
         }
+    }
+
+    public function test_upload_reorder_replace_and_remove_local_photos(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien'])->refresh();
+        $data = [...$this->data(), 'danh_sach_anh' => [UploadedFile::fake()->image('first.jpg'), UploadedFile::fake()->image('second.png')]];
+
+        $this->actingAs($admin)->post('/quan-tri/loai-phong', $data)->assertRedirect('/quan-tri/loai-phong');
+        $type = LoaiPhong::where('ma', 'TEST09')->sole();
+        $initial = $type->danh_sach_anh;
+        $this->assertCount(2, $initial);
+        foreach ($initial as $url) {
+            $this->assertStringStartsWith('/storage/loai-phong/', $url);
+            Storage::disk('public')->assertExists(substr($url, strlen('/storage/')));
+        }
+
+        $this->post('/quan-tri/loai-phong/'.$type->id, [
+            ...$this->data(), '_method' => 'put',
+            'danh_sach_anh' => [$initial[1], UploadedFile::fake()->image('replacement.webp')],
+        ])->assertRedirect('/quan-tri/loai-phong');
+        $updated = $type->fresh()->danh_sach_anh;
+        $this->assertSame($initial[1], $updated[0]);
+        $this->assertStringStartsWith('/storage/loai-phong/', $updated[1]);
+        Storage::disk('public')->assertMissing(substr($initial[0], strlen('/storage/')));
+        Storage::disk('public')->assertExists(substr($initial[1], strlen('/storage/')));
+        Storage::disk('public')->assertExists(substr($updated[1], strlen('/storage/')));
+
+        $this->post('/quan-tri/loai-phong/'.$type->id, [
+            ...$this->data(), '_method' => 'put', 'danh_sach_anh' => [$updated[1], $updated[0]],
+        ])->assertRedirect('/quan-tri/loai-phong');
+        $this->assertSame(array_reverse($updated), $type->fresh()->danh_sach_anh);
+    }
+
+    public function test_invalid_upload_keeps_existing_photos(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien'])->refresh();
+        $type = LoaiPhong::create($this->data());
+
+        $this->actingAs($admin)->post('/quan-tri/loai-phong/'.$type->id, [
+            ...$this->data(), '_method' => 'put',
+            'danh_sach_anh' => [UploadedFile::fake()->create('notes.txt', 10, 'text/plain')],
+        ])->assertSessionHasErrors('danh_sach_anh.0');
+        $this->assertSame($this->data()['danh_sach_anh'], $type->fresh()->danh_sach_anh);
+        $this->assertSame([], Storage::disk('public')->allFiles('loai-phong'));
+    }
+
+    public function test_empty_photo_and_amenity_lists_can_be_saved_from_form_data(): void
+    {
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien'])->refresh();
+        $data = $this->data();
+        unset($data['danh_sach_anh'], $data['tien_nghi']);
+
+        $this->actingAs($admin)->post('/quan-tri/loai-phong', $data)->assertRedirect('/quan-tri/loai-phong');
+        $type = LoaiPhong::where('ma', 'TEST09')->sole();
+        $this->assertSame([], $type->danh_sach_anh);
+        $this->assertSame([], $type->tien_nghi);
     }
 }

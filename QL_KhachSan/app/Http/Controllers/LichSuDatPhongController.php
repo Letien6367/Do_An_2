@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\KhachHang;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -44,7 +45,8 @@ class LichSuDatPhongController extends Controller
 
             return ['ma' => $booking->ma, 'trang_thai' => $booking->trang_thai,
                 'kenh_dat' => $booking->kenh_dat, 'thoi_diem_tao' => $booking->thoi_diem_tao,
-                'han_giu_cho' => $booking->han_giu_cho, 'so_phong' => $rooms->count(),
+                'han_giu_cho' => $booking->han_giu_cho ? CarbonImmutable::parse($booking->han_giu_cho, 'UTC')
+                    ->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') : null, 'so_phong' => $rooms->count(),
                 'ten_loai_phong' => $rooms->pluck('ten_loai_phong')->unique()->values(),
                 'ngay_nhan' => $rooms->min('ngay_nhan_phong'), 'ngay_tra' => $rooms->max('ngay_tra_phong'),
                 'gia_goc' => $base, 'giam_hang' => $tier, 'giam_ma' => $coupon,

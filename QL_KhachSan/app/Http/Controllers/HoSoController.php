@@ -6,6 +6,7 @@ use App\Http\Requests\CapNhatHoSoRequest;
 use App\Models\KhachHang;
 use App\Models\User;
 use App\Services\NhatKyThaoTac;
+use App\Services\TichLuyThanhVien;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,12 +24,18 @@ class HoSoController extends Controller
         $user = $request->user();
         abort_unless($user->vai_tro === 'khach_hang' && $user->dang_hoat_dong, 403);
         $customer = KhachHang::where('nguoi_dung_id', $user->id)->firstOrFail();
+        $nights = app(TichLuyThanhVien::class)->soDem($customer->id);
+        $tier = DB::table('hang_thanh_vien')->find($customer->hang_thanh_vien_id);
+        $next = DB::table('hang_thanh_vien')->where('so_dem_toi_thieu', '>', $nights)->orderBy('so_dem_toi_thieu')->first();
 
         return Inertia::render('NguoiDung/HoSo', [
             'hoSo' => [
                 ...$user->only('ten', 'email'),
                 'so_dien_thoai' => $customer->so_dien_thoai,
             ],
+            'thanhVien' => ['hang' => $tier?->ten, 'so_dem' => $nights,
+                'con_thieu' => $next ? max(0, $next->so_dem_toi_thieu - $nights) : 0,
+                'hang_tiep' => $next?->ten, 'phan_tram_giam' => $tier?->phan_tram_giam],
         ]);
     }
 

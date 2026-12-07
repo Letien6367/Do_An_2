@@ -1,3 +1,4 @@
+import ThaoTac from '../../../components/ThaoTac';
 import { Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
@@ -80,10 +81,11 @@ export default function DanhSach({ loaiPhong, giaPhong, boLoc, xemTruoc }) {
                 <div className="section-heading"><h2 className="h5">Giá riêng đã lưu</h2><span className="text-secondary small">{giaPhong.total} mức giá</span></div>
                 {giaPhong.data.length === 0 ? <p role="status" className="empty-state">Chưa có giá riêng trong khoảng đã chọn.</p> :
                     <div className="table-responsive"><table className="table align-middle">
-                        <thead><tr><th scope="col">Loại phòng</th><th scope="col">Đêm lưu trú</th><th scope="col" className="price-cell">Đơn giá</th></tr></thead>
+                        <thead><tr><th scope="col">Loại phòng</th><th scope="col">Đêm lưu trú</th><th scope="col" className="price-cell">Đơn giá</th><th>Thao tác</th></tr></thead>
                         <tbody>{giaPhong.data.map(row => <tr key={`${row.loai_phong_id}-${row.ngay_luu_tru}`}>
                             <td>{row.ten_loai_phong}</td><td>{row.ngay_luu_tru.split('-').reverse().join('/')}</td>
                             <td className="price-cell">{Number(row.don_gia).toLocaleString('vi-VN')} ₫</td>
+                            <td><ThaoTac trucTiep ten={`${row.ten_loai_phong} ngày ${row.ngay_luu_tru}`} xoa={{url: `/quan-tri/gia-phong/${row.loai_phong_id}/${row.ngay_luu_tru}`, nhan: 'Gỡ giá riêng', moTa: 'Báo giá mới sẽ dùng giá cơ bản cho ngày này. Giá đã chốt trên phiếu đặt được giữ nguyên.'}} /></td>
                         </tr>)}</tbody>
                     </table></div>}
                 <PhanTrang data={giaPhong} />

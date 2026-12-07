@@ -1,0 +1,209 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\ThongBaoDatPhong;
+use App\Models\User;
+use App\Services\EmailDatPhong;
+use App\Services\NhatKyThaoTac;
+use App\Services\TichLuyThanhVien;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class T35T38Test extends TestCase
+{
+    use DatabaseTransactions;
+
+    private function booking(string $status = 'da_hoan_tat', ?User $owner = null): array
+    {
+        $tier = DB::table('hang_thanh_vien')->where('ma', 'THUONG')->value('id');
+        $customer = DB::table('khach_hang')->insertGetId(['nguoi_dung_id' => $owner?->id,
+            'ten' => 'Khách thử', 'hang_thanh_vien_id' => $tier]);
+        $policy = DB::table('chinh_sach_dat_phong')->insertGetId(['ten' => 'Test', 'dieu_khoan' => 'Test',
+            'so_gio_huy_mien_phi_truoc_khi_nhan' => 24, 'phan_tram_phi_huy_muon' => 50]);
+        $type = DB::table('loai_phong')->insertGetId(['ma' => 'T35-'.bin2hex(random_bytes(4)), 'ten' => 'Standard test',
+            'danh_sach_anh' => '[]', 'tien_nghi' => '[]', 'so_khach_toi_da' => 2, 'gia_co_ban' => 900000]);
+        $code = 'DP'.strtoupper(bin2hex(random_bytes(15)));
+        $booking = DB::table('phieu_dat_phong')->insertGetId(['ma' => $code, 'khach_hang_id' => $customer,
+            'kenh_dat' => 'truc_tuyen', 'trang_thai' => $status, 'ten_lien_he' => 'Khách thử',
+            'email_lien_he' => 'booking@example.test', 'so_dien_thoai_lien_he' => '0901234567',
+            'chinh_sach_id' => $policy, 'ma_hang_khi_dat' => 'THUONG', 'phan_tram_giam_theo_hang_khi_dat' => 0]);
+        $detail = DB::table('chi_tiet_dat_phong')->insertGetId(['phieu_dat_phong_id' => $booking,
+            'loai_phong_id' => $type, 'ngay_nhan_phong' => '2026-12-07', 'ngay_tra_phong' => '2026-12-09',
+            'so_khach' => 1]);
+
+        return compact('customer', 'type', 'code', 'booking', 'detail');
+    }
+
+    private function night(array $fixture, string $date, string $status = 'da_o', int $discount = 0, ?int $detail = null): void
+    {
+        $detailId = $detail ?? $fixture['detail'];
+        $roomId = null;
+        if ($status === 'da_o') {
+            $number = 'TEST-'.$detailId;
+            $roomId = DB::table('phong')->where('so_phong', $number)->value('id')
+                ?? DB::table('phong')->insertGetId(['loai_phong_id' => $fixture['type'],
+                    'so_phong' => $number, 'tang' => '1']);
+        }
+        DB::table('dem_luu_tru')->insert(['chi_tiet_dat_phong_id' => $detail ?? $fixture['detail'],
+            'loai_phong_id' => $fixture['type'], 'ngay_luu_tru' => $date, 'gia_goc' => 900000,
+            'tien_giam_theo_hang' => $discount, 'trang_thai' => $status, 'phong_duoc_xep_id' => $roomId]);
+    }
+
+    public function test_served_services_are_visible_in_booking_and_ledger_before_invoice(): void
+    {
+        $this->withoutVite();
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $f = $this->booking('da_xac_nhan');
+        $this->night($f, '2026-12-07', 'da_giu_cho');
+        $service = DB::table('dich_vu')->insertGetId(['ten' => 'Ăn sáng thử', 'don_vi_tinh' => 'suất', 'don_gia' => 80000]);
+        foreach ([['da_phuc_vu', 2, 80000], ['da_phuc_vu', 1, 40000], ['da_yeu_cau', 1, 50000]] as [$state, $quantity, $price]) {
+            DB::table('phieu_dich_vu')->insert(['chi_tiet_dat_phong_id' => $f['detail'],
+                'dich_vu_id' => $service, 'ten_dich_vu' => 'Dịch vụ thử', 'so_luong' => $quantity,
+                'don_gia' => $price, 'trang_thai' => $state,
+                'thoi_diem_phuc_vu' => $state === 'da_phuc_vu' ? now() : null]);
+        }
+        DB::table('giao_dich_thanh_toan')->insert(['phieu_dat_phong_id' => $f['booking'],
+            'ma_yeu_cau_giao_dich' => 'PAY-'.bin2hex(random_bytes(6)), 'loai' => 'dat_coc',
+            'phuong_thuc' => 'tien_mat', 'so_tien' => 900000, 'trang_thai' => 'thanh_cong',
+            'thoi_diem_thanh_toan' => now()]);
+
+        $this->actingAs($staff)->get('/le-tan/don-dat-phong/'.$f['booking'])
+            ->assertInertia(fn ($page) => $page->where('phieu.tien_dich_vu_da_phuc_vu', 200000)
+                ->where('phieu.tien_da_thu', 900000));
+        $this->get('/le-tan/so-thu/'.$f['booking'])
+            ->assertInertia(fn ($page) => $page->where('tienPhongConHieuLuc', 900000)
+                ->where('tienDichVuDaPhucVu', 200000)->where('phiDaChot', 0)
+                ->where('tongHop.thu_rong', 900000)->where('coHoaDon', false));
+    }
+
+    public function test_invoice_snapshots_nights_services_and_paid_amount_once(): void
+    {
+        $this->withoutVite();
+        $owner = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $other = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $f = $this->booking(owner: $owner);
+        $this->night($f, '2026-12-07', discount: 45000);
+        $this->night($f, '2026-12-08', discount: 45000);
+        $service = DB::table('dich_vu')->insertGetId(['ten' => 'Ăn sáng', 'don_vi_tinh' => 'suất', 'don_gia' => 100000]);
+        DB::table('phieu_dich_vu')->insert(['chi_tiet_dat_phong_id' => $f['detail'], 'dich_vu_id' => $service,
+            'ten_dich_vu' => 'Ăn sáng', 'so_luong' => 1, 'don_gia' => 100000,
+            'trang_thai' => 'da_phuc_vu', 'thoi_diem_phuc_vu' => now()]);
+        DB::table('giao_dich_thanh_toan')->insert(['phieu_dat_phong_id' => $f['booking'],
+            'ma_yeu_cau_giao_dich' => 'PAY-'.bin2hex(random_bytes(6)), 'loai' => 'dat_coc',
+            'phuong_thuc' => 'tien_mat', 'so_tien' => 300000, 'trang_thai' => 'thanh_cong',
+            'thoi_diem_thanh_toan' => now()]);
+
+        $this->actingAs($staff)->post('/le-tan/don-dat-phong/'.$f['booking'].'/hoa-don')->assertRedirect('/hoa-don/'.$f['booking']);
+        $this->post('/le-tan/don-dat-phong/'.$f['booking'].'/hoa-don')->assertRedirect('/hoa-don/'.$f['booking']);
+        $this->assertSame(1, DB::table('hoa_don')->where('phieu_dat_phong_id', $f['booking'])->count());
+        $this->get('/hoa-don/'.$f['booking'])->assertInertia(fn ($page) => $page
+            ->where('tong', 1810000)->where('conLucLap', 1510000)->has('dong', 3));
+        DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $f['detail'])->update(['gia_goc' => 1000000]);
+        DB::table('dich_vu')->where('id', $service)->update(['don_gia' => 200000]);
+        $this->get('/hoa-don/'.$f['booking'])->assertInertia(fn ($page) => $page
+            ->where('tong', 1810000)->where('conLucLap', 1510000));
+        $this->actingAs($other)->get('/hoa-don/'.$f['booking'])->assertForbidden();
+        $this->actingAs($owner)->get('/hoa-don/'.$f['booking'])->assertOk();
+    }
+
+    public function test_vip_counts_distinct_occupied_dates_and_ignores_cancelled_nights(): void
+    {
+        $owner = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $f = $this->booking(owner: $owner);
+        foreach (range(1, 8) as $day) {
+            $this->night($f, sprintf('2026-11-%02d', $day));
+        }
+        $second = DB::table('chi_tiet_dat_phong')->insertGetId(['phieu_dat_phong_id' => $f['booking'],
+            'loai_phong_id' => $f['type'], 'ngay_nhan_phong' => '2026-11-09', 'ngay_tra_phong' => '2026-11-11', 'so_khach' => 1]);
+        $this->night($f, '2026-11-09', detail: $second);
+        $this->night($f, '2026-11-10', detail: $second);
+        $this->night($f, '2026-11-09');
+        $this->night($f, '2026-11-10');
+        $this->night($f, '2026-11-11', 'da_tra_cho');
+        $result = DB::transaction(fn () => app(TichLuyThanhVien::class)->capNhat($f['customer'], $owner->id));
+        $this->assertSame(10, $result['so_dem']);
+        $this->assertSame('VIP', DB::table('hang_thanh_vien')->where('id', DB::table('khach_hang')->find($f['customer'])->hang_thanh_vien_id)->value('ma'));
+        DB::transaction(fn () => app(TichLuyThanhVien::class)->capNhat($f['customer'], $owner->id));
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'cap_nhat_hang_khach')->where('doi_tuong_id', $f['customer'])->count());
+    }
+
+    public function test_housekeeping_assignment_permissions_and_clean_completion(): void
+    {
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $other = User::factory()->create(['vai_tro' => 'le_tan']);
+        $guest = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $f = $this->booking();
+        $room = DB::table('phong')->insertGetId(['loai_phong_id' => $f['type'], 'so_phong' => 'T35-'.bin2hex(random_bytes(3)),
+            'tang' => '1', 'trang_thai_ve_sinh' => 'can_don']);
+        $job = DB::table('cong_viec_phong')->insertGetId(['phong_id' => $room, 'loai' => 'don_phong', 'trang_thai' => 'cho_thuc_hien']);
+        $this->actingAs($guest)->get('/le-tan/don-phong')->assertForbidden();
+        $this->actingAs($admin)->post("/le-tan/don-phong/$job/giao", ['nguoi_duoc_giao_id' => $staff->id])->assertRedirect();
+        $this->actingAs($other)->post("/le-tan/don-phong/$job/trang-thai", ['trang_thai' => 'da_hoan_tat'])->assertForbidden();
+        $this->actingAs($staff)->post("/le-tan/don-phong/$job/trang-thai", ['trang_thai' => 'da_hoan_tat'])->assertRedirect();
+        $this->assertDatabaseHas('phong', ['id' => $room, 'trang_thai_ve_sinh' => 'sach']);
+        $this->post('/le-tan/don-phong/bao-hong', ['phong_id' => $room, 'noi_dung' => 'Máy lạnh bị hỏng'])->assertRedirect();
+        $this->assertDatabaseHas('cong_viec_phong', ['id' => $job, 'trang_thai' => 'da_hoan_tat']);
+        $this->assertDatabaseMissing('cong_viec_phong', ['phong_id' => $room, 'loai' => 'bao_tri']);
+    }
+
+    public function test_review_once_admin_reply_and_public_deduplication(): void
+    {
+        $this->withoutVite();
+        $owner = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $other = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
+        $f = $this->booking(owner: $owner);
+        $this->actingAs($other)->post('/dat-phong/'.$f['code'].'/danh-gia', ['so_sao' => 5])->assertForbidden();
+        $this->actingAs($owner)->post('/dat-phong/'.$f['code'].'/danh-gia', ['so_sao' => 4, 'binh_luan' => 'Phòng sạch'])->assertRedirect();
+        $this->post('/dat-phong/'.$f['code'].'/danh-gia', ['so_sao' => 2])->assertSessionHasErrors('so_sao');
+        $this->actingAs($staff)->post('/quan-tri/don-dat-phong/'.$f['booking'].'/phan-hoi', ['noi_dung_phan_hoi' => 'Cảm ơn'])->assertForbidden();
+        $this->actingAs($admin)->post('/quan-tri/don-dat-phong/'.$f['booking'].'/phan-hoi', ['noi_dung_phan_hoi' => 'Cảm ơn'])->assertRedirect();
+        $this->get('/phong/'.$f['type'])->assertInertia(fn ($page) => $page->has('danhGia', 1)->where('danhGia.0.so_sao', 4));
+    }
+
+    public function test_cancelled_booking_invoice_contains_each_committed_fee_once(): void
+    {
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $f = $this->booking('da_huy');
+        DB::transaction(function () use ($f, $staff) {
+            app(NhatKyThaoTac::class)->ghi('duyet_huy', 'yeu_cau_doi_huy', 1001, $staff->id,
+                [], ['phi_da_chot' => 150000], $f['booking']);
+            app(NhatKyThaoTac::class)->ghi('duyet_huy', 'yeu_cau_doi_huy', 1002, $staff->id,
+                [], ['phi_da_chot' => 50000], $f['booking']);
+        });
+        $this->actingAs($staff)->post('/le-tan/don-dat-phong/'.$f['booking'].'/hoa-don')->assertRedirect();
+        $invoice = DB::table('hoa_don')->where('phieu_dat_phong_id', $f['booking'])->first();
+        $this->assertSame(2, DB::table('chi_tiet_hoa_don')->where('hoa_don_id', $invoice->id)->count());
+        $this->assertSame(200000, (int) DB::table('chi_tiet_hoa_don')->where('hoa_don_id', $invoice->id)->sum('don_gia'));
+        $this->post('/le-tan/don-dat-phong/'.$f['booking'].'/hoa-don')->assertRedirect();
+        $this->assertSame(2, DB::table('chi_tiet_hoa_don')->where('hoa_don_id', $invoice->id)->count());
+        $payment = ['ma_yeu_cau_giao_dich' => 'FEE-'.bin2hex(random_bytes(6)), 'loai' => 'thanh_toan',
+            'phuong_thuc' => 'tien_mat', 'so_tien' => 200000, 'ma_tham_chieu' => 'FEE-'.bin2hex(random_bytes(6)),
+            'da_doi_chieu' => true];
+        $this->post('/le-tan/so-thu/'.$f['booking'].'/thu', [...$payment, 'so_tien' => 200001])
+            ->assertSessionHasErrors('giao_dich');
+        $this->post('/le-tan/so-thu/'.$f['booking'].'/thu', $payment)->assertRedirect();
+        $this->get('/le-tan/so-thu/'.$f['booking'])->assertInertia(fn ($page) => $page
+            ->where('tongHoaDon', 200000)->where('tongHop.thu_rong', 200000));
+    }
+
+    public function test_confirmation_email_still_sends_and_old_reminder_is_ignored(): void
+    {
+        Mail::fake();
+        $f = $this->booking('da_xac_nhan');
+        DB::transaction(function () use ($f) {
+            app(EmailDatPhong::class)->ghiChoGui($f['booking'], 'xac_nhan');
+            app(EmailDatPhong::class)->ghiChoGui($f['booking'], 'nhac_nhan:2026-12-07');
+        });
+        $this->artisan('dat-phong:gui-email')->assertExitCode(0);
+        $this->artisan('dat-phong:gui-email')->assertExitCode(0);
+        Mail::assertSent(ThongBaoDatPhong::class, 1);
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $f['booking'])->where('hanh_dong', 'email_bo_qua')->count());
+    }
+}

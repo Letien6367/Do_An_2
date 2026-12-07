@@ -1,6 +1,7 @@
-import { Link } from "@inertiajs/react";
+import { Link, useForm } from "@inertiajs/react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import { tien } from "../../../components/TomTatBaoGia";
+import YeuCauDoiHuy from "./YeuCauDoiHuy";
 
 const labels = {
     cho_xu_ly: "Chờ xử lý",
@@ -12,7 +13,10 @@ const labels = {
     khong_den: "Không đến",
 };
 
-export default function ThanhCong({ phieu, luuTru }) {
+export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYeuCau = false, phiHuyUocTinh = {}, thoiDiemUocTinh, ngayDatLai, ngayTraDatLai }) {
+    const payment = useForm({});
+    const review = useForm({ so_sao: 5, binh_luan: '' });
+    const latest = [...phieu.thanh_toan].reverse().find(item => item.loai === 'dat_coc' && item.phuong_thuc === 'cong_thanh_toan');
     return (
         <CongKhaiLayout title={`Đơn ${phieu.ma}`}>
             <Link href="/dat-phong-cua-toi" className="d-inline-block mb-3">
@@ -26,7 +30,7 @@ export default function ThanhCong({ phieu, luuTru }) {
                 <p>
                     {phieu.kenh_dat === "tai_quay"
                         ? "Đặt tại quầy"
-                        : "Thanh toán tại khách sạn khi đến"}
+                        : phieu.trang_thai === 'cho_xu_ly' ? 'Chờ cọc online' : 'Thanh toán tại khách sạn khi đến'}
                     . Vui lòng lưu mã để tra cứu tại quầy.
                 </p>
                 <p>
@@ -40,7 +44,12 @@ export default function ThanhCong({ phieu, luuTru }) {
                     <strong>Đã thu:</strong> {tien(phieu.tien_da_thu)} · Trong
                     đó cọc {tien(phieu.tien_coc)}
                 </p>
-                {phieu.han_giu_cho && <p>Giữ chỗ đến {phieu.han_giu_cho}</p>}
+                {(phieu.tien_phong_con_hieu_luc !== phieu.tong_tien || phieu.phi_huy_da_chot > 0) && <p className="alert alert-info">Tiền phòng còn hiệu lực: <strong>{tien(phieu.tien_phong_con_hieu_luc)}</strong> · Phí hủy hoặc không đến đã chốt: <strong>{tien(phieu.phi_huy_da_chot)}</strong> · Tiền có thể cần hoàn: <strong>{tien(phieu.tien_co_the_can_hoan)}</strong>. Khoản hoàn được xử lý riêng và chỉ tính khi giao dịch hoàn thành công.</p>}
+                {phieu.trang_thai === 'cho_xu_ly' && <p className="alert alert-warning">Đang giữ chỗ chờ cọc {tien(phieu.tien_coc_can_tra)} đến {phieu.han_giu_cho} (giờ Việt Nam). Quá hạn, phòng sẽ được tự động giải phóng.</p>}
+                {phieu.trang_thai === 'cho_xu_ly' && latest?.trang_thai === 'that_bai' && <p className="alert alert-danger">Lần thanh toán trước không thành công. Bạn có thể thử lại khi còn hạn.</p>}
+                {phieu.trang_thai === 'cho_xu_ly' && phieu.co_cong_thanh_toan && <button type="button" className="btn btn-success" disabled={payment.processing} onClick={() => payment.post(`/dat-phong/${phieu.ma}/coc-vnpay`)}>{payment.processing ? 'Đang chuyển…' : latest?.trang_thai === 'that_bai' ? 'Thử thanh toán lại' : 'Thanh toán cọc qua VNPAY Sandbox'}</button>}
+                {payment.errors.coc && <p className="text-danger" role="alert">{payment.errors.coc}</p>}
+                {phieu.trang_thai === 'het_han' && phieu.thanh_toan.some(item => item.loai === 'hoan_tien' && item.trang_thai === 'cho_xu_ly') && <p className="alert alert-info">Cọc đến sau khi phiếu hết hạn đang được đối soát và xử lý hoàn. Phòng không còn được giữ.</p>}
             </div>
             {phieu.phong.map((room, index) => (
                 <section className="work-panel mb-3" key={index}>
@@ -55,6 +64,7 @@ export default function ThanhCong({ phieu, luuTru }) {
                         <strong>Người lưu trú:</strong>{" "}
                         {room.danh_sach_khach.join(", ")}
                     </p>
+                    {phieu.dich_vu.filter(item => Number(item.chi_tiet_dat_phong_id) === Number(room.id)).map((item, i) => <p key={i} className="small mb-1">Dịch vụ: {item.ten_dich_vu} × {item.so_luong} · {item.trang_thai === "da_phuc_vu" ? "Đã phục vụ" : item.trang_thai === "da_huy" ? "Đã hủy" : "Chờ phục vụ"} · {tien(item.don_gia * item.so_luong)}</p>)}
                     <div className="table-responsive">
                         <table className="table table-sm">
                             <thead>
@@ -115,6 +125,7 @@ export default function ThanhCong({ phieu, luuTru }) {
             {phieu.hoa_don && (
                 <section className="work-panel mb-4">
                     <h2 className="h5">Hóa đơn {phieu.hoa_don.so_hoa_don}</h2>
+                    <Link href={`/hoa-don/${phieu.id}`}>Xem / in hóa đơn</Link>
                     {phieu.chi_tiet_hoa_don.map((item, index) => (
                         <p key={index}>
                             {item.mo_ta} · {item.so_luong} ×{" "}
@@ -123,6 +134,16 @@ export default function ThanhCong({ phieu, luuTru }) {
                     ))}
                 </section>
             )}
+            {phieu.trang_thai === 'da_hoan_tat' && <section className="work-panel mb-4"><h2 className="h5">Đánh giá kỳ nghỉ</h2>
+                {phieu.so_sao ? <><p>{phieu.so_sao}/5 sao · {phieu.binh_luan || 'Không có bình luận'}</p>{phieu.noi_dung_phan_hoi && <p>Khách sạn phản hồi: {phieu.noi_dung_phan_hoi}</p>}</> :
+                    <form onSubmit={e => { e.preventDefault(); review.post(`/dat-phong/${phieu.ma}/danh-gia`); }}>
+                        <label className="form-label" htmlFor="so_sao">Số sao</label><select id="so_sao" className="form-select mb-2" value={review.data.so_sao} onChange={e => review.setData('so_sao', e.target.value)}>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} sao</option>)}</select>
+                        <label className="form-label" htmlFor="binh_luan">Bình luận</label><textarea id="binh_luan" className="form-control mb-2" maxLength="2000" value={review.data.binh_luan} onChange={e => review.setData('binh_luan', e.target.value)} />
+                        {Object.values(review.errors).map((error, i) => <p key={i} className="text-danger" role="alert">{error}</p>)}<button className="btn btn-success" disabled={review.processing}>Gửi đánh giá</button></form>}</section>}
+            {phieu.phong.length > 0 && <section className="work-panel mb-4"><h2 className="h5">Đặt lại</h2><p>Xem giá và chỗ hiện tại cho ngày mai, sau đó bạn có thể chọn ngày khác. Chưa tạo đơn mới ở bước này.</p>
+                {phieu.phong.map(room => room.loai_dang_mo_ban ? <Link key={room.id} className="btn btn-outline-success btn-sm me-2 mb-2" href={`/phong/${room.loai_phong_id}?ngay_nhan=${ngayDatLai}&ngay_tra=${ngayTraDatLai}&so_phong=1&so_khach=${room.so_khach}`}>Xem lại {room.ten_loai_phong}</Link>
+                    : <span key={room.id} className="d-inline-block me-2 mb-2">{room.ten_loai_phong} hiện ngừng bán. <Link href="/phong">Xem loại khác</Link></span>)}</section>}
+            <YeuCauDoiHuy phieu={phieu} yeuCau={yeuCauDoiHuy} coTheGui={coTheGuiYeuCau} phiHuyUocTinh={phiHuyUocTinh} thoiDiemUocTinh={thoiDiemUocTinh} />
             <Link href="/phong" className="btn btn-outline-success">
                 Xem phòng khác
             </Link>

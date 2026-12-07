@@ -1,3 +1,4 @@
+import ThaoTac from '../../../components/ThaoTac';
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongNhap from '../../../components/TruongNhap';
@@ -31,7 +32,7 @@ export default function DanhSach({ khuyenMai, boLoc }) {
                         <td data-label="Giảm">{Number(item.phan_tram_giam)}%</td>
                         <td data-label="Lượt tối đa">{item.so_luot_dung_toi_da ?? 'Không giới hạn'}</td>
                         <td data-label="Kích hoạt"><span className={item.dang_hoat_dong ? 'status-pill' : 'status-pill inactive'}>{item.dang_hoat_dong ? 'Đã bật' : 'Đã tắt'}</span></td>
-                        <td><Link href={`/quan-tri/khuyen-mai/${item.id}/sua`} className="btn btn-outline-success btn-sm" aria-label={'Chỉnh sửa mã ' + item.ma}>Chỉnh sửa</Link></td>
+                        <td><ThaoTac ten={item.ma} lienKet={[{href: `/quan-tri/khuyen-mai/${item.id}/sua`}]} xoa={{url: `/quan-tri/xoa/khuyen-mai/${item.id}`, lyDo: item.xoa_ly_do}} /></td>
                     </tr>)}</tbody>
                 </table></div>}
             <PhanTrang data={khuyenMai} />

@@ -86,7 +86,7 @@ export default function LichSu({ phieu, nhom }) {
                                 </p>
                                 {item.han_giu_cho && (
                                     <p className="small">
-                                        Giữ chỗ đến {item.han_giu_cho}
+                                        Hạn giữ chỗ {item.han_giu_cho} (giờ Việt Nam)
                                     </p>
                                 )}
                                 <Link

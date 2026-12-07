@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\HangThanhVienRequest;
 use App\Models\HangThanhVien;
 use App\Services\NhatKyThaoTac;
+use App\Services\TichLuyThanhVien;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
@@ -36,6 +37,7 @@ class HangThanhVienController extends Controller
                         $tier->id, $request->user()->id, $before, $tier->getAttributes());
                 }
             }
+            DB::table('khach_hang')->orderBy('id')->pluck('id')->each(fn ($id) => app(TichLuyThanhVien::class)->capNhat($id, $request->user()->id));
         }, 3);
 
         return to_route('admin.tiers')->with('status', 'Đã lưu cấu hình hạng thành viên.');

@@ -10,13 +10,16 @@ const phongMoi = (room, start, end) => ({
     so_luong: 1,
     so_khach: 1,
     danh_sach_khach: [[""]],
+    dich_vu: [],
 });
 
 export default function TaoMoi({
     loaiPhong,
+    dichVu = [],
     duLieu,
     kenh = "truc_tuyen",
     khachHang,
+    loaiPhongKhongMo = false,
 }) {
     const taiQuay = kenh === "tai_quay";
     const Layout = taiQuay ? NhanVienLayout : CongKhaiLayout;
@@ -61,6 +64,9 @@ export default function TaoMoi({
             ),
         ]);
     }
+    function doiDichVu(index, services) {
+        setData("phong", data.phong.map((room, position) => position === index ? { ...room, dich_vu: services } : room));
+    }
     return (
         <Layout
             title={taiQuay ? "Đặt phòng tại quầy" : "Đặt phòng"}
@@ -73,6 +79,7 @@ export default function TaoMoi({
                 {taiQuay ? `Hồ sơ ${khachHang.ten}` : "Về danh sách phòng"}
             </Link>
             <h1>Thông tin đặt phòng</h1>
+            {loaiPhongKhongMo && <p className="alert alert-warning" role="status">Loại phòng của đơn cũ hiện không mở bán. Hãy chọn loại khác và ngày mới; hệ thống sẽ báo giá, kiểm tra chỗ trước khi xác nhận.</p>}
             <p className="text-secondary mb-4">
                 Chọn từng phòng và nhập tên người ở. Giá và chỗ được kiểm tra
                 trước khi xác nhận.
@@ -291,6 +298,7 @@ export default function TaoMoi({
                                         ),
                                     )}
                                 </div>
+                                {dichVu.length > 0 && <div className="border-top mt-3 pt-3"><h4 className="h6">Dịch vụ mua kèm</h4>{(room.dich_vu || []).map((line, serviceIndex) => <div className="row g-2 mb-2" key={serviceIndex}><div className="col-md-7"><select className="form-select" aria-label={`Dịch vụ phòng ${index + 1}`} value={line.dich_vu_id} onChange={e => doiDichVu(index, room.dich_vu.map((item, i) => i === serviceIndex ? { ...item, dich_vu_id: e.target.value } : item))}>{dichVu.map(item => <option key={item.id} value={item.id}>{item.ten} · {Number(item.don_gia).toLocaleString("vi-VN")} đ/{item.don_vi_tinh}</option>)}</select></div><div className="col-md-3"><input className="form-control" type="number" min="1" max="1000" aria-label="Số lượng" value={line.so_luong} onChange={e => doiDichVu(index, room.dich_vu.map((item, i) => i === serviceIndex ? { ...item, so_luong: e.target.value } : item))} /></div><div className="col-md-2"><button className="btn btn-outline-danger" type="button" onClick={() => doiDichVu(index, room.dich_vu.filter((_, i) => i !== serviceIndex))}>Bỏ</button></div></div>)}<button type="button" className="btn btn-outline-success btn-sm" onClick={() => doiDichVu(index, [...(room.dich_vu || []), { vi_tri: 0, dich_vu_id: dichVu[0].id, so_luong: 1 }])}>Thêm dịch vụ</button></div>}
                             </div>
                         );
                     })}

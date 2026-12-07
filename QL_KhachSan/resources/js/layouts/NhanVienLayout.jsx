@@ -6,13 +6,18 @@ const groups = [
     {
         name: "Kinh doanh",
         items: [
+            ["capNhatDonPhong", "/le-tan/bang-phong", "Bảng lễ tân"],
+            ["capNhatDonPhong", "/le-tan/don-dat-phong", "Đơn đặt phòng"],
+            ["capNhatDonPhong", "/le-tan/don-phong", "Dọn phòng và báo hỏng"],
             ["capNhatDonPhong", "/le-tan/khach-hang", "Khách và đặt tại quầy"],
             ["phong", "/quan-tri/phong", "Phòng và bảo trì"],
+            ["dichVu", "/quan-tri/dich-vu", "Dịch vụ"],
             ["khuyenMai", "/quan-tri/khuyen-mai", "Mã giảm giá"],
             ["hangThanhVien", "/quan-tri/hang-thanh-vien", "Hạng thành viên"],
             ["loaiPhong", "/quan-tri/loai-phong", "Loại phòng"],
             ["giaPhong", "/quan-tri/gia-phong", "Giá theo ngày"],
             ["chinhSach", "/quan-tri/chinh-sach", "Chính sách hủy"],
+            ["baoCao", "/quan-tri/bao-cao/doanh-thu", "Báo cáo"],
         ],
     },
     {

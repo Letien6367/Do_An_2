@@ -1,4 +1,5 @@
-import { Link } from "@inertiajs/react";
+import ThaoTac from "../../../components/ThaoTac";
+import { Link, usePage } from "@inertiajs/react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
 import PhanTrang from "../../../components/PhanTrang";
 import { tien } from "../../../components/TomTatBaoGia";
@@ -14,6 +15,7 @@ const trangThai = {
 };
 
 export default function ChiTiet({ khachHang: k, phieu }) {
+    const { quyen } = usePage().props;
     return (
         <NhanVienLayout
             title={k.ten}
@@ -32,7 +34,10 @@ export default function ChiTiet({ khachHang: k, phieu }) {
                 Về danh sách khách
             </Link>
             <section className="work-panel mb-4">
-                <h2 className="h5">Thông tin khách</h2>
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                    <h2 className="h5 mb-0">Thông tin khách</h2>
+                    {quyen.xoaDanhMuc && <ThaoTac ten={k.ten} xoa={{url: `/quan-tri/xoa/khach-hang/${k.id}`, nhan: 'Xóa hồ sơ', lyDo: k.xoa_ly_do}} />}
+                </div>
                 <p>
                     <strong>Hạng:</strong> {k.hang} ({Number(k.phan_tram_giam)}%
                     giảm tiền phòng khi đặt)
@@ -64,12 +69,13 @@ export default function ChiTiet({ khachHang: k, phieu }) {
                                     <th>Kênh</th>
                                     <th>Phòng</th>
                                     <th>Tiền phòng</th>
+                                    <th>Sổ thu</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {phieu.data.map((item) => (
                                     <tr key={item.ma}>
-                                        <td>{item.ma}</td>
+                                        <td><Link href={`/le-tan/don-dat-phong/${item.id}`}>{item.ma}</Link></td>
                                         <td>{item.thoi_diem_tao}</td>
                                         <td>{trangThai[item.trang_thai] || item.trang_thai}</td>
                                         <td>
@@ -79,6 +85,7 @@ export default function ChiTiet({ khachHang: k, phieu }) {
                                         </td>
                                         <td>{item.so_phong}</td>
                                         <td>{tien(item.tong_tien)}</td>
+                                        <td><Link href={`/le-tan/so-thu/${item.id}`}>Xem sổ thu</Link></td>
                                     </tr>
                                 ))}
                             </tbody>

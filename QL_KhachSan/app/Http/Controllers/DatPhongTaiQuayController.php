@@ -29,6 +29,7 @@ class DatPhongTaiQuayController extends Controller
 
         return Inertia::render('LeTan/DatPhong/TaoMoi', ['khachHang' => $customer->only('id', 'ten'),
             'loaiPhong' => LoaiPhong::where('dang_hoat_dong', true)->orderBy('gia_co_ban')->get(['id', 'ten', 'so_khach_toi_da', 'gia_co_ban']),
+            'dichVu' => DB::table('dich_vu')->where('dang_hoat_dong', true)->orderBy('ten')->get(['id', 'ten', 'don_vi_tinh', 'don_gia']),
             'duLieu' => $session['data'] ?? ['ten_lien_he' => $customer->ten, 'email_lien_he' => $customer->email,
                 'so_dien_thoai_lien_he' => $customer->so_dien_thoai, 'yeu_cau_dac_biet' => '', 'ma_khuyen_mai' => '',
                 'phong' => [['loai_phong_id' => $type?->id ?? '', 'ngay_nhan' => $start,

@@ -20,6 +20,13 @@ class TaoPhieuDatPhong
         return 'DP'.strtoupper(bin2hex(random_bytes(15)));
     }
 
+    public static function soTienCoc(int $tongTien): int
+    {
+        $rate = (int) config('khach_san.phan_tram_coc');
+
+        return intdiv($tongTien, 100) * $rate + intdiv(($tongTien % 100) * $rate + 50, 100);
+    }
+
     public static function dauVanTayBaoGia(array $quote): string
     {
         return hash('sha256', json_encode($quote, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
@@ -43,6 +50,10 @@ class TaoPhieuDatPhong
             'phong.*.danh_sach_khach' => ['required', 'array', 'list'],
             'phong.*.danh_sach_khach.*' => ['required', 'array', 'list'],
             'phong.*.danh_sach_khach.*.*' => ['required', 'string', 'max:150'],
+            'phong.*.dich_vu' => ['sometimes', 'array', 'list', 'max:20'],
+            'phong.*.dich_vu.*.vi_tri' => ['required', 'integer', 'min:0'],
+            'phong.*.dich_vu.*.dich_vu_id' => ['required', 'integer', 'exists:dich_vu,id'],
+            'phong.*.dich_vu.*.so_luong' => ['required', 'integer', 'between:1,1000'],
             'bao_gia_hash' => [$requireHash ? 'required' : 'sometimes', 'string', 'size:64', 'regex:/^[a-f0-9]+$/'],
             'chinh_sach_id_xac_nhan' => ['nullable', 'integer'],
         ], ['phong.*.ngay_tra.after' => 'Ngày trả phải sau ngày nhận.'])->validate();
@@ -56,6 +67,11 @@ class TaoPhieuDatPhong
                     throw ValidationException::withMessages(["phong.$index.danh_sach_khach.$roomIndex" => 'Số tên khách phải từ 1 đến số khách của phòng.']);
                 }
             }
+            foreach ($line['dich_vu'] ?? [] as $service) {
+                if ($service['vi_tri'] >= $line['so_luong']) {
+                    throw ValidationException::withMessages(["phong.$index.dich_vu" => 'Dịch vụ phải gắn với một phòng trong lượt đặt.']);
+                }
+            }
             if (CarbonImmutable::parse($line['ngay_nhan'])->diffInDays(CarbonImmutable::parse($line['ngay_tra'])) > 365) {
                 throw ValidationException::withMessages(["phong.$index.ngay_tra" => 'Kỳ nghỉ tối đa 365 đêm.']);
             }
@@ -66,8 +82,23 @@ class TaoPhieuDatPhong
 
     public function baoGia(array $data, int $customerId): array
     {
-        return $this->prices->tinh(['phong' => array_map(fn ($line) => array_diff_key($line, ['danh_sach_khach' => true]), $data['phong']),
+        $quote = $this->prices->tinh(['phong' => array_map(fn ($line) => array_diff_key($line, ['danh_sach_khach' => true, 'dich_vu' => true]), $data['phong']),
             'ma_khuyen_mai' => $data['ma_khuyen_mai'] ?? null], null, $customerId);
+        $services = app(DichVuLuuTru::class)->baoGia($data['phong']);
+        if ($services !== []) {
+            $quote['dich_vu'] = $services;
+            $total = 0;
+            foreach ($services as $line) {
+                if ($line['don_gia'] > intdiv(PHP_INT_MAX - $quote['tong_tien'] - $total, $line['so_luong'])) {
+                    throw ValidationException::withMessages(['phong' => 'Tổng tiền dịch vụ vượt giới hạn xử lý.']);
+                }
+                $total += $line['don_gia'] * $line['so_luong'];
+            }
+            $quote['tong_dich_vu'] = $total;
+            $quote['tong_ca_don'] = $quote['tong_tien'] + $quote['tong_dich_vu'];
+        }
+
+        return $quote;
     }
 
     public function kiemTraTon(array $data): void
@@ -85,10 +116,13 @@ class TaoPhieuDatPhong
         }
     }
 
-    public function tao(array $input, int $customerId, int $actorId, string $channel, string $code): array
+    public function tao(array $input, int $customerId, int $actorId, string $channel, string $code, bool $choCoc = false): array
     {
         if (! in_array($channel, ['truc_tuyen', 'tai_quay'], true) || ! preg_match('/^DP[A-F0-9]{30}$/', $code)) {
             throw new LogicException('Kênh hoặc mã yêu cầu không hợp lệ.');
+        }
+        if ($choCoc && $channel !== 'truc_tuyen') {
+            throw new LogicException('Chỉ đơn trực tuyến được giữ chỗ chờ cọc.');
         }
         $data = $this->chuanHoa($input);
         $actor = User::findOrFail($actorId);
@@ -98,10 +132,14 @@ class TaoPhieuDatPhong
                 : ! in_array($actor->vai_tro, ['le_tan', 'quan_tri_vien'], true))) {
             abort(403);
         }
-        $payloadHash = hash('sha256', json_encode([$customerId, $channel, $data], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+        $payload = [$customerId, $channel, $data];
+        if ($choCoc) {
+            $payload[] = 'cho_coc';
+        }
+        $payloadHash = hash('sha256', json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
         $typeIds = array_column($data['phong'], 'loai_phong_id');
         try {
-            return $this->transaction->chay($typeIds, function () use ($data, $customerId, $actorId, $channel, $code, $payloadHash) {
+            return $this->transaction->chay($typeIds, function () use ($data, $customerId, $actorId, $channel, $code, $payloadHash, $choCoc) {
                 $existing = DB::table('phieu_dat_phong')->where('ma', $code)->first();
                 if ($existing) {
                     return $this->phatLai($existing, $customerId, $channel, $payloadHash);
@@ -129,14 +167,16 @@ class TaoPhieuDatPhong
                 }
                 $bookingId = DB::table('phieu_dat_phong')->insertGetId([
                     'ma' => $code, 'khach_hang_id' => $customerId, 'kenh_dat' => $channel, 'nguoi_tao_id' => $actorId,
-                    'trang_thai' => 'da_xac_nhan', 'ten_lien_he' => $data['ten_lien_he'],
+                    'trang_thai' => $choCoc ? 'cho_xu_ly' : 'da_xac_nhan',
+                    'han_giu_cho' => $choCoc ? now('UTC')->addMinutes((int) config('khach_san.so_phut_giu_cho'))->toDateTimeString() : null,
+                    'ten_lien_he' => $data['ten_lien_he'],
                     'email_lien_he' => $data['email_lien_he'] ?? null, 'so_dien_thoai_lien_he' => $data['so_dien_thoai_lien_he'],
                     'yeu_cau_dac_biet' => $data['yeu_cau_dac_biet'] ?? null, 'chinh_sach_id' => $policy->id,
                     'ma_hang_khi_dat' => $quote['ma_hang'], 'phan_tram_giam_theo_hang_khi_dat' => $quote['phan_tram_hang'],
                     'khuyen_mai_id' => $quote['khuyen_mai_id'], 'phan_tram_khuyen_mai_khi_dat' => $quote['phan_tram_khuyen_mai'],
                 ]);
                 foreach ($quote['phong'] as $index => $line) {
-                    foreach ($data['phong'][$index]['danh_sach_khach'] as $names) {
+                    foreach ($data['phong'][$index]['danh_sach_khach'] as $position => $names) {
                         $detailId = DB::table('chi_tiet_dat_phong')->insertGetId([
                             'phieu_dat_phong_id' => $bookingId, 'loai_phong_id' => $line['loai_phong_id'],
                             'ngay_nhan_phong' => $line['ngay_nhan'], 'ngay_tra_phong' => $line['ngay_tra'],
@@ -150,10 +190,18 @@ class TaoPhieuDatPhong
                                 'tien_giam_khuyen_mai' => $night['giam_ma'],
                             ]);
                         }
+                        foreach ($quote['dich_vu'] ?? [] as $serviceLine) {
+                            if ($serviceLine['phong_index'] === $index && $serviceLine['vi_tri'] === $position) {
+                                app(DichVuLuuTru::class)->ghiMuaKem($detailId, $serviceLine);
+                            }
+                        }
                     }
                 }
                 app(NhatKyThaoTac::class)->ghi('tao_phieu_dat_phong', 'phieu_dat_phong', $bookingId, $actorId,
                     [], ['ma' => $code, 'payload_hash' => $payloadHash, 'tong_tien' => $quote['tong_tien']], $bookingId);
+                if (! $choCoc) {
+                    app(EmailDatPhong::class)->ghiChoGui($bookingId, 'xac_nhan');
+                }
 
                 return ['id' => $bookingId, 'ma' => $code, 'tong_tien' => $quote['tong_tien'], 'tao_moi' => true];
             });

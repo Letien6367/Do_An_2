@@ -1,24 +1,42 @@
 <?php
 
+use App\Http\Controllers\BangLeTanController;
+use App\Http\Controllers\BaoCaoDoanhThuController;
+use App\Http\Controllers\BaoCaoCongSuatController;
 use App\Http\Controllers\BaoGiaController;
 use App\Http\Controllers\ChinhSachController;
+use App\Http\Controllers\CocVnPayController;
 use App\Http\Controllers\DatPhongOnlineController;
 use App\Http\Controllers\DatPhongTaiQuayController;
+use App\Http\Controllers\DanhGiaController;
+use App\Http\Controllers\DichVuController;
+use App\Http\Controllers\DonPhongController;
 use App\Http\Controllers\GiaPhongController;
 use App\Http\Controllers\HangThanhVienController;
 use App\Http\Controllers\HoSoController;
+use App\Http\Controllers\HoaDonController;
 use App\Http\Controllers\KhachTaiQuayController;
+use App\Http\Controllers\KhongDenController;
 use App\Http\Controllers\KhuVucController;
 use App\Http\Controllers\KhuyenMaiController;
 use App\Http\Controllers\LichSuDatPhongController;
 use App\Http\Controllers\LoaiPhongController;
 use App\Http\Controllers\MatKhauController;
 use App\Http\Controllers\NhanPhieuTaiQuayController;
+use App\Http\Controllers\NhanPhongController;
 use App\Http\Controllers\NhanVienController;
 use App\Http\Controllers\NhatKyController;
+use App\Http\Controllers\PhieuDichVuController;
 use App\Http\Controllers\PhongCongKhaiController;
 use App\Http\Controllers\PhongController;
+use App\Http\Controllers\QuanLyDonDatPhongController;
+use App\Http\Controllers\SoThuTaiQuayController;
 use App\Http\Controllers\TaiKhoanController;
+use App\Http\Controllers\TraPhongController;
+use App\Http\Controllers\VanHanhLuuTruController;
+use App\Http\Controllers\XoaDanhMucController;
+use App\Http\Controllers\XuLyYeuCauController;
+use App\Http\Controllers\YeuCauDoiHuyController;
 use App\Models\LoaiPhong;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -48,6 +66,10 @@ Route::middleware(['auth', 'can:quan_ly_nhan_vien'])->prefix('quan-tri/nhan-vien
     Route::get('/{nhanVien}/sua', [NhanVienController::class, 'edit'])->whereNumber('nhanVien');
     Route::put('/{nhanVien}', [NhanVienController::class, 'update'])->whereNumber('nhanVien');
 });
+Route::get('/quan-tri/bao-cao/doanh-thu', BaoCaoDoanhThuController::class)
+    ->middleware(['auth', 'can:xem_bao_cao'])->name('admin.revenue');
+Route::get('/quan-tri/bao-cao/cong-suat', BaoCaoCongSuatController::class)
+    ->middleware(['auth', 'can:xem_bao_cao'])->name('admin.occupancy');
 Route::middleware(['auth', 'can:quan_ly_loai_phong'])->prefix('quan-tri/loai-phong')->group(function () {
     Route::get('/', [LoaiPhongController::class, 'index'])->name('admin.room-types');
     Route::get('/them', [LoaiPhongController::class, 'create']);
@@ -76,6 +98,25 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'can:cap_nhat_don_phong'])->group(function () {
+    Route::get('/le-tan/don-phong', [DonPhongController::class, 'index'])->name('reception.housekeeping');
+    Route::post('/le-tan/don-phong/{viec}/trang-thai', [DonPhongController::class, 'capNhat'])->whereNumber('viec');
+    Route::post('/le-tan/don-phong/bao-hong', [DonPhongController::class, 'baoHong']);
+    Route::get('/le-tan/bang-phong', BangLeTanController::class)->name('reception.board');
+    Route::get('/le-tan/don-dat-phong', [QuanLyDonDatPhongController::class, 'index'])->name('reception.bookings.index');
+    Route::get('/le-tan/don-dat-phong/{phieu}', [QuanLyDonDatPhongController::class, 'show'])->whereNumber('phieu')->name('reception.bookings.show');
+    Route::post('/le-tan/don-dat-phong/{phieu}/hoa-don', [HoaDonController::class, 'store'])->whereNumber('phieu');
+    Route::post('/le-tan/don-dat-phong/{phieu}/khong-den', KhongDenController::class)->whereNumber('phieu');
+    Route::get('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/nhan', [NhanPhongController::class, 'show'])->whereNumber(['phieu', 'chiTiet']);
+    Route::post('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/xep', [NhanPhongController::class, 'xep'])->whereNumber(['phieu', 'chiTiet']);
+    Route::post('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/nhan', [NhanPhongController::class, 'nhan'])->whereNumber(['phieu', 'chiTiet']);
+    Route::post('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/chuyen', [VanHanhLuuTruController::class, 'chuyen'])->whereNumber(['phieu', 'chiTiet']);
+    Route::post('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/gia-han/bao-gia', [VanHanhLuuTruController::class, 'baoGiaGiaHan'])->whereNumber(['phieu', 'chiTiet']);
+    Route::post('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/gia-han', [VanHanhLuuTruController::class, 'giaHan'])->whereNumber(['phieu', 'chiTiet']);
+    Route::post('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/dich-vu', [PhieuDichVuController::class, 'store'])->whereNumber(['phieu', 'chiTiet']);
+    Route::post('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/dich-vu/{phieuDichVu}', [PhieuDichVuController::class, 'xuLy'])->whereNumber(['phieu', 'chiTiet', 'phieuDichVu']);
+    Route::post('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/tra', TraPhongController::class)->whereNumber(['phieu', 'chiTiet']);
+    Route::get('/le-tan/don-dat-phong/{phieu}/yeu-cau/{yeuCau}', [XuLyYeuCauController::class, 'choNhanVien'])->whereNumber(['phieu', 'yeuCau']);
+    Route::post('/le-tan/don-dat-phong/{phieu}/yeu-cau/{yeuCau}', [XuLyYeuCauController::class, 'xuLy'])->whereNumber(['phieu', 'yeuCau']);
     Route::get('/le-tan/khach-hang', [KhachTaiQuayController::class, 'index'])->name('reception.customers');
     Route::get('/le-tan/khach-hang/them', [KhachTaiQuayController::class, 'create']);
     Route::post('/le-tan/khach-hang', [KhachTaiQuayController::class, 'store']);
@@ -85,7 +126,24 @@ Route::middleware(['auth', 'can:cap_nhat_don_phong'])->group(function () {
     Route::get('/le-tan/dat-phong/xac-nhan', [DatPhongTaiQuayController::class, 'previewPage'])->name('reception.bookings.preview');
     Route::post('/le-tan/dat-phong/xac-nhan', [DatPhongTaiQuayController::class, 'store'])->middleware('throttle:10,1');
 });
+Route::post('/quan-tri/don-dat-phong/{phieu}/phan-hoi', [DanhGiaController::class, 'phanHoi'])
+    ->whereNumber('phieu')->middleware(['auth', 'can:truy_cap_quan_tri']);
+Route::post('/le-tan/don-phong/{viec}/giao', [DonPhongController::class, 'giao'])->whereNumber('viec')
+    ->middleware(['auth', 'can:quan_ly_phong']);
 
+Route::middleware(['auth', 'can:thu_tien'])->prefix('le-tan/so-thu/{phieu}')->whereNumber('phieu')->group(function () {
+    Route::get('/', [SoThuTaiQuayController::class, 'show'])->name('reception.ledger');
+    Route::post('/thu', [SoThuTaiQuayController::class, 'thu'])->middleware('throttle:20,1');
+    Route::post('/hoan/{giaoDich}', [SoThuTaiQuayController::class, 'deNghiHoan'])->whereNumber('giaoDich')->middleware('throttle:20,1');
+});
+Route::post('/le-tan/so-thu/{phieu}/hoan/{giaoDich}/xu-ly', [SoThuTaiQuayController::class, 'xuLyHoan'])
+    ->whereNumber(['phieu', 'giaoDich'])->middleware(['auth', 'can:duyet_hoan_tien', 'throttle:20,1']);
+
+Route::middleware(['auth', 'can:quan_ly_dich_vu'])->prefix('quan-tri/dich-vu')->group(function () {
+    Route::get('/', [DichVuController::class, 'index'])->name('admin.services');
+    Route::post('/', [DichVuController::class, 'store']);
+    Route::put('/{dichVu}', [DichVuController::class, 'update'])->whereNumber('dichVu');
+});
 Route::middleware(['auth', 'can:quan_ly_khuyen_mai'])->prefix('quan-tri/khuyen-mai')->group(function () {
     Route::get('/', [KhuyenMaiController::class, 'index'])->name('admin.promotions');
     Route::get('/them', [KhuyenMaiController::class, 'create']);
@@ -104,12 +162,21 @@ Route::get('/phong/{loaiPhong}', [PhongCongKhaiController::class, 'show'])->wher
 Route::post('/bao-gia', BaoGiaController::class)->middleware('throttle:60,1');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/hoa-don/{phieu}', [HoaDonController::class, 'show'])->whereNumber('phieu')->name('invoices.show');
     Route::get('/dat-phong', [DatPhongOnlineController::class, 'create'])->name('bookings.create');
     Route::post('/dat-phong/xem-truoc', [DatPhongOnlineController::class, 'preview'])->middleware('throttle:20,1');
     Route::get('/dat-phong/xac-nhan', [DatPhongOnlineController::class, 'previewPage'])->name('bookings.preview');
     Route::post('/dat-phong/xac-nhan', [DatPhongOnlineController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/dat-phong/{ma}', [DatPhongOnlineController::class, 'show'])->where('ma', 'DP[A-F0-9]{30}')->name('bookings.show');
+    Route::post('/dat-phong/{ma}/danh-gia', [DanhGiaController::class, 'danhGia'])->where('ma', 'DP[A-F0-9]{30}');
+    Route::post('/dat-phong/{ma}/yeu-cau', [YeuCauDoiHuyController::class, 'store'])->where('ma', 'DP[A-F0-9]{30}')->middleware('throttle:10,1');
+    Route::get('/dat-phong/{ma}/yeu-cau/{yeuCau}/bao-gia', [XuLyYeuCauController::class, 'choKhach'])->where('ma', 'DP[A-F0-9]{30}')->whereNumber('yeuCau');
+    Route::post('/dat-phong/{ma}/yeu-cau/{yeuCau}/dong-y', [XuLyYeuCauController::class, 'dongY'])->where('ma', 'DP[A-F0-9]{30}')->whereNumber('yeuCau');
+    Route::post('/dat-phong/{ma}/coc-vnpay', [CocVnPayController::class, 'batDau'])->where('ma', 'DP[A-F0-9]{30}')->middleware('throttle:10,1');
 });
+
+Route::get('/thanh-toan/vnpay/ipn', [CocVnPayController::class, 'ipn'])->name('payment.vnpay.ipn');
+Route::get('/thanh-toan/vnpay/quay-ve', [CocVnPayController::class, 'quayVe'])->name('payment.vnpay.return');
 
 Route::middleware(['auth', 'can:quan_ly_phong'])->prefix('quan-tri/phong')->group(function () {
     Route::get('/', [PhongController::class, 'index'])->name('admin.rooms');
@@ -121,4 +188,10 @@ Route::middleware(['auth', 'can:quan_ly_phong'])->prefix('quan-tri/phong')->grou
     Route::get('/{phong}/bao-tri/{congViec}/sua', [PhongController::class, 'maintenance'])->whereNumber(['phong', 'congViec']);
     Route::post('/{phong}/bao-tri', [PhongController::class, 'saveMaintenance'])->whereNumber('phong');
     Route::put('/{phong}/bao-tri/{congViec}', [PhongController::class, 'saveMaintenance'])->whereNumber(['phong', 'congViec']);
+});
+
+Route::middleware(['auth', 'can:xoa_danh_muc'])->group(function () {
+    Route::delete('/quan-tri/xoa/{loai}/{id}', [XoaDanhMucController::class, 'destroy'])
+        ->whereIn('loai', ['loai-phong', 'phong', 'khuyen-mai', 'khach-hang'])->whereNumber('id');
+    Route::delete('/quan-tri/gia-phong/{id}/{ngay}', [XoaDanhMucController::class, 'price'])->whereNumber('id');
 });

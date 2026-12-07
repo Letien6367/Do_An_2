@@ -11,13 +11,15 @@ export default function XacNhan({
     ma,
     kenh = "truc_tuyen",
     khachHang,
+    tienCocDuKien,
+    coCongThanhToan = false,
 }) {
     const taiQuay = kenh === "tai_quay";
     const Layout = taiQuay ? NhanVienLayout : CongKhaiLayout;
     const suaUrl = taiQuay
         ? `/le-tan/dat-phong?khach_hang_id=${khachHang.id}`
         : "/dat-phong";
-    const { post, processing } = useForm({});
+    const { data, setData, post, processing } = useForm({ hinh_thuc: 'tai_khach_san' });
     const { errors } = usePage().props;
     return (
         <Layout
@@ -110,9 +112,9 @@ export default function XacNhan({
                             Giảm mã {baoGia.phan_tram_khuyen_mai}%:{" "}
                             {tien(baoGia.giam_ma)}
                         </p>
-                        <p className="h4">
-                            Tổng phải trả: {tien(baoGia.tong_tien)}
-                        </p>
+                        {baoGia.dich_vu?.length > 0 && <div><h3 className="h6">Dịch vụ mua kèm (chưa tính phí đến khi phục vụ)</h3>{baoGia.dich_vu.map((line, index) => <p key={index} className="mb-1">Phòng {line.phong_index + 1}: {line.ten} × {line.so_luong} · {tien(line.don_gia * line.so_luong)}</p>)}<p>Tạm tính dịch vụ: {tien(baoGia.tong_dich_vu)}</p></div>}
+                        <p className="h4">Tiền phòng: {tien(baoGia.tong_tien)}</p>
+                        {baoGia.dich_vu?.length > 0 && <p>Tổng nếu mọi dịch vụ được phục vụ: {tien(baoGia.tong_ca_don)}</p>}
                         <hr />
                         <h3 className="h5">Chính sách {chinhSach.ten}</h3>
                         <p className="policy-terms">{chinhSach.dieu_khoan}</p>
@@ -124,10 +126,12 @@ export default function XacNhan({
                             phí hủy muộn{" "}
                             {Number(chinhSach.phan_tram_phi_huy_muon)}%.
                         </p>
-                        <p className="alert alert-info">
-                            Thanh toán tại khách sạn. Chưa thu tiền trong bước
-                            đặt phòng này.
-                        </p>
+                        {taiQuay ? <p className="alert alert-info">Thanh toán tại khách sạn. Chưa thu tiền trong bước đặt phòng này.</p> : <fieldset className="mb-3">
+                            <legend className="h6">Cách xác nhận</legend>
+                            <label className="d-block mb-2"><input type="radio" name="hinh_thuc" value="tai_khach_san" checked={data.hinh_thuc === 'tai_khach_san'} onChange={e => setData('hinh_thuc', e.target.value)} /> Xác nhận, thanh toán tại khách sạn</label>
+                            {coCongThanhToan && <label className="d-block"><input type="radio" name="hinh_thuc" value="cho_coc" checked={data.hinh_thuc === 'cho_coc'} onChange={e => setData('hinh_thuc', e.target.value)} /> Giữ phòng chờ cọc online trong {luuTru.so_phut_giu_cho} phút qua VNPAY Sandbox</label>}
+                            {coCongThanhToan && data.hinh_thuc === 'cho_coc' && <p className="small text-secondary mt-2 mb-0">Cần cọc {tien(tienCocDuKien)}. Sau khi tạo phiếu, bấm Thanh toán cọc để sang VNPAY Sandbox trước khi hết hạn giữ chỗ.</p>}
+                        </fieldset>}
                         <button
                             type="button"
                             className="btn btn-success w-100"

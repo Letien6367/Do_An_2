@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\KhuyenMaiRequest;
 use App\Models\KhuyenMai;
 use App\Services\NhatKyThaoTac;
+use App\Services\XoaDanhMuc;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,11 @@ class KhuyenMaiController extends Controller
         }
 
         return Inertia::render('QuanTri/KhuyenMai/DanhSach', [
-            'khuyenMai' => $query->orderByDesc('id')->paginate(20)->withQueryString(),
+            'khuyenMai' => $query->orderByDesc('id')->paginate(20)->withQueryString()->through(function ($row) {
+                $row->xoa_ly_do = app(XoaDanhMuc::class)->lyDo('khuyen_mai', $row);
+
+                return $row;
+            }),
             'boLoc' => $request->only('tu_khoa', 'trang_thai'),
         ]);
     }

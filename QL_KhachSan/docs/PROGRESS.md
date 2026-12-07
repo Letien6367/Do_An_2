@@ -49,24 +49,25 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | [T19](tasks/T19.md) · Lịch sử và chi tiết đơn của khách | F05 | T18 | Chưa làm |
 | [T20](tasks/T20.md) · Đặt tại quầy và tra cứu hồ sơ khách | F01 F08 F12 | T07, T17, T19 | Chưa làm |
 | [T21](tasks/T21.md) · Giữ chỗ có hạn và tự giải phóng | F03 F04 | T17 | Chưa làm |
-| [T22](tasks/T22.md) · Sổ thu, cọc và hoàn tiền tại quầy | F04 F10 | T07, T20 | Chưa làm |
-| [T23](tasks/T23.md) · Đặt cọc online qua cổng sandbox | F04 | T18, T21, T22 | Chưa làm |
-| [T24](tasks/T24.md) · Khách gửi yêu cầu đổi ngày hoặc hủy | F05 | T19 | Chưa làm |
-| [T25](tasks/T25.md) · Xét duyệt yêu cầu đổi ngày | F05 F08 | T17, T20, T24 | Chưa làm |
-| [T26](tasks/T26.md) · Duyệt hủy và xử lý khách không đến | F04 F05 F08 | T21, T22, T24 | Chưa làm |
-| [T27](tasks/T27.md) · Email xác nhận và hủy đặt phòng | F04 | T18, T23, T26 | Chưa làm |
+| [T22](tasks/T22.md) · Sổ thu, cọc và hoàn tiền tại quầy | F04 F10 | T07, T20 | Đạt · [nhật ký](#t22-04122026) |
+| [T23](tasks/T23.md) · Đặt cọc online qua cổng sandbox | F04 | T18, T21, T22 | Đang làm · [nhật ký](#t23-04122026) |
+| [T24](tasks/T24.md) · Khách gửi yêu cầu đổi ngày hoặc hủy | F05 | T19 | Đang làm · [nhật ký](#t24-04122026) |
+| [T24A](tasks/T24A.md) · Quản lý đơn đặt phòng online và tại quầy | F05 F08 | T20, T22, T24 | Đang làm · [nhật ký](#t24a-06122026) |
+| [T25](tasks/T25.md) · Xét duyệt yêu cầu đổi ngày | F05 F08 | T17, T20, T24 | Đạt · [nhật ký](#t25t29-06122026) |
+| [T26](tasks/T26.md) · Duyệt hủy và xử lý khách không đến | F04 F05 F08 | T21, T22, T24 | Đạt · [nhật ký](#t25t29-06122026) |
+| [T27](tasks/T27.md) · Email xác nhận và hủy đặt phòng | F04 | T18, T23, T26 | Đang làm · [nhật ký](#t25t29-06122026) |
 
 ## IV. Vận hành khách sạn
 
 | Task | Chức năng | Cần đạt trước | Trạng thái |
 |---|---|---|---|
-| [T28](tasks/T28.md) · Bảng lễ tân và sơ đồ phòng | F08 F09 | T06, T15, T20 | Chưa làm |
-| [T29](tasks/T29.md) · Xếp phòng và làm thủ tục nhận phòng | F08 | T17, T28 | Chưa làm |
-| [T30](tasks/T30.md) · Chuyển phòng trong kỳ lưu trú | F08 | T29 | Chưa làm |
-| [T31](tasks/T31.md) · Gia hạn kỳ nghỉ | F08 | T13, T14, T29 | Chưa làm |
-| [T32](tasks/T32.md) · Quản lý danh mục dịch vụ | F10 F11 | T07 | Chưa làm |
-| [T33](tasks/T33.md) · Đặt và ghi nhận sử dụng dịch vụ | F03 F10 | T18, T29, T32 | Chưa làm |
-| [T34](tasks/T34.md) · Trả từng phòng và chốt đêm thực ở | F08 F09 F10 | T22, T26, T29, T33 | Chưa làm |
+| [T28](tasks/T28.md) · Bảng lễ tân và sơ đồ phòng | F08 F09 | T06, T15, T20 | Đạt · [nhật ký](#t25t29-06122026) |
+| [T29](tasks/T29.md) · Xếp phòng và làm thủ tục nhận phòng | F08 | T17, T28 | Đạt · [nhật ký](#t25t29-06122026) |
+| [T30](tasks/T30.md) · Chuyển phòng trong kỳ lưu trú | F08 | T29 | Đang làm · [nhật ký](#t30t34-06122026) |
+| [T31](tasks/T31.md) · Gia hạn kỳ nghỉ | F08 | T13, T14, T29 | Đang làm · [nhật ký](#t30t34-06122026) |
+| [T32](tasks/T32.md) · Quản lý danh mục dịch vụ | F10 F11 | T07 | Đang làm · [nhật ký](#t30t34-06122026) |
+| [T33](tasks/T33.md) · Đặt và ghi nhận sử dụng dịch vụ | F03 F10 | T18, T29, T32 | Đang làm · [nhật ký](#t30t34-06122026) |
+| [T34](tasks/T34.md) · Trả từng phòng và chốt đêm thực ở | F08 F09 F10 | T22, T26, T29, T33 | Đang làm · [nhật ký](#t30t34-06122026) |
 | [T35](tasks/T35.md) · Quyết toán và phát hành hóa đơn | F05 F10 | T22, T26, T33, T34 | Chưa làm |
 | [T36](tasks/T36.md) · Tích lũy đêm và hiển thị quyền lợi VIP | F06 | T11, T19, T34 | Chưa làm |
 | [T37](tasks/T37.md) · Phân công dọn phòng và báo hỏng | F09 | T15, T30, T34 | Chưa làm |
@@ -76,10 +77,10 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | Task | Chức năng | Cần đạt trước | Trạng thái |
 |---|---|---|---|
 | [T38](tasks/T38.md) · Đánh giá, phản hồi và đặt lại | F02 F07 | T12, T19, T34 | Chưa làm |
-| [T39](tasks/T39.md) · Email nhắc nhận phòng theo lịch | F04 | T27, T28 | Chưa làm |
-| [T40](tasks/T40.md) · Báo cáo doanh thu và dòng tiền | F13 | T06, T35 | Chưa làm |
-| [T41](tasks/T41.md) · Báo cáo công suất và khách hàng | F13 | T15, T20, T34 | Chưa làm |
-| [T42](tasks/T42.md) · Nghiệm thu tích hợp và hướng dẫn demo | F01 F02 F03 F04 F05 F06 F07 F08 F09 F10 F11 F12 F13 | T08, T23, T25, T27, T31, T35, T36, T37, T38, T39, T40, T41 | Chưa làm |
+| [T39](tasks/T39.md) · Email nhắc nhận phòng theo lịch | F04 | T27, T28 | Bỏ theo yêu cầu đồ án |
+| [T40](tasks/T40.md) · Báo cáo doanh thu và dòng tiền | F13 | T06, T35 | Đang làm · [nhật ký](#t40t42-06122026) |
+| [T41](tasks/T41.md) · Báo cáo công suất và khách hàng | F13 | T15, T20, T34 | Đang làm · [nhật ký](#t40t42-06122026) |
+| [T42](tasks/T42.md) · Nghiệm thu tích hợp và hướng dẫn demo | F01 F02 F03 F04 F05 F06 F07 F08 F09 F10 F11 F12 F13 | T08, T23, T25, T27, T31, T35, T36, T37, T38, T40, T41 | Đang làm · [nhật ký](#t40t42-06122026) |
 
 ## Nhật ký thực hiện
 
@@ -312,3 +313,147 @@ Khách có tài khoản nhận lại lịch sử vãng lai tại `/ho-so/nhan-ph
 File chính: `app/Http/Controllers/{KhachTaiQuayController,DatPhongTaiQuayController,NhanPhieuTaiQuayController}.php`, `resources/js/pages/LeTan/{KhachHang,DatPhong}/`, `resources/js/pages/NguoiDung/DatPhong/NhanPhieuTaiQuay.jsx`, các form đặt dùng chung ở `resources/js/pages/NguoiDung/DatPhong/`, `resources/js/pages/NguoiDung/HoSo.jsx`, `resources/js/layouts/NhanVienLayout.jsx`, `app/Http/Middleware/HandleInertiaRequests.php`, `routes/web.php`, `tests/Feature/{DatPhongTaiQuayTest,NhanPhieuTaiQuayTest,TaoPhieuDatPhongTest}.php`, `docs/tasks/T20.md`, `docs/PROGRESS.md`.
 
 Kiểm thử T20 đạt: khách mới tạo/tìm theo mã, gửi lại không nhân phiếu, khách VIP giữ chủ và giảm giá, khách thường bị chặn trang nhân viên, xác minh nhận phiếu sai mật khẩu/số/email không chuyển dữ liệu, hai kết nối online/tại quầy tranh phòng cuối chỉ một đơn thành công. Toàn bộ `php artisan test` đạt **70 test / 1311 assertions**; `npm.cmd run build` và Pint các file PHP liên quan đạt. Chrome tại 1440/390 px kiểm tra đăng nhập, tra khách VIP, hồ sơ, form đặt quầy, lỗi nhập liệu, trang lịch sử và form nhận phiếu; không lỗi JavaScript hay tràn ngang. Lượt kiểm tra trình duyệt trên dữ liệu demo chỉ đọc và gửi form rỗng; các giao dịch tạo phiếu/ghép hồ sơ đã thử tự động trên `quanlykhachsan_test`.
+
+### Bổ sung xóa có điều kiện và menu thao tác · 04/12/2026
+
+Trạng thái **Đạt** theo kế hoạch người dùng duyệt. Quản trị viên có quyền `xoa_danh_muc` để xóa loại phòng chưa có phòng/giá riêng/chi tiết đặt, mã giảm giá chưa dùng, khách vãng lai chưa liên kết và chưa có phiếu. Xóa phòng dùng khóa loại phòng chung với tạo đơn, chặn lịch sử xếp khách/công việc, kiểm tra lại công suất sau xóa và rollback nếu thiếu chỗ cho đơn chưa xếp phòng. Gỡ giá riêng theo loại và ngày đưa báo giá mới về giá cơ bản. Giá trong đêm đã chốt giữ nguyên. Các thao tác ghi nhật ký cùng giao dịch. Gửi lại yêu cầu đã xóa không ghi thêm nhật ký.
+
+Menu ba chấm dùng chung ở loại phòng, phòng, mã giảm giá, nhân viên và hồ sơ khách. Giá theo ngày có nút Gỡ giá riêng. Menu portal tránh bị bảng cắt, đặt theo vị trí nút và đổi hướng khi sát mép, đóng bằng Esc/click ngoài, hỗ trợ phím mũi tên/Home/End và focus. Hộp xác nhận dùng dialog có giữ focus, chọn Quay lại mặc định, khóa nút lúc gửi và hiện lỗi máy chủ. Mục bị chặn có giải thích. Màn hình nhân viên có liên kết chỉnh sửa hiện có. Hồ sơ khách chỉ hiện thao tác xóa cho quản trị viên.
+
+File backend thay đổi gồm `app/Services/{XoaDanhMuc,QuanLyPhong}.php`, `app/Http/Controllers/{XoaDanhMucController,LoaiPhongController,PhongController,KhuyenMaiController,KhachTaiQuayController}.php`, `app/Http/Middleware/HandleInertiaRequests.php`, `config/phan_quyen.php`, `routes/web.php`. Giao diện gồm `resources/js/components/ThaoTac.jsx`, `resources/css/thao-tac.css`, `resources/js/pages/QuanTri/{LoaiPhong,Phong,KhuyenMai,NhanVien,GiaPhong}/DanhSach.jsx`, `resources/js/pages/LeTan/KhachHang/ChiTiet.jsx`, `resources/js/nhatKy.js`. Kiểm thử gồm `tests/Feature/{XoaDanhMucTest,QuanLyPhongTest}.php`.
+
+`php artisan test` đạt 73 test / 1361 assertions. Sau đó bổ sung ca chặn khách liên kết tài khoản và chạy riêng `XoaDanhMucTest` đạt 2 test / 44 assertions. Vite build và Pint đạt. Chrome 1440/390 px đạt mở menu, điều khiển bàn phím, đóng/hủy xác nhận, chặn mục đã dùng, xác nhận xóa loại chưa dùng, gỡ giá riêng, danh sách trống và lỗi từ máy chủ khi dữ liệu thay đổi sau khi tải trang. Các trang liên quan không lỗi JavaScript hoặc tràn ngang. Dữ liệu QA và giao dịch thử chỉ ở `quanlykhachsan_test`, đã dọn fixture và dừng server QA 8001. Đã khởi động MySQL XAMPP tại cổng 3306 để kiểm thử. Không có thay đổi cấu trúc CSDL.
+
+### T21 04/12/2026
+
+Trạng thái **Đạt**. Khách đặt online có thể chọn xác nhận và trả tại khách sạn hoặc giữ chỗ chờ cọc. Lựa chọn chờ cọc tạo phiếu `cho_xu_ly` với `han_giu_cho` sau 15 phút theo `config/khach_san.php`. Trang xác nhận hiển thị cọc dự kiến 30% tiền phòng do Laravel tính bằng số nguyên đồng. Trang chi tiết và lịch sử hiển thị hạn theo giờ Việt Nam. Cổng thanh toán online thuộc T23, màn hình hiện báo rõ cổng đang được kết nối và phiếu thử sẽ tự hết hạn nếu chưa có cọc.
+
+Lệnh `php artisan dat-phong:het-han` quét phiếu chờ cọc đến hạn. Dịch vụ khóa loại phòng theo thứ tự rồi khóa phiếu, đọc lại trạng thái và hạn trong giao dịch. Khi hết hạn, phiếu thành `het_han`, đêm chưa ở thành `da_tra_cho`, bỏ số phòng gán và ghi nhật ký. Quy tắc tồn và lượt mã đã dùng `PhieuDatHieuLuc`, nên phiếu chờ còn hạn giữ chỗ/lượt mã, phiếu hết hạn trả lại chỗ/lượt mã. Lệnh lặp không tạo thêm thay đổi. `GiuChoCoHan::xacNhanCoc` là điểm vào nội bộ để T23 xác nhận sau khi đối soát cọc, dùng cùng thứ tự khóa để tránh xác nhận đồng thời với hết hạn. Lịch `routes/console.php` chạy mỗi phút. Demo dùng `php artisan schedule:work` để chạy lịch hoặc gọi thủ công `php artisan dat-phong:het-han`.
+
+File thay đổi: `config/khach_san.php`, `app/Services/{TaoPhieuDatPhong,GiuChoCoHan}.php`, `app/Console/Commands/XuLyGiuChoQuaHan.php`, `routes/console.php`, `app/Http/Controllers/{DatPhongOnlineController,LichSuDatPhongController}.php`, `resources/js/pages/NguoiDung/DatPhong/{XacNhan,ThanhCong,LichSu}.jsx`, `resources/js/nhatKy.js`, `tests/Feature/{TaoPhieuDatPhongTest,DatPhongOnlineTest}.php`, `docs/tasks/T21.md`, `docs/PROGRESS.md`.
+
+Kiểm thử MySQL thật đạt trước hạn 14 phút còn giữ, đúng hạn 15 phút giải phóng, lượt mã được dùng lại, gọi lệnh hai lần chỉ một nhật ký, xác nhận trước hạn không bị lệnh hết hạn thu hồi, hai kết nối tranh khóa chỉ một chuyển trạng thái. HTTP kiểm tra khách chọn chờ cọc, số cọc và gửi lại không sinh thêm phiếu. `php artisan test --compact` đạt **77 test / 1422 assertions**. `npm.cmd run build`, Pint và `php artisan schedule:list` đạt. Chrome 1440/390 px kiểm tra lựa chọn chờ cọc trong trang xác nhận, số cọc, không lỗi JavaScript và không tràn ngang. Dữ liệu thử cũ `WEB18` không có đơn liên quan được dọn khỏi `quanlykhachsan_test` để chạy bộ test. Database làm việc không bị xóa hoặc thay đổi trong kiểm thử này.
+
+### T22 04/12/2026
+
+Trạng thái **Đạt**. Thêm sổ thu từng phiếu tại `/le-tan/so-thu/{phieu}`, truy cập từ hồ sơ khách. Lễ tân/quản trị viên ghi cọc hoặc thu thêm bằng tiền mặt/chuyển khoản sau khi xác nhận đã nhận tiền và đối chiếu mã biên nhận/tham chiếu. Mã yêu cầu duy nhất; gửi lại cùng nội dung trả giao dịch cũ, nội dung khác bị chặn. Giao dịch thành công giữ nguyên, không có thao tác sửa/xóa. Tổng thu ròng tính riêng cọc + thanh toán − hoàn thành công; yêu cầu hoàn đang chờ không trừ tiền.
+
+Lễ tân/quản trị viên đề nghị hoàn theo khoản thu gốc cùng phiếu, cùng phương thức. Khóa phiếu rồi khóa khoản thu gốc trước khi tính tổng hoàn thành công hoặc đang chờ, nên hai yêu cầu đồng thời không vượt khoản gốc. Chỉ quản trị viên duyệt/từ chối. Khi duyệt phải xác nhận đã hoàn và ghi mã chứng từ mới; mã trùng bị chặn. Từ chối giải phóng hạn mức có thể đề nghị lại. Lý do đề nghị, quyết định và chứng từ được ghi nhật ký cùng transaction. Khoản qua cổng thanh toán chỉ xử lý qua API sandbox trong T23; phiếu chờ cọc online không nhận thu tại quầy để tránh xung đột với hạn giữ chỗ.
+
+File thay đổi: `app/Services/SoThuTaiQuay.php`, `app/Http/Controllers/SoThuTaiQuayController.php`, `routes/web.php`, `app/Http/Controllers/KhachTaiQuayController.php`, `app/Http/Middleware/HandleInertiaRequests.php`, `resources/js/pages/LeTan/KhachHang/ChiTiet.jsx`, `resources/js/pages/LeTan/SoThu/ChiTiet.jsx`, `tests/Feature/SoThuTaiQuayTest.php`, `docs/tasks/T22.md`, `docs/PROGRESS.md`.
+
+Kiểm thử `php artisan test --filter=SoThuTaiQuayTest --compact` đạt **4 test / 62 assertions**, gồm 300.000 + 200.000 − 100.000 = 400.000, tiền âm, khác phiếu, gửi lại cùng mã, lý do thay đổi, chứng từ thiếu/trùng, quyền lễ tân và tranh hoàn giữa hai kết nối MySQL. Toàn bộ `php artisan test --compact` đạt **81 test / 1484 assertions**. `npm.cmd run build`, `vendor/bin/pint --test` và `php artisan route:list --path=le-tan/so-thu` đạt. Chrome headless 1440/390 px trên database test kiểm tra trạng thái có giao dịch, rỗng và lỗi nhập; không tràn ngang, lỗi form hiện bằng tiếng Việt. Fixture thử đã xóa khỏi database test. QA Chrome tạo năm ảnh trong `storage/app`; hệ thống duyệt lệnh tự động từ chối xóa file ảnh và hồ sơ Chrome tạm nên các ảnh QA và hồ sơ tạm chưa được dọn.
+
+### Bổ sung T18 · Nút đặt phòng từ chi tiết loại phòng 04/12/2026
+
+Trang `/phong/{loaiPhong}` nay hiện nút **Đặt phòng này** cả khi khách mở trực tiếp và chưa tìm theo ngày. Nút dẫn tới `/dat-phong` với loại phòng được chọn sẵn; nếu đã tìm theo ngày thì giữ ngày nhận/trả, số phòng, số khách và mã ưu đãi. Khi bộ lọc đã chọn không còn chỗ, trang giải thích cần đổi ngày/điều kiện thay vì dẫn vào luồng đặt không hợp lệ. Form đặt phòng không âm thầm chọn loại khác nếu loại được truyền bằng URL đã ngừng mở bán hoặc không tồn tại.
+
+File thay đổi: `resources/js/pages/NguoiDung/LoaiPhong/ChiTiet.jsx`, `app/Http/Controllers/DatPhongOnlineController.php`, `docs/PROGRESS.md`. Đã chạy `npm.cmd run build` đạt, `php artisan test --filter=DatPhongOnlineTest --compact` đạt **4 test / 228 assertions**, Pint cho controller đạt. Không phát sinh thay đổi CSDL.
+
+### T23 04/12/2026
+
+Trạng thái **Đang làm**: đã triển khai luồng VNPAY Sandbox theo [hướng dẫn cấu hình](VNPAY_SANDBOX.md), nhưng chưa có `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` của nhóm nên chưa chạy được giao dịch thật qua sandbox. Khi thiếu cấu hình, lựa chọn cọc online bị ẩn và máy chủ chặn yêu cầu chọn cọc. Khách có phiếu chờ cọc được chuyển sang VNPAY bằng Inertia location. Return URL chỉ chuyển về trang chi tiết; chỉ IPN hợp lệ được ghi nhận. Giao dịch thất bại có thể thử lại. IPN trùng không tạo thêm tiền; cọc đến muộn/đến lần hai ghi nhận tiền, tạo yêu cầu hoàn đang chờ và không xác nhận lại phòng. Cần đối soát và xử lý hoàn qua cổng khi có tài khoản sandbox.
+
+File thay đổi: `.env.example`, `config/vnpay.php`, `app/Services/VnPaySandbox.php`, `app/Http/Controllers/CocVnPayController.php`, `app/Http/Controllers/DatPhongOnlineController.php`, `resources/js/pages/NguoiDung/DatPhong/{XacNhan,ThanhCong}.jsx`, `routes/web.php`, `tests/Feature/DatPhongOnlineTest.php`, `docs/VNPAY_SANDBOX.md`, `docs/tasks/T23.md`, `docs/PROGRESS.md`. `php artisan test --compact` đạt **83 test / 1510 assertions** với callback ký giả lập trên MySQL test, gồm thất bại/thử lại/thành công/trùng/chữ ký sai/sai tiền/Return URL/cọc đến sau cọc thành công và cọc đến sau hạn. `npm.cmd run build`, Pint và `git diff --check` đạt. Chưa thể nghiệm thu ca một lượt thật qua sandbox nên chưa đánh dấu T23 Đạt.
+
+### T24 04/12/2026
+
+Trạng thái **Đang làm**. Khách gửi yêu cầu đổi ngày hoặc hủy cho toàn đơn/một phòng từ chi tiết đặt phòng, xem danh sách yêu cầu và trạng thái. Máy chủ kiểm tra chủ đơn, loại phòng thuộc phiếu, trạng thái trước nhận phòng, ngày hợp lệ, khóa phiếu và chặn yêu cầu chờ xung đột. Gửi yêu cầu chỉ thêm dòng `yeu_cau_doi_huy` và nhật ký trong transaction, chưa thay đêm, giá, tiền hoặc lịch. Phí hủy ước tính theo phiên bản chính sách gắn đơn và thời điểm gửi ở múi giờ khách sạn được lưu trong nhật ký để khách xem lại.
+
+File thay đổi: `app/Http/Requests/DoiHuyRequest.php`, `app/Services/GuiYeuCauDoiHuy.php`, `app/Http/Controllers/YeuCauDoiHuyController.php`, `app/Http/Controllers/DatPhongOnlineController.php`, `resources/js/pages/NguoiDung/DatPhong/{YeuCauDoiHuy,ThanhCong}.jsx`, `routes/web.php`, `tests/Feature/DatPhongOnlineTest.php`, `docs/tasks/T24.md`, `docs/PROGRESS.md`. `php artisan test --compact` đạt **85 test / 1558 assertions**; ca T24 kiểm tra một phòng trong đơn hai phòng, không đổi đêm/tiền, chặn trùng, sai ngày, chi tiết của đơn khác và đơn đã hoàn tất; phí muộn ước tính 600.000đ lúc 14:01 giờ Việt Nam được lưu đúng. `npm.cmd run build` đạt; Pint đã sửa định dạng controller và test. Chưa kiểm tra trực quan màn hình ở desktop/điện thoại với dữ liệu, rỗng và lỗi nên chưa đánh dấu Đạt.
+
+### T24A 06/12/2026
+
+Trạng thái **Đang làm**. Đã thêm trang `/le-tan/don-dat-phong` cho lễ tân và quản trị viên xem chung đơn online/tại quầy, tìm mã/tên/số, lọc kênh/trạng thái/ngày nhận/yêu cầu chờ và phân trang. Chi tiết hiển thị từng phòng, giá từng đêm, tiền đã thu ròng sau hoàn, yêu cầu đổi/hủy, chính sách, hóa đơn và liên kết hồ sơ khách/sổ thu. Mã đơn trong hồ sơ khách mở chi tiết mới. Các trang chỉ đọc; quyền được kiểm tra trên route bằng `can:cap_nhat_don_phong`.
+
+File thay đổi: `app/Http/Controllers/QuanLyDonDatPhongController.php`, `routes/web.php`, `resources/js/layouts/NhanVienLayout.jsx`, `resources/js/pages/LeTan/DonDatPhong/{DanhSach,ChiTiet}.jsx`, `resources/js/pages/LeTan/KhachHang/ChiTiet.jsx`, `tests/Feature/QuanLyDonDatPhongTest.php`, `docs/tasks/T24A.md`, `docs/PROGRESS.md`. Test mới kiểm tra cả hai vai trò, khách bị chặn, hai kênh, đơn hai phòng không nhân tiền, hoàn tiền, lọc yêu cầu chờ, chi tiết và URL sai. `php artisan test --filter=QuanLyDonDatPhongTest` đạt **1 test / 99 assertions**; toàn bộ `php artisan test` đạt **86 test / 1657 assertions**; `npm.cmd run build`, `php -l`, `php artisan route:list --path=le-tan/don-dat-phong` và Pint đạt. Chưa kiểm tra trực quan trên trình duyệt ở desktop/điện thoại với dữ liệu, trống và lỗi nên chưa đánh dấu Đạt.
+
+### T25–T29 06/12/2026
+
+**T25 · Đạt.** Lễ tân mở yêu cầu trong trang đơn, xem báo giá mới và duyệt/từ chối. Khách có trang xác nhận báo giá riêng, chỉ chủ đơn truy cập được. Máy chủ tính đêm chung theo giá đã chốt, đêm mới theo giá hiện hành và tỷ lệ VIP/mã của lúc đặt; khách đồng ý theo mã báo giá lưu trong nhật ký. Khi duyệt, khóa loại phòng/đơn/yêu cầu, kiểm lại tồn và mã báo giá; xóa đêm cũ không còn trong kỳ sau khi lưu snapshot vào nhật ký. Test gồm hết chỗ, đổi giá, chưa đồng ý, từ chối có lý do, giữ giá đêm chung và hai nhân viên duyệt đồng thời.
+
+**T26 · Đạt.** Duyệt hủy một phòng giữ phòng còn lại; hủy hết mới chuyển đơn sang `da_huy` và trả lượt mã. Phí được lấy từ snapshot thời điểm khách gửi yêu cầu; test tại 13:59/14:00 trước giờ nhận 24 tiếng cho phí 0/300.000đ. Đêm hủy được trả chỗ, khoản phí và căn cứ lưu nhật ký theo ID yêu cầu. Tiền có thể cần hoàn tính sau khi trừ phòng còn hiệu lực và các phí đã chốt; không tạo giao dịch hoàn thành công tự động. Không đến chỉ áp dụng sau 10 giờ tính từ 14:00 của ngày nhận muộn nhất trong đơn, khi chưa phòng nào nhận khách. Trường hợp không đến giữ lượt mã đã dùng. Test lặp, đã nhận phòng, hoàn tiền và trả lượt mã đạt.
+
+**T27 · Đang làm.** Sự kiện email xác nhận/hủy được ghi cùng giao dịch trong `nhat_ky_thao_tac`; lệnh `php artisan dat-phong:gui-email` hoặc lịch mỗi phút gửi sau commit và thử lại lỗi. Mail fake kiểm tra nội dung mã, ngày, tiền, link; rollback không tạo mail; tạo đơn gửi lại/cọc xác nhận trùng không tạo thêm sự kiện; lỗi mail ghi log và thử lại thành công. Hướng dẫn chạy local ở [EMAIL_DEMO.md](EMAIL_DEMO.md). Chưa có thông tin VNPAY Sandbox của nhóm để xác minh bằng một giao dịch cọc thật; T23 vẫn Đang làm. Khi máy chủ dừng sau khi mail được nhận nhưng trước khi ghi kết quả, có thể gửi trùng khi thử lại; giới hạn này đã ghi trong tài liệu.
+
+**T28 · Đạt.** `/le-tan/bang-phong` hiển thị khách đến/đi theo từng chi tiết và ngày Việt Nam, kể cả phòng chưa xếp; tìm mã/tên/số, phân trang, sơ đồ theo tầng, phân biệt lưu trú, vệ sinh và bảo trì đúng ngày. Test đơn hai phòng có ngày trả khác nhau và lịch bảo trì tương lai đạt.
+
+**T29 · Đạt.** Trang từng phòng đặt cho xếp phòng vật lý sạch, đúng loại, không bảo trì/trùng đêm trên toàn kỳ; ghi tên người ở. Nhận phòng từ giờ chuẩn ghi thời điểm một lần và chuyển đơn sang `dang_luu_tru` khi nhận phòng đầu tiên. Kiểm tra cạnh tranh hai kết nối cùng xếp một phòng chỉ một thành công; nhận một phòng trong đơn hai phòng không chạm phòng còn lại. Nút nhận chỉ hiện khi phòng đã xếp và đủ điều kiện lúc xem.
+
+File thêm: `app/Services/{XuLyDoiNgay,XuLyHuyDon,EmailDatPhong,NhanPhongTaiQuay}.php`, `app/Http/Controllers/{XuLyYeuCau,KhongDen,BangLeTan,NhanPhong}Controller.php`, `app/Console/Commands/GuiEmailDatPhong.php`, `app/Mail/ThongBaoDatPhong.php`, `resources/views/emails/dat-phong.blade.php`, `resources/js/pages/LeTan/{BangPhong,DonDatPhong/YeuCau,DonDatPhong/NhanPhong}.jsx`, `resources/js/pages/NguoiDung/DatPhong/BaoGiaDoiNgay.jsx`, `tests/Feature/XuLyYeuCauTest.php`, `docs/EMAIL_DEMO.md`. Tích hợp sửa `app/Services/{TaoPhieuDatPhong,GiuChoCoHan,PhieuDatHieuLuc}.php`, `app/Http/Controllers/{DatPhongOnline,QuanLyDonDatPhong}Controller.php`, `config/khach_san.php`, `routes/{web,console}.php`, `resources/js/{layouts/NhanVienLayout.jsx,pages/LeTan/DonDatPhong/ChiTiet.jsx,pages/NguoiDung/DatPhong/{ThanhCong,YeuCauDoiHuy}.jsx}`, `resources/css/trang-chu.css`, các test đặt online/tại quầy và `docs/tasks/T25.md` đến `T29.md`.
+
+`php artisan test --compact` đạt **101 test / 1798 assertions** sau khi dọn fixture QA khỏi `mysql_test`; Pint, Vite build và `git diff --check` đạt. Edge headless ở 1440/390 px mở bảng lễ tân, danh sách đơn có dữ liệu/trống, chi tiết, trang yêu cầu đổi/hủy, xếp phòng và báo giá khách bằng fixture riêng trong DB test; không lỗi JavaScript hoặc tràn ngang. Đã xem ảnh chụp màn hình, sửa mã đơn dài trên mobile bằng `overflow-wrap`. Fixture QA chỉ dùng DB test và đã dọn. Không chạy lệnh xóa dữ liệu trên DB làm việc.
+
+### Sửa lỗi duyệt yêu cầu hủy 06/12/2026
+
+Trang "LeTan/DonDatPhong/YeuCau.jsx" khóa nút Duyệt của yêu cầu hủy vì biểu thức so sánh "baoGia?.chenh_lech !== 0" trả true khi không có báo giá đổi ngày. Đã giới hạn điều kiện chờ khách đồng ý cho yêu cầu có báo giá. Nút duyệt hủy hoạt động; duyệt đổi ngày có chênh lệch vẫn cần khách đồng ý. File sửa: "resources/js/pages/LeTan/DonDatPhong/YeuCau.jsx". Kiểm tra: "npm.cmd run build" đạt; "php artisan test --filter=XuLyYeuCauTest --compact" đạt 15 test / 137 assertions; kiểm tra biểu thức JS cho hủy, đổi có/không chênh lệch và từ chối đạt. Chưa thao tác duyệt thật trên đơn của người dùng.
+
+### Sửa xung đột yêu cầu hủy và Không đến 06/12/2026
+
+Đơn ở trạng thái `khong_den` không còn cho duyệt hủy; trang yêu cầu hiện lý do và chỉ cho từ chối yêu cầu tồn đọng. Đánh dấu Không đến bị chặn trên máy chủ khi còn yêu cầu đổi/hủy đang chờ; nút tương ứng cũng ẩn ở trang đơn. Yêu cầu hủy được gửi trước giờ nhận vẫn có thể duyệt sau giờ nhận nếu đơn còn xác nhận và phòng chưa nhận khách, dùng thời điểm gửi để xét điều kiện và phí. Không tự đảo trạng thái hoặc phí của đơn đã đánh dấu Không đến trước bản sửa này. File sửa: `app/Services/XuLyHuyDon.php`, `app/Http/Controllers/{QuanLyDonDatPhong,XuLyYeuCau}Controller.php`, `resources/js/pages/LeTan/DonDatPhong/YeuCau.jsx`, `tests/Feature/XuLyYeuCauTest.php`, `docs/PROGRESS.md`. Kiểm tra: 17 test liên quan / 157 assertions; toàn bộ 103 test / 1818 assertions, Pint và Vite build đạt.
+
+### T30–T34 06/12/2026
+
+**T30 · Đang làm.** Trang quản lý từng phòng đang ở có thao tác chuyển sang phòng sạch cùng loại từ hôm nay. Máy chủ khóa loại phòng, kiểm tra phòng đích cho toàn bộ đêm còn lại và bảo trì, cập nhật nguyên tử số phòng từng đêm, ghi lý do và thời điểm. Phòng cũ chuyển cần dọn và có tối đa một việc dọn đang mở. Gửi lại cùng phòng không đổi đêm cũ hoặc sinh thêm việc. Đã kiểm tra phòng đích bận.
+
+**T31 · Đang làm.** Lễ tân xem giá các đêm thêm rồi xác nhận. Mã báo giá được kiểm lại trong giao dịch; giữ nguyên giá đêm cũ và tỷ lệ ưu đãi lúc đặt. Kiểm lại tồn loại phòng, lịch phòng vật lý và bảo trì trước khi thêm đêm. Gửi lại cùng ngày trả không thêm đêm; hết chỗ giữ nguyên ngày và giá cũ. Nếu phòng hiện tại không thể giữ, trang báo cần bố trí phòng khác.
+
+**T32 · Đang làm.** Quản trị viên có trang danh mục dịch vụ để thêm, sửa tên/đơn vị/giá và ngừng bán; giá âm hoặc thiếu đơn vị bị chặn. Chỉ dịch vụ đang bán vào form đặt mới; phiếu dịch vụ giữ đơn giá đã chốt. Lễ tân không có quyền sửa danh mục.
+
+**T33 · Đang làm.** Khách chọn dịch vụ theo từng phòng khi đặt; báo giá hiển thị tiền phòng, tiền dịch vụ dự kiến và tổng nếu phục vụ hết. Phiếu dịch vụ được tạo cùng transaction của đơn, giữ tên/giá và trạng thái chờ. Lễ tân thêm dịch vụ trong kỳ ở, xác nhận phục vụ hoặc hủy từng phiếu; mã thao tác chống gửi trùng. Chỉ phiếu đã phục vụ tính vào tiền dịch vụ thực tế; hủy đơn hoặc đánh dấu Không đến tự hủy dịch vụ chờ và không thể xác nhận phục vụ về sau. Kiểm thử đơn hai phòng có số lượng riêng, giá danh mục thay đổi không sửa phiếu cũ, ngừng bán làm lần đặt mới thất bại không tạo đơn dở.
+
+**T34 · Đang làm.** Trước khi trả phòng, mọi dịch vụ chờ phải được xử lý. Trả từng phòng chốt đêm đã ở, giải phóng đêm thừa, ghi giờ trả, đánh dấu phòng cần dọn và tạo một việc dọn. Đơn hai phòng giữ trạng thái đang lưu trú khi phòng đầu trả; phòng cuối trả chuyển hoàn tất. Gửi lại không nhân việc dọn hoặc đổi giờ trả. Bước quyết toán/hóa đơn là T35.
+
+File thêm: `app/Services/{ChuyenPhongLuuTru,GiaHanLuuTru,DichVuLuuTru,TraPhongLuuTru}.php`, `app/Http/Controllers/{VanHanhLuuTru,DichVu,PhieuDichVu,TraPhong}Controller.php`, `resources/js/pages/QuanTri/DichVu/DanhSach.jsx`. File sửa: `app/Services/TaoPhieuDatPhong.php`, `app/Http/Controllers/{DatPhongOnline,DatPhongTaiQuay,NhanPhong}Controller.php`, `app/Http/Middleware/HandleInertiaRequests.php`, `config/phan_quyen.php`, `routes/web.php`, `resources/js/layouts/NhanVienLayout.jsx`, `resources/js/pages/{LeTan/DonDatPhong/{NhanPhong,ChiTiet},NguoiDung/DatPhong/{TaoMoi,XacNhan,ThanhCong}}.jsx`, `tests/Feature/{TaoPhieuDatPhong,XuLyYeuCau}Test.php`, `docs/tasks/T30.md` đến `T34.md`, `docs/PROGRESS.md`.
+
+`php artisan test --compact`: **109 test / 1881 assertions**; `npm.cmd run build` và `vendor/bin/pint --dirty` đạt. `vendor/bin/pint --test` trên toàn repo còn báo line ending ở `config/database.php` (file không thuộc task, không thay đổi); không sửa file này. Các route nghiệp vụ có trong `php artisan route:list --path=le-tan/don-dat-phong`. Đã dùng dữ liệu thử riêng trên mysql_test và phiên đăng nhập thật để kiểm tra HTTP/Inertia cho danh mục dịch vụ, phòng đang lưu trú, đơn hai phòng và form đặt phòng; dữ liệu thử đã dọn. Chưa kiểm tra được hình ảnh và thao tác trên trình duyệt ở desktop/mobile vì hệ thống duyệt tự động chặn lệnh mở Edge headless với cổng remote debugging (blocked by policy). Các task để Đang làm đến khi kiểm tra giao diện này.
+
+### T09 bổ sung · Tải ảnh loại phòng từ máy (06/12/2026)
+
+**Đang làm.** Biểu mẫu quản trị đã cho chọn nhiều ảnh JPG/PNG/WebP trên máy, xem trước, đổi thứ tự và bỏ ảnh. Máy chủ giới hạn 12 ảnh, mỗi ảnh tối đa 5 MB; lưu vào disk `public`, ghi đường dẫn `/storage/loai-phong/...` vào JSON, giữ URL cũ khi sửa và xóa file do ứng dụng quản lý sau khi không còn loại phòng nào dùng. Ảnh mới được dọn nếu giao dịch lưu thất bại. Đã tạo liên kết `public/storage` tới `storage/app/public`.
+
+File thay đổi: `app/Http/Controllers/LoaiPhongController.php`, `app/Http/Requests/LoaiPhongRequest.php`, `resources/js/pages/QuanTri/LoaiPhong/BieuMau.jsx`, `tests/Feature/LoaiPhongTest.php`, `docs/PROGRESS.md`. `php artisan test --filter=LoaiPhongTest --compact`: 6 test / 61 assertions; `php artisan test --compact`: 112 test / 1906 assertions; `npm.cmd run build`, `php -l` và Pint đạt. Chưa kiểm tra trực quan bằng trình duyệt trên desktop/điện thoại; cần kiểm tra chọn ảnh thật, xem trước và hiển thị sau lưu để đóng mục này.
+
+### T35–T39 · 06/12/2026
+
+**T35 · Đang làm.** Đã thêm quyết toán thủ công sau khi đơn hoàn tất/hủy/không đến, chụp từng đêm `da_o`, dịch vụ `da_phuc_vu` và từng phí đã chốt vào `hoa_don` + `chi_tiet_hoa_don` trong một transaction. Mỗi đơn chỉ có một hóa đơn; sổ thu hiển thị tổng hóa đơn và số dư hiện tại, cho thu phí còn thiếu trên đơn hủy/không đến sau khi lập hóa đơn và chặn thu vượt; khoản hoàn xử lý bằng luồng sổ thu. Trang hóa đơn xem/in cho nhân viên và chủ đơn hiển thị số còn lúc lập và số dư hiện tại. Test 2 đêm × 855.000đ + 100.000đ dịch vụ − 300.000đ cọc = 1.510.000đ; hủy chỉ còn phí, gửi lại không trùng, đổi giá sau khi lập không sửa bản in, khách khác bị chặn.
+
+**T36 · Đang làm.** Khi phòng cuối trả, xét lại hạng từ COUNT DISTINCT ngày `da_o` thuộc đơn `da_hoan_tat` của chủ hồ sơ; cập nhật hạng và nhật ký trong cùng transaction. Đổi ngưỡng hạng tính lại các hồ sơ. Hồ sơ khách hiện số đêm đã tích lũy, hạng và số đêm còn thiếu. Test 8 đêm cộng hai phòng cùng 2 đêm chỉ thành 10; đêm trả chỗ không tính, tính lại không ghi đổi hạng hai lần.
+
+**T37 · Đang làm.** Thêm trang `/le-tan/don-phong` để quản trị viên giao việc dọn và nhân viên được giao cập nhật tiến độ. Hoàn thành đồng bộ phòng sang `sach`; báo hỏng ghi sự kiện có ID, quản trị viên thấy và mở form tạo bảo trì. Báo hỏng không tự khóa phòng. Test quyền nhân viên khác/khách, giao và hoàn thành đạt.
+
+**T38 · Đang làm.** Chủ đơn hoàn tất được chấm 1–5 sao một lần; quản trị viên phản hồi có ID tác nhân. Trang loại phòng chỉ lấy một đánh giá mỗi đơn qua EXISTS, không công bố thông tin liên hệ. Trang đơn có lối đặt lại qua chi tiết loại phòng với ngày mới để xem giá/chỗ hiện tại; loại ngừng bán đưa khách đến danh sách loại khác. Test chủ/khách khác/lễ tân/quản trị và hiển thị công khai đạt.
+
+**T39 · Đã bỏ theo yêu cầu.** Email nhắc nhận phòng theo lịch không thuộc phạm vi demo đồ án. Giữ email xác nhận đặt/hủy từ T27; bộ gửi bỏ qua email nhắc cũ nếu có trong hàng đợi.
+
+File thêm: `app/Services/{QuyetToanHoaDon,TichLuyThanhVien}.php`, `app/Http/Controllers/{HoaDon,DonPhong,DanhGia}Controller.php`, `resources/js/pages/{HoaDon/ChiTiet,LeTan/DonPhong/DanhSach}.jsx`, `tests/Feature/T35T38Test.php`. File tích hợp sửa: `app/Services/{TraPhongLuuTru,EmailDatPhong,SoThuTaiQuay}.php`, `app/Http/Controllers/{HangThanhVien,HoSo,DatPhongOnline,QuanLyDonDatPhong,PhongCongKhai,SoThuTaiQuay}Controller.php`, `routes/web.php`, `resources/js/layouts/NhanVienLayout.jsx`, `resources/js/pages/{LeTan/{DonDatPhong/ChiTiet,SoThu/ChiTiet},NguoiDung/HoSo,NguoiDung/DatPhong/{TaoMoi,ThanhCong},NguoiDung/LoaiPhong/ChiTiet}.jsx`, `docs/PROGRESS.md`.
+
+Kiểm tra sau khi bỏ T39: `php artisan test --compact` **118 test / 1992 assertions**; `npm.cmd run build`, Pint theo file và `php artisan schedule:list` đạt. Chưa kiểm tra trực quan các trang mới trên desktop/mobile bằng trình duyệt; theo quy ước dự án giữ trạng thái Đang làm đến khi kiểm tra giao diện thực tế. Không thay đổi dữ liệu DB làm việc; test dùng `mysql_test` với transaction.
+
+### Bỏ T39 theo yêu cầu đồ án · 06/12/2026
+
+Đã gỡ `app/Console/Commands/NhacNhanPhong.php`, lịch `dat-phong:nhac-nhan`, nhánh nội dung/tiêu đề email nhắc và ca test T39. Bộ gửi chỉ xử lý loại `xac_nhan` và `huy`; sự kiện email nhắc cũ nếu đã xếp được ghi `email_bo_qua` một lần để không gửi nhầm. Đã cập nhật F04, T39, phụ thuộc T42 và hướng dẫn email; T35–T38 giữ nguyên. Test xác nhận email cũ và mới: email xác nhận gửi một lần, email nhắc cũ không gửi. `php artisan list --raw` và `schedule:list` không còn lệnh nhắc; toàn bộ 118 test / 1992 assertions, Vite build, Pint đạt.
+
+### T40–T42 · 06/12/2026
+
+**T40 · Đang làm.** Trang `/quan-tri/bao-cao/doanh-thu` lọc ngày Việt Nam, tính doanh thu từ dòng hóa đơn theo ngày lập và dòng tiền từ giao dịch thành công theo ngày thanh toán. Tiền hoàn mang dấu trừ, không JOIN hai tập dòng khiến nhân tiền. Test kiểm tra hóa đơn nhiều dòng, cọc khác tháng, hoàn, kỳ không có hóa đơn và chặn lễ tân/khách. Chưa kiểm tra trực quan trang trên desktop/điện thoại.
+
+**T41 · Đang làm.** Trang `/quan-tri/bao-cao/cong-suat` tính mẫu số phòng đêm từ trạng thái lịch sử phòng/bảo trì lúc nhận phòng, tử số đêm `da_o`; kênh và tỷ lệ hủy theo ngày tạo đơn; loại phổ biến theo chi tiết phòng hợp lệ; khách quay lại theo đơn hoàn tất thứ hai của cùng hồ sơ. Test đạt 2/3 phòng đêm, một đơn hai phòng chỉ tính một kênh, kỳ trống và đơn tạo sát nửa đêm. Phòng nhập trực tiếp không có nhật ký lịch sử được xem là tồn tại cả kỳ, đã ghi trên màn báo cáo; chưa kiểm tra trực quan.
+
+**T42 · Đang làm.** Đã bổ sung README chạy từ bản sao mới, tài khoản ba vai trò, scheduler, email, ảnh tải lên, hai kịch bản demo và báo cáo. [Biên bản nghiệm thu](ACCEPTANCE_T42.md) đối chiếu F01–F13 với ca test và chỉ rõ phần chưa xác minh. Chụp trang chủ bằng Edge headless ở cửa sổ hẹp, phát hiện và sửa tiêu đề hero bị cắt; viewport CSS 390 px chưa xác minh. Bộ test riêng từng chặng chưa thay thế một lượt trình duyệt liên tục. Chưa có merchant VNPAY/IPN HTTPS để xác nhận Sandbox thật; chưa chạy QA đầy đủ desktop/mobile nên không đánh dấu Đạt.
+
+File thêm: `app/Http/Controllers/{BaoCaoDoanhThu,BaoCaoCongSuat}Controller.php`, `app/Services/BaoCaoCongSuat.php`, `resources/js/pages/QuanTri/BaoCao/{DoanhThu,CongSuat}.jsx`, `tests/Feature/BaoCaoTest.php`, `docs/ACCEPTANCE_T42.md`. File sửa tích hợp: `routes/web.php`, `config/phan_quyen.php`, `app/Http/Middleware/HandleInertiaRequests.php`, `resources/js/layouts/NhanVienLayout.jsx`, `resources/css/trang-chu.css`, `README.md`, `docs/PROGRESS.md`. `php artisan test --compact`: **122 test / 2095 assertions**; `npm.cmd run build`, Pint cho PHP mới, `php artisan route:list --path=quan-tri/bao-cao` và `git diff --check` đạt.
+
+### T33/T35 bổ sung · Hiển thị dịch vụ đã phục vụ trước khi lập hóa đơn (06/12/2026)
+
+Đơn #5 trên database làm việc có hai phiếu dịch vụ `da_phuc_vu` trị giá 160.000đ và 40.000đ, nhưng chưa có hóa đơn và đơn còn `da_xac_nhan`. Trước sửa, chi tiết đơn/sổ thu chỉ hiện tiền phòng và tiền đã thực nhận, khiến 200.000đ dịch vụ không có trong số tạm tính. Đã bổ sung tiền dịch vụ đã phục vụ, tổng tạm tính và số còn thu/cần hoàn tạm tính vào hai màn. Dịch vụ chờ hoặc đã hủy không tính; sau khi có hóa đơn, sổ thu dùng tổng hóa đơn đã chốt. Số **Đã thu** vẫn chỉ lấy giao dịch thành công, không tự tăng khi bấm **Đã phục vụ**.
+
+File sửa: `app/Http/Controllers/{QuanLyDonDatPhong,SoThuTaiQuay}Controller.php`, `resources/js/pages/LeTan/{DonDatPhong,SoThu}/ChiTiet.jsx`, `tests/Feature/T35T38Test.php`, `docs/PROGRESS.md`. Test bổ sung trên MySQL test xác nhận dịch vụ 160.000đ + 40.000đ, bỏ dịch vụ chờ 50.000đ và giữ tiền đã thu 900.000đ. Toàn bộ `php artisan test --compact` đạt **123 test / 2125 assertions**; `npm.cmd run build`, Pint theo file đạt. Chưa kiểm tra trực quan hai trang trên trình duyệt desktop/điện thoại; các mục giao diện liên quan tiếp tục Đang làm.
+
+### T03/T04 bổ sung · Đặt lại mật khẩu tài khoản demo (06/12/2026)
+
+Theo yêu cầu, đặt lại mật khẩu cho đúng năm email `thuong`, `vip`, `letan1`, `letan2`, `quantri` tại `@demo.example` trên database làm việc thành cùng giá trị demo `admin123@`. Mật khẩu được lưu bằng `Hash::make`, không ghi bản rõ vào bảng. Cập nhật `DEMO_PASSWORD` trong `.env` local để lần seed mới khớp, sửa hướng dẫn trong `README.md`. Không đụng tài khoản khác hoặc database test. `php artisan config:clear` thành công; `Hash::check` trả `true` cho cả năm tài khoản, cấu hình demo đọc đúng giá trị mới. Không cần build/test ứng dụng vì không sửa logic đăng nhập; cần đăng nhập thủ công để kiểm tra giao diện nếu muốn nghiệm thu UI.
+
+### Sửa thông báo validation tiếng Việt dùng chung (06/12/2026)
+
+Ứng dụng đã đặt `APP_LOCALE=vi` nhưng thiếu `lang/vi/validation.php`, nên các form dùng `$request->validate()` không có thông báo riêng hiển thị khóa như `validation.required`. Bổ sung bản dịch quy tắc kiểm tra dữ liệu và tên trường thông dụng tại một chỗ; các thông báo nghiệp vụ đã viết riêng vẫn được ưu tiên. Kiểm thử HTTP đường tạo đơn tại quầy thiếu khách và bộ lọc Đơn đặt phòng sai kiểu/ngày đều trả câu tiếng Việt, cùng các quy tắc `required`, `min`, `between`, `email`. File thêm: `lang/vi/validation.php`, `tests/Feature/ThongBaoLoiTiengVietTest.php`; file sửa: `docs/PROGRESS.md`. `php artisan test --compact` đạt **125 test / 2134 assertions**, Pint và `php -l` đạt. Chưa kiểm tra trực quan toàn bộ form trên trình duyệt; cần mở lại trang để thấy thông báo mới.

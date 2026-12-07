@@ -63,6 +63,30 @@ class QuanLyPhong
         }
     }
 
+    public function xoa(int $id, int $actor): void
+    {
+        $old = Phong::find($id);
+        if (! $old) {
+            return;
+        }
+        $this->transaction->chay([$old->loai_phong_id], function () use ($id, $actor, $old) {
+            $room = Phong::lockForUpdate()->find($id);
+            if (! $room) {
+                return;
+            }
+            if ($room->loai_phong_id !== $old->loai_phong_id) {
+                throw ValidationException::withMessages(['xoa' => 'Phòng vừa đổi loại. Hãy tải lại trang.']);
+            }
+            if ($reason = app(XoaDanhMuc::class)->lyDo('phong', $room)) {
+                throw ValidationException::withMessages(['xoa' => $reason]);
+            }
+            $before = $room->getAttributes();
+            $room->delete();
+            $this->kiemTra($old->loai_phong_id);
+            app(NhatKyThaoTac::class)->ghi('xoa_phong', 'phong', $id, $actor, $before, []);
+        });
+    }
+
     public function baoTri(int $roomId, array $data, int $actor, ?int $jobId = null): void
     {
         $typeId = Phong::findOrFail($roomId)->loai_phong_id;

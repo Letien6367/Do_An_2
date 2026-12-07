@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\KhachHang;
 use App\Services\NhatKyThaoTac;
+use App\Services\XoaDanhMuc;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -62,9 +63,11 @@ class KhachTaiQuayController extends Controller
             ->whereIn('d.phieu_dat_phong_id', $ids)
             ->selectRaw('d.phieu_dat_phong_id, COUNT(DISTINCT d.id) as so_phong, SUM(n.gia_goc - n.tien_giam_theo_hang - n.tien_giam_khuyen_mai) as tong_tien')
             ->groupBy('d.phieu_dat_phong_id')->get()->keyBy('phieu_dat_phong_id');
-        $bookings->through(fn ($row) => ['ma' => $row->ma, 'trang_thai' => $row->trang_thai,
+        $bookings->through(fn ($row) => ['id' => $row->id, 'ma' => $row->ma, 'trang_thai' => $row->trang_thai,
             'kenh_dat' => $row->kenh_dat, 'thoi_diem_tao' => $row->thoi_diem_tao,
             'so_phong' => (int) ($totals[$row->id]->so_phong ?? 0), 'tong_tien' => (int) ($totals[$row->id]->tong_tien ?? 0)]);
+
+        $customer->xoa_ly_do = app(XoaDanhMuc::class)->lyDo('khach_hang', $customer);
 
         return Inertia::render('LeTan/KhachHang/ChiTiet', ['khachHang' => $customer, 'phieu' => $bookings]);
     }

@@ -6,6 +6,7 @@ use App\Models\KhachHang;
 use App\Models\LoaiPhong;
 use App\Models\User;
 use App\Services\BaoGiaPhong;
+use App\Services\GiuChoCoHan;
 use App\Services\NhatKyThaoTac;
 use App\Services\TaoPhieuDatPhong;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,8 @@ class TaoPhieuDatPhongTest extends TestCase
     private array $roomIds = [];
 
     private array $otherActors = [];
+
+    private array $serviceIds = [];
 
     protected function setUp(): void
     {
@@ -50,11 +53,13 @@ class TaoPhieuDatPhongTest extends TestCase
         try {
             $bookingIds = DB::table('phieu_dat_phong')->where('khach_hang_id', $this->customer->id)->pluck('id');
             $detailIds = DB::table('chi_tiet_dat_phong')->whereIn('phieu_dat_phong_id', $bookingIds)->pluck('id');
+            DB::table('phieu_dich_vu')->whereIn('chi_tiet_dat_phong_id', $detailIds)->delete();
             DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', $detailIds)->delete();
             DB::table('chi_tiet_dat_phong')->whereIn('id', $detailIds)->delete();
             DB::table('nhat_ky_thao_tac')->whereIn('phieu_dat_phong_id', $bookingIds)->delete();
             DB::table('phieu_dat_phong')->whereIn('id', $bookingIds)->delete();
             DB::table('phong')->whereIn('id', $this->roomIds)->delete();
+            DB::table('dich_vu')->whereIn('id', $this->serviceIds)->delete();
             DB::table('khuyen_mai')->where('ma', 'BOOK17-'.$this->user->id)->delete();
             DB::table('chinh_sach_dat_phong')->where('id', $this->policyId)->delete();
             $this->type->delete();
@@ -88,10 +93,14 @@ class TaoPhieuDatPhongTest extends TestCase
         $result = $service->tao($data, $this->customer->id, $this->user->id, 'truc_tuyen', $code);
         $this->assertTrue($result['tao_moi']);
         $this->assertSame(2400000, $result['tong_tien']);
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
+            ->where('hanh_dong', 'email_cho_gui')->count());
         $this->assertSame(2, DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $result['id'])->count());
         $this->assertSame(4, DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $result['id'])->pluck('id'))->count());
         $this->assertSame(['Nguyễn A', 'Trần B'], json_decode(DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $result['id'])->first()->danh_sach_khach, true));
         $this->assertFalse($service->tao($data, $this->customer->id, $this->user->id, 'truc_tuyen', $code)['tao_moi']);
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
+            ->where('hanh_dong', 'email_cho_gui')->count());
         try {
             $service->tao([...$data, 'ten_lien_he' => 'Người khác'], $this->customer->id, $this->user->id, 'truc_tuyen', $code);
             $this->fail('Payload khác phải bị chặn.');
@@ -276,6 +285,133 @@ class TaoPhieuDatPhongTest extends TestCase
                     $worker->stop();
                 }
             }
+        }
+    }
+
+    public function test_pending_hold_expires_exactly_on_deadline_releases_coupon_and_is_idempotent(): void
+    {
+        $coupon = 'BOOK17-'.$this->user->id;
+        DB::table('khuyen_mai')->insert(['ma' => $coupon, 'ngay_bat_dau' => '2026-12-01', 'ngay_ket_thuc' => '2026-12-31',
+            'phan_tram_giam' => 10, 'so_luot_dung_toi_da' => 1]);
+        $data = $this->input(1, $coupon);
+        $result = app(TaoPhieuDatPhong::class)->tao($data, $this->customer->id, $this->user->id,
+            'truc_tuyen', TaoPhieuDatPhong::capMa(), true);
+        $hold = app(GiuChoCoHan::class);
+        $this->assertSame('cho_xu_ly', DB::table('phieu_dat_phong')->find($result['id'])->trang_thai);
+        $this->assertSame(now('UTC')->addMinutes(15)->toDateTimeString(), DB::table('phieu_dat_phong')->find($result['id'])->han_giu_cho);
+        $this->travel(14)->minutes();
+        $this->artisan('dat-phong:het-han')->assertSuccessful();
+        $this->assertSame('cho_xu_ly', DB::table('phieu_dat_phong')->find($result['id'])->trang_thai);
+        $this->assertFalse($hold->hetHan($result['id']));
+        $this->travel(1)->minutes();
+        $this->artisan('dat-phong:het-han')->assertSuccessful();
+        $this->artisan('dat-phong:het-han')->assertSuccessful();
+        $this->assertSame('het_han', DB::table('phieu_dat_phong')->find($result['id'])->trang_thai);
+        $details = DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $result['id'])->pluck('id');
+        $this->assertSame(2, DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', $details)->where('trang_thai', 'da_tra_cho')->count());
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])->where('hanh_dong', 'het_han_giu_cho')->count());
+        $this->assertFalse($hold->xacNhanCoc($result['id']));
+        $this->assertSame(1, app(BaoGiaPhong::class)->tinh(['phong' => [array_diff_key($data['phong'][0], ['danh_sach_khach' => true])],
+            'ma_khuyen_mai' => $coupon], null, $this->customer->id)['phong'][0]['so_luong']);
+    }
+
+    public function test_confirmation_and_expiry_compete_on_two_connections(): void
+    {
+        $result = app(TaoPhieuDatPhong::class)->tao($this->input(1), $this->customer->id, $this->user->id,
+            'truc_tuyen', TaoPhieuDatPhong::capMa(), true);
+        $script = <<<'PHP'
+        require 'vendor/autoload.php';
+        $app=require 'bootstrap/app.php';
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        App\Support\TestDatabase::assertSafe();
+        $deadline = Carbon\CarbonImmutable::parse($argv[3], 'UTC');
+        Illuminate\Support\Carbon::setTestNow($argv[2] === 'hold' ? $deadline : $deadline->subSecond());
+        if ($argv[2] === 'hold') {
+            $app->instance(App\Services\GiaoDichTonPhong::class, new class extends App\Services\GiaoDichTonPhong {
+                public function chay(array $typeIds, Closure $work): mixed {
+                    return parent::chay($typeIds, function () use ($work) { echo "locked\n"; flush(); usleep(700000); return $work(); });
+                }
+            });
+        }
+        $service = app(App\Services\GiuChoCoHan::class);
+        echo ($argv[2] === 'hold' ? $service->hetHan((int)$argv[1]) : $service->xacNhanCoc((int)$argv[1]))
+            ? 'applied' : 'skipped';
+        PHP;
+        $deadline = DB::table('phieu_dat_phong')->find($result['id'])->han_giu_cho;
+        $first = new Process([PHP_BINARY, '-r', $script, (string) $result['id'], 'hold', $deadline], base_path(),
+            ['APP_ENV' => 'testing', 'DB_CONNECTION' => 'mysql_test']);
+        $second = new Process([PHP_BINARY, '-r', $script, (string) $result['id'], 'run', $deadline], base_path(),
+            ['APP_ENV' => 'testing', 'DB_CONNECTION' => 'mysql_test']);
+        $first->setTimeout(20);
+        $second->setTimeout(20);
+        try {
+            $first->start();
+            $this->assertTrue($first->waitUntil(fn ($type, $output) => str_contains($output, 'locked')));
+            $second->start();
+            $this->assertSame(0, $first->wait());
+            $this->assertSame(0, $second->wait());
+            $this->assertStringContainsString('applied', $first->getOutput());
+            $this->assertStringContainsString('skipped', $second->getOutput());
+            $this->assertSame('het_han', DB::table('phieu_dat_phong')->find($result['id'])->trang_thai);
+            $this->assertFalse(app(GiuChoCoHan::class)->xacNhanCoc($result['id']));
+        } finally {
+            if ($first->isRunning()) {
+                $first->stop();
+            }
+            if ($second->isRunning()) {
+                $second->stop();
+            }
+        }
+    }
+
+    public function test_confirmed_hold_survives_expiry_command(): void
+    {
+        $result = app(TaoPhieuDatPhong::class)->tao($this->input(1), $this->customer->id, $this->user->id,
+            'truc_tuyen', TaoPhieuDatPhong::capMa(), true);
+        $holds = app(GiuChoCoHan::class);
+        $this->assertTrue($holds->xacNhanCoc($result['id']));
+        $this->assertFalse($holds->xacNhanCoc($result['id']));
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
+            ->where('hanh_dong', 'email_cho_gui')->count());
+        $this->travel(15)->minutes();
+        $this->artisan('dat-phong:het-han')->assertSuccessful();
+        $this->assertSame('da_xac_nhan', DB::table('phieu_dat_phong')->find($result['id'])->trang_thai);
+        $this->assertFalse($holds->hetHan($result['id']));
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
+            ->where('hanh_dong', 'xac_nhan_coc')->count());
+    }
+
+    public function test_services_selected_for_two_rooms_are_snapshotted_and_failed_service_rolls_back_booking(): void
+    {
+        $serviceId = DB::table('dich_vu')->insertGetId(['ten' => 'Bữa sáng thử', 'don_vi_tinh' => 'suất', 'don_gia' => 50000]);
+        $this->serviceIds[] = $serviceId;
+        $creator = app(TaoPhieuDatPhong::class);
+        $input = $this->input(2);
+        $input['phong'][0]['dich_vu'] = [
+            ['vi_tri' => 0, 'dich_vu_id' => $serviceId, 'so_luong' => 1],
+            ['vi_tri' => 1, 'dich_vu_id' => $serviceId, 'so_luong' => 2],
+        ];
+        $input['bao_gia_hash'] = TaoPhieuDatPhong::dauVanTayBaoGia($creator->baoGia($creator->chuanHoa($input), $this->customer->id));
+        $code = TaoPhieuDatPhong::capMa();
+        $result = $creator->tao($input, $this->customer->id, $this->user->id, 'truc_tuyen', $code);
+        $details = DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $result['id'])->orderBy('id')->pluck('id');
+        $this->assertSame([1, 2], DB::table('phieu_dich_vu')->whereIn('chi_tiet_dat_phong_id', $details)
+            ->orderBy('chi_tiet_dat_phong_id')->pluck('so_luong')->map(fn ($value) => (int) $value)->all());
+        DB::table('dich_vu')->where('id', $serviceId)->update(['don_gia' => 80000]);
+        $this->assertSame([50000, 50000], DB::table('phieu_dich_vu')->whereIn('chi_tiet_dat_phong_id', $details)
+            ->pluck('don_gia')->map(fn ($value) => (int) $value)->all());
+        $this->assertFalse($creator->tao($input, $this->customer->id, $this->user->id, 'truc_tuyen', $code)['tao_moi']);
+        $this->assertSame(2, DB::table('phieu_dich_vu')->whereIn('chi_tiet_dat_phong_id', $details)->count());
+
+        $other = $this->input(1);
+        $other['phong'][0]['dich_vu'] = [['vi_tri' => 0, 'dich_vu_id' => $serviceId, 'so_luong' => 1]];
+        $other['bao_gia_hash'] = TaoPhieuDatPhong::dauVanTayBaoGia($creator->baoGia($creator->chuanHoa($other), $this->customer->id));
+        DB::table('dich_vu')->where('id', $serviceId)->update(['dang_hoat_dong' => false]);
+        $this->expectException(ValidationException::class);
+        try {
+            $creator->tao($other, $this->customer->id, $this->user->id, 'truc_tuyen', TaoPhieuDatPhong::capMa());
+        } finally {
+            $this->assertSame(1, DB::table('phieu_dat_phong')->where('khach_hang_id', $this->customer->id)->count());
         }
     }
 }

@@ -119,7 +119,7 @@ php artisan db:seed
 php artisan test
 ```
 
-Môi trường local trên máy này đã được nạp mẫu, mật khẩu demo ngẫu nhiên đã lưu tại `DEMO_PASSWORD` trong `.env`. Seeder dùng giá trị này khi tạo tài khoản lần đầu. Các lần chạy sau giữ mật khẩu đã băm và đối chiếu dữ liệu theo mã, số phòng, email hoặc khóa ghép. Nếu dữ liệu hiện có xung đột với mẫu, toàn bộ lần seed được hoàn tác và thông báo tên bảng/cột để bạn kiểm tra.
+Môi trường local trên máy này đã được nạp mẫu. Năm tài khoản demo hiện dùng chung mật khẩu `admin123@`; `.env` cũng đặt `DEMO_PASSWORD=admin123@` để lần seed mới dùng cùng giá trị. Seeder chỉ dùng mật khẩu này khi tạo tài khoản lần đầu; chạy lại seed không tự đổi mật khẩu đã băm. Nếu dữ liệu hiện có xung đột với mẫu, toàn bộ lần seed được hoàn tác và thông báo tên bảng/cột để bạn kiểm tra.
 
 | Email demo | Vai trò / hạng |
 |---|---|
@@ -135,7 +135,7 @@ T04 đã có màn hình đăng nhập. Hồ sơ VIP được gán hạng để t
 
 Mở `http://127.0.0.1:8000/dang-ky` để tạo tài khoản khách hàng. Nhập họ tên, email, mật khẩu từ 8 ký tự và xác nhận mật khẩu. Laravel tạo tài khoản cùng hồ sơ khách hạng Thường, sau đó đăng nhập và đưa về trang chủ.
 
-Mở `http://127.0.0.1:8000/dang-nhap` để đăng nhập. Năm tài khoản demo trong bảng phía trên dùng mật khẩu đã lưu trong `DEMO_PASSWORD` của `.env` khi seed lần đầu. Trang chủ hiển thị tên người dùng và nút Đăng xuất. Các form có lỗi tiếng Việt, giữ họ tên/email và xóa trường mật khẩu sau khi gửi. Đăng nhập kiểm tra trạng thái tài khoản, tạo lại mã phiên và giới hạn số lần gửi form. Đăng xuất dùng POST với CSRF và hủy phiên.
+Mở `http://127.0.0.1:8000/dang-nhap` để đăng nhập. Năm tài khoản demo trong bảng phía trên hiện dùng mật khẩu `admin123@` trên máy này. Trang chủ hiển thị tên người dùng và nút Đăng xuất. Các form có lỗi tiếng Việt, giữ họ tên/email và xóa trường mật khẩu sau khi gửi. Đăng nhập kiểm tra trạng thái tài khoản, tạo lại mã phiên và giới hạn số lần gửi form. Đăng xuất dùng POST với CSRF và hủy phiên.
 
 Chạy `php artisan test` để kiểm tra backend và `npm.cmd run build` để đóng gói giao diện. Các ca đăng ký/đăng nhập tự tạo dữ liệu trong transaction trên database test.
 
@@ -172,7 +172,7 @@ Các task sau dùng `app(NhatKyThaoTac::class)->ghi($hanhDong, $loaiDoiTuong, $d
 Đăng nhập quản trị viên để sử dụng các menu sau.
 
 - **Nhân viên** tại `/quan-tri/nhan-vien` có danh sách lọc vai trò/trạng thái và form tạo/sửa/khóa/mở. Khi sửa, để trống mật khẩu để giữ mật khẩu hiện tại. Hệ thống bảo vệ quản trị viên hoạt động cuối cùng trong transaction.
-- **Loại phòng** tại `/quan-tri/loai-phong` cho nhập mã, sức chứa, giá cơ bản, mô tả, tiện nghi và bộ ảnh. Bộ ảnh dùng URL http/https, nút Lên/Xuống đổi thứ tự, ảnh đầu làm đại diện. Tiện nghi nhập mỗi dòng một tên và được chuẩn hóa trước khi lưu.
+- **Loại phòng** tại `/quan-tri/loai-phong` cho nhập mã, sức chứa, giá cơ bản, mô tả, tiện nghi và bộ ảnh. Chọn ảnh JPG/PNG/WebP từ máy (tối đa 12 ảnh, mỗi ảnh 5 MB), xem trước, đổi thứ tự hoặc bỏ ảnh; ảnh đầu làm đại diện. Chạy `php artisan storage:link` một lần để ảnh tải lên hiển thị.
 - **Giá theo ngày** tại `/quan-tri/gia-phong` áp dụng cho khoảng ngày bao gồm hai đầu. Chọn loại phòng, giá, khoảng ngày và các thứ trong tuần, bấm **Xem trước ngày áp dụng**, kiểm tra rồi bấm **Áp giá**. Muốn áp giá dịp lễ, chọn khoảng ngày của dịp lễ và cả tuần. Giá theo ngày có một dòng cho mỗi loại/ngày.
 - **Chính sách hủy** tại `/quan-tri/chinh-sach` xuất bản phiên bản mới với điều khoản, số giờ hủy miễn phí và phần trăm phí hủy muộn. Bản mới trở thành hiện hành cho đơn mới, các đơn cũ tiếp tục tham chiếu bản cũ.
 
@@ -190,3 +190,28 @@ npm.cmd run build
 ```
 
 Kiểm tra trang bằng trình duyệt ở kích thước máy tính và điện thoại, mở trực tiếp và tải lại khi Vite đã dừng. Test trang chủ xác minh đúng tên component Inertia và tên ứng dụng từ cấu hình. Nhật ký T01 trong `docs/PROGRESS.md` ghi kết quả nghiệm thu.
+
+## Demo toàn bộ nghiệp vụ
+
+Từ bản sao mới, cài Composer/npm và tạo `.env` như trên. Bật MySQL, điền `DB_DATABASE=quanlykhachsan`, `DB_TEST_DATABASE=quanlykhachsan_test`, `DB_USERNAME=root`, `DB_PASSWORD=` (hoặc tài khoản máy của bạn), `DEMO_PASSWORD` tự chọn, `SESSION_DRIVER=file`, `CACHE_STORE=file`, `MAIL_MAILER=log`. Sau đó chạy theo thứ tự:
+
+```powershell
+php artisan key:generate
+php artisan hotel:database
+php artisan hotel:database --testing
+php artisan db:seed
+php artisan storage:link
+npm.cmd run build
+php artisan test --compact
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Nếu `.env` đã có `APP_KEY`, giữ nguyên khóa và bỏ qua `key:generate`. Không chạy `migrate:fresh` trên database làm việc. Dùng terminal khác chạy `php artisan schedule:work` để giải phóng chỗ chờ quá hạn và gửi email xác nhận/hủy; có thể gọi `php artisan dat-phong:het-han` và `php artisan dat-phong:gui-email` thủ công. Email demo nằm trong `storage/logs/laravel.log`; hướng dẫn thêm ở [EMAIL_DEMO.md](docs/EMAIL_DEMO.md).
+
+Đăng nhập ở `/dang-nhap` bằng `thuong@demo.example` hoặc `vip@demo.example` (khách), `letan1@demo.example` (lễ tân), `quantri@demo.example` (quản trị viên); mật khẩu là giá trị `DEMO_PASSWORD` tại lần seed đầu tiên. Đổi giá trị này sau khi đã seed không tự đổi mật khẩu tài khoản cũ. Khách xem phòng ở `/`, `/phong`, đặt online ở `/dat-phong`, theo dõi `/dat-phong-cua-toi`. Lễ tân và quản trị viên mở `/le-tan/don-dat-phong` để tìm cả đơn online lẫn tại quầy; các bước xếp phòng, nhận/trả, dịch vụ, sổ thu, hóa đơn ở chi tiết đơn. Quản trị viên mở `/quan-tri/bao-cao/doanh-thu` và `/quan-tri/bao-cao/cong-suat` để xem báo cáo theo ngày Việt Nam.
+
+**Kịch bản 1 — đơn hai phòng, hai đêm:** Khách chọn một loại còn ít nhất hai phòng, hai đêm liên tiếp, số khách phù hợp; xem báo giá và xác nhận trả tại quầy. Kiểm tra mã đơn và bốn dòng đêm. Lễ tân tìm mã đơn, xếp hai phòng vật lý, nhận từng phòng, ghi và phục vụ dịch vụ, trả từng phòng, lập một hóa đơn và ghi số thu còn thiếu. Khách mở lại lịch sử để xem hóa đơn, đánh giá sau khi đơn hoàn tất. Kiểm tra hạng thành viên chỉ cộng **hai đêm khác nhau**, hai phòng cần dọn, doanh thu khớp các dòng hóa đơn. Chọn ngày lưu trú gần hiện tại để thao tác nhận/trả đúng điều kiện thời gian; dữ liệu mẫu tương lai chỉ dùng để kiểm tra tìm/đặt.
+
+**Kịch bản 2 — cạnh tranh và cọc:** Bộ test MySQL kiểm tra hai yêu cầu tranh phòng cuối chỉ một đơn được nhận (`TaoPhieuDatPhongTest`), callback thanh toán lặp chỉ ghi một khoản thu và callback sau hạn tạo khoản cần đối soát (`DatPhongOnlineTest`). Để demo qua VNPAY Sandbox thật, cần tài khoản merchant, khóa trong `.env` và IPN HTTPS công khai theo [VNPAY_SANDBOX.md](docs/VNPAY_SANDBOX.md). Khi thiếu khóa, luồng trả tại quầy vẫn hoạt động; lựa chọn cọc online được ẩn.
+
+**Kiểm tra giao diện trước khi bảo vệ:** Trên bản build, mở trực tiếp và tải lại các URL trên bằng cả ba vai trò; thử form hợp lệ/sai, danh sách có dữ liệu/trống, ảnh tải lên và trang 390 px/desktop. Ghi kết quả thực tế vào [biên bản nghiệm thu](docs/ACCEPTANCE_T42.md). Các chức năng còn phải kiểm tra trực quan hoặc qua Sandbox được ghi rõ trong [tiến độ](docs/PROGRESS.md).

@@ -1,4 +1,8 @@
 export const tenHanhDong = {
+    het_han_giu_cho: 'Giữ chỗ hết hạn', xac_nhan_coc: 'Xác nhận cọc',
+    xoa_loai_phong: 'Xóa loại phòng', xoa_phong: 'Xóa phòng',
+    xoa_khuyen_mai: 'Xóa mã giảm giá', xoa_khach_hang: 'Xóa hồ sơ khách vãng lai',
+    go_gia_rieng: 'Gỡ giá phòng theo ngày',
     tao_phong: 'Thêm phòng', cap_nhat_phong: 'Cập nhật phòng', luu_bao_tri: 'Lưu lịch bảo trì',
     tao_khuyen_mai: 'Thêm mã giảm giá', cap_nhat_khuyen_mai: 'Cập nhật mã giảm giá',
     cap_nhat_hang_thanh_vien: 'Cập nhật hạng thành viên',

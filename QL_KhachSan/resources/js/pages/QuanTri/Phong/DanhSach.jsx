@@ -1,3 +1,4 @@
+import ThaoTac from '../../../components/ThaoTac';
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongNhap from '../../../components/TruongNhap';
@@ -51,9 +52,11 @@ export default function DanhSach({ phong, boLoc }) {
                                     <td>{room.ten_loai_phong}</td>
                                     <td>{room.dang_hoat_dong ? 'Đang mở' : 'Ngừng phục vụ'}</td>
                                     <td>
-                                        <Link href={`/quan-tri/phong/${room.id}/sua`}>
-                                            Chỉnh sửa và bảo trì
-                                        </Link>
+                                        <ThaoTac ten={`phòng ${room.so_phong}`} lienKet={[
+                                            {href: `/quan-tri/phong/${room.id}/sua`, nhan: 'Chỉnh sửa và bảo trì'},
+                                            {href: `/quan-tri/phong/${room.id}/bao-tri/them`, nhan: 'Thêm lịch bảo trì', icon: '+'},
+                                        ]} xoa={{url: `/quan-tri/xoa/phong/${room.id}`, lyDo: room.xoa_ly_do,
+                                            moTa: 'Chỉ xóa khi phòng chưa có lịch sử và số phòng còn lại đủ cho các đơn đã đặt.'}} />
                                     </td>
                                 </tr>
                             ))}

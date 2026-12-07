@@ -1,4 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import AnhPhong from '../../../components/AnhPhong';
 import TruongNhap from '../../../components/TruongNhap';
@@ -9,11 +10,17 @@ export default function BieuMau({ loaiPhong }) {
         so_khach_toi_da: loaiPhong?.so_khach_toi_da ?? 2, gia_co_ban: loaiPhong?.gia_co_ban ?? '',
         dang_hoat_dong: loaiPhong?.dang_hoat_dong ?? true,
         danh_sach_anh: loaiPhong?.danh_sach_anh ?? [], tien_nghi: loaiPhong?.tien_nghi ?? [],
+        ...(loaiPhong ? { _method: 'put' } : {}),
     });
+    const [previews, setPreviews] = useState([]);
+    useEffect(() => {
+        const urls = form.data.danh_sach_anh.map(photo => photo instanceof File ? URL.createObjectURL(photo) : photo);
+        setPreviews(urls);
+        return () => urls.forEach(url => { if (url.startsWith('blob:')) URL.revokeObjectURL(url); });
+    }, [form.data.danh_sach_anh]);
     function submit(e) {
         e.preventDefault();
-        if (loaiPhong) form.put(`/quan-tri/loai-phong/${loaiPhong.id}`);
-        else form.post('/quan-tri/loai-phong');
+        form.post(loaiPhong ? `/quan-tri/loai-phong/${loaiPhong.id}` : '/quan-tri/loai-phong', { forceFormData: true });
     }
     function move(index, offset) {
         const photos = [...form.data.danh_sach_anh];
@@ -46,13 +53,15 @@ export default function BieuMau({ loaiPhong }) {
                     </div>
                     <div className="col-lg-6">
                         <h2 className="h5">Bộ ảnh</h2>
-                        <p className="text-secondary">Ảnh đầu tiên dùng làm ảnh đại diện. Nhập URL ảnh bắt đầu bằng https hoặc http.</p>
-                        {form.data.danh_sach_anh.map((url, index) => (
+                        <p className="text-secondary">Chọn tối đa 12 ảnh JPG, PNG hoặc WebP từ máy (mỗi ảnh tối đa 5 MB). Ảnh đầu tiên làm ảnh đại diện.</p>
+                        <label className="form-label" htmlFor="chon-anh">Chọn ảnh từ máy</label>
+                        <input id="chon-anh" className="form-control mb-3" type="file" accept="image/jpeg,image/png,image/webp" multiple
+                            onChange={e => { form.setData('danh_sach_anh', [...form.data.danh_sach_anh, ...Array.from(e.target.files || [])]); e.target.value = ''; }} />
+                        {form.data.danh_sach_anh.map((photo, index) => (
                             <div key={index} className="photo-editor border rounded p-3 mb-3">
-                                <TruongNhap name={`anh_${index}`} label={`URL ảnh ${index + 1}`} type="url" value={url}
-                                    onChange={e => form.setData('danh_sach_anh', form.data.danh_sach_anh.map((value, i) => i === index ? e.target.value : value))}
-                                    error={form.errors[`danh_sach_anh.${index}`]} />
-                                {url.startsWith('http') && <AnhPhong src={url} alt={`Xem trước ảnh ${index + 1}`} className="img-fluid mb-3" style={{ maxHeight: 150 }} referrerPolicy="no-referrer" />}
+                                <p className="small mb-2">Ảnh {index + 1}{index === 0 ? ' · Ảnh đại diện' : ''} · {photo instanceof File ? photo.name : 'Ảnh đã lưu'}</p>
+                                <AnhPhong src={previews[index]} alt={`Xem trước ảnh ${index + 1}`} className="img-fluid mb-3" style={{ maxHeight: 150 }} />
+                                {form.errors[`danh_sach_anh.${index}`] && <p className="text-danger" role="alert">{form.errors[`danh_sach_anh.${index}`]}</p>}
                                 <div className="d-flex gap-2 flex-wrap">
                                     <button type="button" className="btn btn-outline-secondary btn-sm" disabled={index === 0} onClick={() => move(index, -1)}>Lên</button>
                                     <button type="button" className="btn btn-outline-secondary btn-sm" disabled={index === form.data.danh_sach_anh.length - 1} onClick={() => move(index, 1)}>Xuống</button>
@@ -61,7 +70,6 @@ export default function BieuMau({ loaiPhong }) {
                             </div>
                         ))}
                         {form.errors.danh_sach_anh && <p role="alert" className="text-danger">{form.errors.danh_sach_anh}</p>}
-                        <button type="button" className="btn btn-outline-success mb-4" onClick={() => form.setData('danh_sach_anh', [...form.data.danh_sach_anh, ''])}>Thêm ảnh</button>
                     </div>
                 </div>
                 <div className="form-actions">

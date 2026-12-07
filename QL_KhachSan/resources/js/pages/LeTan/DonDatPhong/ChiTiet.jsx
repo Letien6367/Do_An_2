@@ -1,0 +1,56 @@
+import { Link, useForm, usePage } from "@inertiajs/react";
+import NhanVienLayout from "../../../layouts/NhanVienLayout";
+import { tien } from "../../../components/TomTatBaoGia";
+
+const nhanTrangThai = { cho_xu_ly: "Chờ xử lý", da_xac_nhan: "Đã xác nhận", dang_luu_tru: "Đang lưu trú", da_hoan_tat: "Đã hoàn tất", da_huy: "Đã hủy", het_han: "Hết hạn", khong_den: "Không đến", da_duyet: "Đã duyệt", tu_choi: "Từ chối" };
+const nhanGiaoDich = { dat_coc: "Đặt cọc", thanh_toan: "Thanh toán", hoan_tien: "Hoàn tiền" };
+const nhanPhuongThuc = { tien_mat: "Tiền mặt", chuyen_khoan: "Chuyển khoản", cong_thanh_toan: "Cổng thanh toán" };
+
+export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = [], danhGia = {}, coTheKhongDen = false, phiKhongDenDuKien = 0 }) {
+    const noShow = useForm({});
+    const invoiceForm = useForm({});
+    const reply = useForm({ noi_dung_phan_hoi: danhGia.noi_dung_phan_hoi || '' });
+    const canReply = usePage().props.quyen?.quanTri;
+    return <NhanVienLayout title={`Đơn ${p.ma}`} description={`${p.kenh_dat === "tai_quay" ? "Đặt tại quầy" : "Đặt online"} · ${nhanTrangThai[p.trang_thai] || p.trang_thai}`} panel={false}
+        action={<Link href={`/le-tan/so-thu/${p.id}`} className="btn btn-success">Mở sổ thu</Link>}>
+        <Link href="/le-tan/don-dat-phong" className="d-inline-block mb-3">← Danh sách đơn</Link>
+        <div className="row g-4"><div className="col-xl-8">
+            <section className="work-panel mb-4"><h2 className="h5 mb-3">Phòng và giá đã chốt</h2>
+                {phong.map((room, index) => <div key={room.id} className="border-bottom pb-3 mb-3"><h3 className="h6">Phòng {index + 1} · {room.ten_loai_phong}</h3>
+                    <p className="mb-2">{room.ngay_nhan} → {room.ngay_tra} · {room.so_khach} khách</p>
+                    <Link className="btn btn-outline-success btn-sm mb-3" href={`/le-tan/don-dat-phong/${p.id}/phong/${room.id}/nhan`}>{p.trang_thai === "dang_luu_tru" ? "Quản lý lưu trú và dịch vụ" : "Xếp / nhận phòng"}</Link>
+                    {room.danh_sach_khach?.length > 0 && <p className="mb-2 text-muted">Người ở: {room.danh_sach_khach.join(", ")}</p>}
+                    <div className="table-responsive"><table className="table table-sm"><thead><tr><th>Đêm</th><th>Phòng xếp</th><th>Giá gốc</th><th>Giảm hạng</th><th>Giảm mã</th><th>Thành tiền</th></tr></thead><tbody>
+                        {room.dem.map(day => <tr key={day.ngay}><td>{day.ngay}</td><td>{day.so_phong || "Chưa xếp"}</td><td>{tien(day.gia_goc)}</td><td>{tien(day.giam_hang)}</td><td>{tien(day.giam_ma)}</td><td>{tien(day.tong_tien)}</td></tr>)}</tbody></table></div></div>)}
+                <strong>Tổng tiền phòng: {tien(p.tong_tien_phong)}</strong></section>
+            <section className="work-panel mb-4"><h2 className="h5 mb-3">Yêu cầu đổi hoặc hủy</h2>
+                {yeuCau.length === 0 ? <p className="mb-0">Chưa có yêu cầu.</p> : <div className="table-responsive"><table className="table"><thead><tr><th>Loại</th><th>Phạm vi</th><th>Ngày đề nghị</th><th>Lý do</th><th>Trạng thái</th></tr></thead><tbody>
+                    {yeuCau.map(y => <tr key={y.id}><td>{y.loai === "huy" ? "Hủy" : "Đổi ngày"}</td><td>{y.chi_tiet_dat_phong_id ? `Phòng #${y.chi_tiet_dat_phong_id}` : "Cả đơn"}</td><td>{y.ngay_nhan_de_nghi ? `${y.ngay_nhan_de_nghi} → ${y.ngay_tra_de_nghi}` : "—"}</td><td>{y.ly_do || "—"}</td><td><Link href={`/le-tan/don-dat-phong/${p.id}/yeu-cau/${y.id}`}>{nhanTrangThai[y.trang_thai] || y.trang_thai} · Xem</Link></td></tr>)}</tbody></table></div>}</section>
+            <section className="work-panel"><h2 className="h5 mb-3">Giao dịch</h2>{giaoDich.length === 0 ? <p className="mb-0">Chưa ghi nhận giao dịch.</p> : <div className="table-responsive"><table className="table"><thead><tr><th>Loại</th><th>Phương thức</th><th>Số tiền</th><th>Trạng thái</th><th>Thời điểm</th></tr></thead><tbody>
+                {giaoDich.map(g => <tr key={g.id}><td>{nhanGiaoDich[g.loai] || g.loai}</td><td>{nhanPhuongThuc[g.phuong_thuc] || g.phuong_thuc}</td><td>{tien(g.so_tien)}</td><td>{g.trang_thai === "thanh_cong" ? "Thành công" : nhanTrangThai[g.trang_thai] || g.trang_thai}</td><td>{g.thoi_diem_thanh_toan || "—"}</td></tr>)}</tbody></table></div>}</section>
+        </div><div className="col-xl-4"><section className="work-panel mb-4"><h2 className="h5 mb-3">Khách và liên hệ</h2>
+            <p><strong>Chủ hồ sơ:</strong> <Link href={`/le-tan/khach-hang/${p.khach_hang_id}`}>{p.ten_khach}</Link></p><p><strong>Người liên hệ:</strong> {p.ten_lien_he}</p>
+            <p><strong>Điện thoại:</strong> {p.so_dien_thoai_lien_he}</p><p><strong>Email:</strong> {p.email_lien_he || "Chưa có"}</p>
+            <p><strong>Tạo lúc:</strong> {p.thoi_diem_tao}</p>{p.han_giu_cho && <p><strong>Giữ chỗ đến:</strong> {p.han_giu_cho}</p>}
+            <p><strong>Hạng khi đặt:</strong> {p.ma_hang} ({Number(p.phan_tram_hang)}%)</p><p><strong>Giảm mã khi đặt:</strong> {Number(p.phan_tram_ma)}%</p>
+            <p className="mb-0"><strong>Yêu cầu đặc biệt:</strong> {p.yeu_cau_dac_biet || "Không có"}</p></section>
+            <section className="work-panel mb-4"><h2 className="h5 mb-3">Tổng hợp tiền</h2><p>Tiền phòng: <strong>{tien(p.tong_tien_phong)}</strong></p><p>Dịch vụ đã phục vụ: <strong>{tien(p.tien_dich_vu_da_phuc_vu)}</strong></p><p>Đã thu ròng: <strong>{tien(p.tien_da_thu)}</strong></p>
+                {!p.hoa_don && <p><strong>Tạm tính cần thanh toán:</strong> {tien(Number(p.tien_phong_con_hieu_luc) + Number(p.tien_dich_vu_da_phuc_vu) + Number(p.phi_huy_da_chot))} · {Number(p.tien_phong_con_hieu_luc) + Number(p.tien_dich_vu_da_phuc_vu) + Number(p.phi_huy_da_chot) >= Number(p.tien_da_thu) ? 'Còn thu' : 'Cần hoàn'}: <strong>{tien(Math.abs(Number(p.tien_phong_con_hieu_luc) + Number(p.tien_dich_vu_da_phuc_vu) + Number(p.phi_huy_da_chot) - Number(p.tien_da_thu)))}</strong></p>}
+                {phiHuy.length > 0 && <p>Tiền phòng còn hiệu lực: <strong>{tien(p.tien_phong_con_hieu_luc)}</strong> · Phí đã chốt: <strong>{tien(p.phi_huy_da_chot)}</strong> · Tiền có thể cần hoàn: <strong>{tien(p.tien_can_hoan)}</strong></p>}
+                {phiHuy.map((item, index) => <p key={index}>{item.loai === "duyet_huy" ? "Phí hủy" : "Phí không đến"} chốt lúc {item.thoi_diem}: <strong>{tien(item.phi_da_chot)}</strong> · Cần hoàn lúc xử lý: {tien(item.can_hoan_luc_xu_ly)}</p>)}
+                <p className="text-muted small">Đã thu ròng chỉ tính giao dịch thành công, trừ tiền hoàn. Dịch vụ đã phục vụ được cộng vào tạm tính; số cuối cùng chốt khi lập hóa đơn.</p><Link href={`/le-tan/so-thu/${p.id}`}>Xem sổ thu và xử lý khoản tiền</Link></section>
+            {coTheKhongDen && <section className="work-panel mb-4"><h2 className="h5">Khách không đến</h2><p>Đã qua mốc chờ nhận phòng. Thao tác giải phóng các đêm đang giữ chỗ. Phí không đến theo quy định demo: <strong>{tien(phiKhongDenDuKien)}</strong>. Khoản hoàn được xử lý riêng.</p><button type="button" className="btn btn-outline-danger" disabled={noShow.processing} onClick={() => { if (window.confirm("Đánh dấu toàn bộ đơn không đến?")) noShow.post(`/le-tan/don-dat-phong/${p.id}/khong-den`); }}>Đánh dấu không đến</button>{noShow.errors.yeu_cau && <p className="text-danger" role="alert">{noShow.errors.yeu_cau}</p>}</section>}
+            <section className="work-panel mb-4"><h2 className="h5 mb-3">Chính sách khi đặt</h2><p><strong>{p.chinh_sach?.ten || "Chưa có"}</strong></p><p className="mb-0">{p.chinh_sach?.dieu_khoan || "—"}</p></section>
+            {p.hoa_don ? <section className="work-panel"><h2 className="h5 mb-3">Hóa đơn {p.hoa_don.so_hoa_don}</h2><Link href={`/hoa-don/${p.id}`}>Xem / in hóa đơn</Link></section>
+                : ["da_hoan_tat", "da_huy", "khong_den"].includes(p.trang_thai) && <section className="work-panel"><h2 className="h5">Quyết toán</h2><p>Xem tiền phòng, dịch vụ và phí hủy trên hóa đơn. Thu hoặc hoàn tiền trong sổ thu.</p>
+                    <button type="button" className="btn btn-success" disabled={invoiceForm.processing} onClick={() => invoiceForm.post(`/le-tan/don-dat-phong/${p.id}/hoa-don`)}>Lập hóa đơn</button>
+                    {invoiceForm.errors.hoa_don && <p role="alert" className="text-danger">{invoiceForm.errors.hoa_don}</p>}</section>}
+            {danhGia.so_sao && <section className="work-panel mt-4"><h2 className="h5">Đánh giá của khách</h2><p>{danhGia.so_sao}/5 sao · {danhGia.binh_luan || 'Không có bình luận'}</p>
+                {danhGia.noi_dung_phan_hoi && <p>Phản hồi hiện tại: {danhGia.noi_dung_phan_hoi}</p>}
+                {canReply && <form onSubmit={e => { e.preventDefault(); reply.post(`/quan-tri/don-dat-phong/${p.id}/phan-hoi`); }}><label className="form-label" htmlFor="phan_hoi">Phản hồi của quản trị viên</label>
+                    <textarea id="phan_hoi" className="form-control mb-2" maxLength="2000" value={reply.data.noi_dung_phan_hoi} onChange={e => reply.setData('noi_dung_phan_hoi', e.target.value)} />
+                    {reply.errors.noi_dung_phan_hoi && <p className="text-danger" role="alert">{reply.errors.noi_dung_phan_hoi}</p>}
+                    <button className="btn btn-outline-success" disabled={reply.processing}>Lưu phản hồi</button></form>}</section>}
+        </div></div>
+    </NhanVienLayout>;
+}

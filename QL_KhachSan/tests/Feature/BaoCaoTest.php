@@ -1,0 +1,133 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class BaoCaoTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private function fixture(): array
+    {
+        $tier = DB::table('hang_thanh_vien')->where('ma', 'THUONG')->value('id');
+        $customer = DB::table('khach_hang')->insertGetId(['ten' => 'Khách báo cáo', 'hang_thanh_vien_id' => $tier]);
+        $policy = DB::table('chinh_sach_dat_phong')->insertGetId(['ten' => 'Báo cáo', 'dieu_khoan' => 'Test',
+            'so_gio_huy_mien_phi_truoc_khi_nhan' => 24, 'phan_tram_phi_huy_muon' => 50]);
+        $type = DB::table('loai_phong')->insertGetId(['ma' => 'BC-'.bin2hex(random_bytes(4)), 'ten' => 'Deluxe báo cáo',
+            'danh_sach_anh' => '[]', 'tien_nghi' => '[]', 'so_khach_toi_da' => 2, 'gia_co_ban' => 900000]);
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
+
+        return compact('customer', 'policy', 'type', 'admin');
+    }
+
+    private function booking(array $f, string $status, string $time, string $channel = 'truc_tuyen'): int
+    {
+        return DB::table('phieu_dat_phong')->insertGetId(['ma' => 'DP'.strtoupper(bin2hex(random_bytes(15))),
+            'khach_hang_id' => $f['customer'], 'kenh_dat' => $channel, 'trang_thai' => $status,
+            'ten_lien_he' => 'Khách báo cáo', 'so_dien_thoai_lien_he' => '0901234567',
+            'chinh_sach_id' => $f['policy'], 'ma_hang_khi_dat' => 'THUONG',
+            'phan_tram_giam_theo_hang_khi_dat' => 0, 'thoi_diem_tao' => $time]);
+    }
+
+    public function test_revenue_and_cash_use_separate_event_dates_without_join_multiplication(): void
+    {
+        $this->withoutVite();
+        $f = $this->fixture();
+        $booking = $this->booking($f, 'da_hoan_tat', '2026-11-29 10:00:00');
+        $invoice = DB::table('hoa_don')->insertGetId(['phieu_dat_phong_id' => $booking,
+            'so_hoa_don' => 'HD-BC-'.bin2hex(random_bytes(4)), 'ten_nguoi_nhan' => 'Khách báo cáo',
+            'nguoi_lap_id' => $f['admin']->id, 'thoi_diem_lap' => '2026-11-30 17:30:00',
+            'tien_da_thu_khi_lap' => 300000]);
+        foreach ([['tien_phong', 900000, 45000], ['dich_vu', 100000, 0], ['phi_huy', 50000, 0]] as [$type, $price, $discount]) {
+            DB::table('chi_tiet_hoa_don')->insert(['hoa_don_id' => $invoice, 'loai' => $type,
+                'mo_ta' => 'Dòng '.$type, 'so_luong' => 1, 'don_gia' => $price, 'tien_giam' => $discount]);
+        }
+        $deposit = DB::table('giao_dich_thanh_toan')->insertGetId(['phieu_dat_phong_id' => $booking,
+            'ma_yeu_cau_giao_dich' => 'BC-'.bin2hex(random_bytes(6)), 'loai' => 'dat_coc',
+            'phuong_thuc' => 'tien_mat', 'so_tien' => 300000, 'trang_thai' => 'thanh_cong',
+            'thoi_diem_thanh_toan' => '2026-11-29 17:00:00']);
+        DB::table('giao_dich_thanh_toan')->insert(['phieu_dat_phong_id' => $booking,
+            'ma_yeu_cau_giao_dich' => 'BC-'.bin2hex(random_bytes(6)), 'loai' => 'thanh_toan',
+            'phuong_thuc' => 'tien_mat', 'so_tien' => 200000, 'trang_thai' => 'thanh_cong',
+            'thoi_diem_thanh_toan' => '2026-11-30 17:45:00']);
+        DB::table('giao_dich_thanh_toan')->insert(['phieu_dat_phong_id' => $booking,
+            'ma_yeu_cau_giao_dich' => 'BC-'.bin2hex(random_bytes(6)), 'loai' => 'hoan_tien',
+            'giao_dich_goc_id' => $deposit, 'phuong_thuc' => 'tien_mat', 'so_tien' => 50000,
+            'trang_thai' => 'thanh_cong', 'thoi_diem_thanh_toan' => '2026-12-01 01:00:00']);
+        $this->actingAs($f['admin'])->get('/quan-tri/bao-cao/doanh-thu?tu_ngay=2026-12-01&den_ngay=2026-12-01')
+            ->assertInertia(fn ($page) => $page->where('doanhThu.phong', 855000)
+                ->where('doanhThu.dich_vu', 100000)->where('doanhThu.phi_huy', 50000)
+                ->where('doanhThu.tong', 1005000)->where('dongTien.coc', 0)
+                ->where('dongTien.thu_them', 200000)->where('dongTien.hoan', 50000)
+                ->where('dongTien.thu_rong', 150000));
+        $this->get('/quan-tri/bao-cao/doanh-thu?tu_ngay=2026-11-30&den_ngay=2026-11-30')
+            ->assertInertia(fn ($page) => $page->where('doanhThu.tong', 0)->where('dongTien.coc', 300000));
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $guest = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $this->actingAs($staff)->get('/quan-tri/bao-cao/doanh-thu')->assertForbidden();
+        $this->actingAs($guest)->get('/quan-tri/bao-cao/doanh-thu')->assertForbidden();
+    }
+
+    public function test_capacity_uses_room_nights_minus_maintenance_and_counts_each_order_once(): void
+    {
+        $this->withoutVite();
+        $f = $this->fixture();
+        $room1 = DB::table('phong')->insertGetId(['loai_phong_id' => $f['type'], 'so_phong' => 'BC-A-'.bin2hex(random_bytes(3)), 'tang' => '1']);
+        $room2 = DB::table('phong')->insertGetId(['loai_phong_id' => $f['type'], 'so_phong' => 'BC-B-'.bin2hex(random_bytes(3)), 'tang' => '1']);
+        DB::table('cong_viec_phong')->insert(['phong_id' => $room2, 'loai' => 'bao_tri',
+            'ngay_bat_dau' => '2026-12-07', 'ngay_ket_thuc' => '2026-12-08', 'ghi_chu' => 'Bảo trì']);
+        $booking = $this->booking($f, 'da_hoan_tat', '2026-12-06 17:30:00');
+        foreach ([$room1, $room2] as $room) {
+            $detail = DB::table('chi_tiet_dat_phong')->insertGetId(['phieu_dat_phong_id' => $booking,
+                'loai_phong_id' => $f['type'], 'ngay_nhan_phong' => '2026-12-07', 'ngay_tra_phong' => '2026-12-09', 'so_khach' => 1]);
+            if ($room === $room1) {
+                foreach (['2026-12-07', '2026-12-08'] as $date) {
+                    DB::table('dem_luu_tru')->insert(['chi_tiet_dat_phong_id' => $detail, 'loai_phong_id' => $f['type'],
+                        'phong_duoc_xep_id' => $room, 'ngay_luu_tru' => $date, 'trang_thai' => 'da_o', 'gia_goc' => 900000]);
+                }
+            }
+        }
+        $this->actingAs($f['admin'])->get('/quan-tri/bao-cao/cong-suat?tu_ngay=2026-12-07&den_ngay=2026-12-08')
+            ->assertInertia(fn ($page) => $page->where('congSuat.phong_dem_mo_ban', 3)
+                ->where('congSuat.phong_dem_da_o', 2)->where('don.online', 1)
+                ->where('don.tai_quay', 0)->where('loaiPhoBien.0.so_phong', 1));
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $this->actingAs($staff)->get('/quan-tri/bao-cao/cong-suat')->assertForbidden();
+    }
+
+    public function test_empty_period_and_returning_customer_use_local_booking_day(): void
+    {
+        $this->withoutVite();
+        $f = $this->fixture();
+        $this->actingAs($f['admin'])->get('/quan-tri/bao-cao/cong-suat?tu_ngay=2026-11-01&den_ngay=2026-11-01')
+            ->assertInertia(fn ($page) => $page->where('congSuat.phong_dem_mo_ban', 0)
+                ->where('congSuat.ty_le', null)->where('don.tong', 0)->where('don.ty_le_huy', null)
+                ->where('khachQuayLai', 0));
+        $this->booking($f, 'da_hoan_tat', '2026-11-29 10:00:00');
+        $this->booking($f, 'da_hoan_tat', '2026-11-30 17:30:00');
+        $this->actingAs($f['admin'])->get('/quan-tri/bao-cao/cong-suat?tu_ngay=2026-12-01&den_ngay=2026-12-01')
+            ->assertInertia(fn ($page) => $page->where('don.tong', 1)->where('don.online', 1)
+                ->where('khachQuayLai', 1));
+    }
+
+    public function test_capacity_reconstructs_room_creation_from_audit_history(): void
+    {
+        $this->withoutVite();
+        $f = $this->fixture();
+        $room = DB::table('phong')->insertGetId(['loai_phong_id' => $f['type'],
+            'so_phong' => 'BC-C-'.bin2hex(random_bytes(3)), 'tang' => '1']);
+        $snapshot = (array) DB::table('phong')->where('id', $room)->first();
+        DB::table('nhat_ky_thao_tac')->insert(['nguoi_thuc_hien_id' => $f['admin']->id,
+            'hanh_dong' => 'tao_phong', 'loai_doi_tuong' => 'phong', 'doi_tuong_id' => $room,
+            'noi_dung_thay_doi' => json_encode(['truoc' => [], 'sau' => $snapshot]),
+            'thoi_diem_tao' => '2026-12-07 17:30:00']);
+        $this->actingAs($f['admin'])->get('/quan-tri/bao-cao/cong-suat?tu_ngay=2026-12-07&den_ngay=2026-12-08')
+            ->assertInertia(fn ($page) => $page->where('congSuat.phong_dem_mo_ban', 1)
+                ->where('congSuat.theo_ngay.0.phong_dem_mo_ban', 0)
+                ->where('congSuat.theo_ngay.1.phong_dem_mo_ban', 1));
+    }
+}

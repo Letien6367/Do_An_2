@@ -1,3 +1,4 @@
+import ThaoTac from '../../../components/ThaoTac';
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongNhap from '../../../components/TruongNhap';
@@ -35,7 +36,7 @@ export default function DanhSach({ loaiPhong, boLoc }) {
                         <td data-label="Sức chứa">{type.so_khach_toi_da} khách</td>
                         <td className="price-cell" data-label="Giá cơ bản"><span>{Number(type.gia_co_ban).toLocaleString('vi-VN')} ₫ <small>/ đêm</small></span></td>
                         <td data-label="Trạng thái"><span className={type.dang_hoat_dong ? 'status-pill' : 'status-pill inactive'}>{type.dang_hoat_dong ? 'Đang mở bán' : 'Ngừng bán'}</span></td>
-                        <td><Link aria-label={`Chỉnh sửa loại phòng ${type.ten}`} className="btn btn-outline-success btn-sm" href={`/quan-tri/loai-phong/${type.id}/sua`}>Chỉnh sửa</Link></td>
+                        <td><ThaoTac ten={type.ten} lienKet={[{href: `/quan-tri/loai-phong/${type.id}/sua`}]} xoa={{url: `/quan-tri/xoa/loai-phong/${type.id}`, lyDo: type.xoa_ly_do}} /></td>
                     </tr>)}</tbody>
                 </table></div>
             )}

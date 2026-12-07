@@ -56,6 +56,21 @@ class QuanLyPhongTest extends TestCase
         }
     }
 
+    public function test_delete_rechecks_unassigned_stock_and_preserves_room_history(): void
+    {
+        $this->bookings[] = PhieuDatFixture::tao($this->type);
+        $this->bookings[] = PhieuDatFixture::tao($this->type);
+        $url = '/quan-tri/xoa/phong/';
+        $this->delete($url.$this->rooms[0]->id)->assertSessionHasNoErrors();
+        $this->delete($url.$this->rooms[0]->id)->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('phong', ['id' => $this->rooms[0]->id]);
+        $this->delete($url.$this->rooms[1]->id)->assertSessionHasErrors('cong_suat');
+        $this->assertDatabaseHas('phong', ['id' => $this->rooms[1]->id]);
+        DB::table('dem_luu_tru')->where('id', $this->bookings[0]['dem'])->update(['phong_duoc_xep_id' => $this->rooms[1]->id]);
+        $this->delete($url.$this->rooms[1]->id)->assertSessionHasErrors('xoa');
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('nguoi_thuc_hien_id', $this->admin->id)->where('hanh_dong', 'xoa_phong')->count());
+    }
+
     private function job(): array
     {
         return ['ngay_bat_dau' => '2026-12-09', 'ngay_ket_thuc' => '2026-12-12', 'ghi_chu' => 'Bảo trì T15', 'nguoi_duoc_giao_id' => $this->admin->id, 'trang_thai' => 'cho_thuc_hien'];
