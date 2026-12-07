@@ -15,13 +15,15 @@ class BangLeTanController extends Controller
             'tim' => ['nullable', 'string', 'max:100'], 'den_page' => ['nullable', 'integer', 'min:1'],
             'di_page' => ['nullable', 'integer', 'min:1']]);
         $date = $data['ngay'] ?? CarbonImmutable::now('Asia/Ho_Chi_Minh')->toDateString();
+        $dayStart = CarbonImmutable::parse($date, 'Asia/Ho_Chi_Minh')->startOfDay()->utc();
+        $dayEnd = $dayStart->addDay();
         $term = trim($data['tim'] ?? '');
         $base = DB::table('chi_tiet_dat_phong as d')->join('phieu_dat_phong as p', 'p.id', '=', 'd.phieu_dat_phong_id')
             ->join('loai_phong as l', 'l.id', '=', 'd.loai_phong_id')
             ->leftJoin('dem_luu_tru as n', function ($join) {
                 $join->on('n.chi_tiet_dat_phong_id', '=', 'd.id')->on('n.ngay_luu_tru', '=', 'd.ngay_nhan_phong');
             })->leftJoin('phong as r', 'r.id', '=', 'n.phong_duoc_xep_id')
-            ->whereIn('p.trang_thai', ['da_xac_nhan', 'dang_luu_tru'])
+            ->whereIn('p.trang_thai', ['da_xac_nhan', 'dang_luu_tru', 'da_hoan_tat'])
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('dem_luu_tru as active')
                 ->whereColumn('active.chi_tiet_dat_phong_id', 'd.id')->whereIn('active.trang_thai', ['da_giu_cho', 'da_o']))
             ->select('d.id', 'd.phieu_dat_phong_id', 'd.ngay_nhan_phong', 'd.ngay_tra_phong',
@@ -34,8 +36,16 @@ class BangLeTanController extends Controller
                 ->orWhere('p.so_dien_thoai_lien_he', 'like', "%$escaped%"));
         }
         $arrivals = (clone $base)->where('d.ngay_nhan_phong', $date)
+            ->whereIn('p.trang_thai', ['da_xac_nhan', 'dang_luu_tru'])
             ->orderBy('d.id')->paginate(20, ['*'], 'den_page')->withQueryString();
-        $departures = (clone $base)->where('d.ngay_tra_phong', $date)
+        $departures = (clone $base)->where(function ($query) use ($date, $dayStart, $dayEnd) {
+            $query->where(function ($scheduled) use ($date) {
+                $scheduled->where('d.ngay_tra_phong', $date)->whereNull('d.thoi_diem_tra_phong');
+            })->orWhere(function ($actual) use ($dayStart, $dayEnd) {
+                $actual->where('d.thoi_diem_tra_phong', '>=', $dayStart)
+                    ->where('d.thoi_diem_tra_phong', '<', $dayEnd);
+            });
+        })
             ->orderBy('d.id')->paginate(20, ['*'], 'di_page')->withQueryString();
 
         $rooms = DB::table('phong as r')->join('loai_phong as l', 'l.id', '=', 'r.loai_phong_id')
@@ -48,6 +58,9 @@ class BangLeTanController extends Controller
             ->join('phieu_dat_phong as p', 'p.id', '=', 'd.phieu_dat_phong_id')
             ->where('n.ngay_luu_tru', $date)->whereIn('n.trang_thai', ['da_giu_cho', 'da_o'])
             ->whereIn('p.trang_thai', ['da_xac_nhan', 'dang_luu_tru', 'da_hoan_tat'])
+            ->where(function ($query) use ($dayEnd) {
+                $query->whereNull('d.thoi_diem_tra_phong')->orWhere('d.thoi_diem_tra_phong', '>=', $dayEnd);
+            })
             ->get(['n.loai_phong_id', 'n.phong_duoc_xep_id', 'n.trang_thai', 'p.id as phieu_id',
                 'd.thoi_diem_nhan_phong']);
         $assigned = $nights->whereNotNull('phong_duoc_xep_id')->keyBy('phong_duoc_xep_id');
