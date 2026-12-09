@@ -190,6 +190,7 @@ return [
         'phan_tram_giam' => 'phần trăm giảm',
         'so_luot_dung_toi_da' => 'số lượt dùng tối đa',
         'ngay' => 'ngày',
+        'ngay_dat' => 'ngày đặt đơn',
         'ngay_nhan' => 'ngày nhận phòng',
         'ngay_tra' => 'ngày trả phòng',
         'ngay_tra_moi' => 'ngày trả mới',

@@ -16,5 +16,5 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [KiemTraTaiKhoan::class, HandleInertiaRequests::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['token']);
+        $exceptions->dontFlash(['token', 'otp']);
     })->create();

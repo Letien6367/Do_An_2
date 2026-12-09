@@ -2,9 +2,9 @@ import { Link, router, useForm } from "@inertiajs/react";
 import { useState } from "react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
 
-export default function NhanPhong({ chiTiet: d, phongTrong, coTheNhan, phongChuyen = [], baoGiaGiaHan, dichVu = [], phieuDichVu = [] }) {
+export default function NhanPhong({ chiTiet: d, phongTrong, coTheNhan, coTheNhanSom, dieuKienNhan, phongChuyen = [], baoGiaGiaHan, dichVu = [], phieuDichVu = [] }) {
     const assign = useForm({ phong_id: "", danh_sach_khach: d.danh_sach_khach?.length ? d.danh_sach_khach : [""] });
-    const checkin = useForm({});
+    const checkin = useForm({ xac_nhan_som: false });
     const transfer = useForm({ phong_id: "", ly_do: "" });
     const extension = useForm({ ngay_tra_moi: "" });
     const confirmExtension = useForm({});
@@ -20,7 +20,28 @@ export default function NhanPhong({ chiTiet: d, phongTrong, coTheNhan, phongChuy
                 <div className="mb-3"><label htmlFor="nguoi-o" className="form-label">Tên người ở, mỗi dòng một người</label><textarea id="nguoi-o" className="form-control" rows="4" value={assign.data.danh_sach_khach.join("\n")} onChange={e => assign.setData("danh_sach_khach", e.target.value.split("\n").map(name => name.trim()).filter(Boolean))} /><small className="text-muted">Tối đa {d.so_khach} người.</small><small className="text-danger d-block">{assign.errors.danh_sach_khach}</small></div>
                 <button className="btn btn-success" disabled={assign.processing || !assign.data.phong_id}>Xếp phòng</button></>}
         </form>}
-        {d.so_phong && !d.thoi_diem_nhan_phong && <section className="work-panel"><h2 className="h5">Nhận phòng</h2>{coTheNhan ? <><p>Kiểm tra giấy tờ và xác nhận khách đã đến. Thao tác ghi giờ nhận vào đơn.</p><button className="btn btn-success" type="button" disabled={checkin.processing} onClick={() => { if (window.confirm(`Xác nhận khách nhận phòng ${d.so_phong}?`)) checkin.post(`${base}/nhan`); }}>Xác nhận nhận phòng</button></> : <p className="alert alert-info">Chưa đến giờ nhận phòng chuẩn, hoặc phòng chưa đủ điều kiện. Vui lòng kiểm tra lại lịch và trạng thái phòng.</p>}{checkin.errors.nhan_phong && <p className="text-danger" role="alert">{checkin.errors.nhan_phong}</p>}</section>}
+        {!d.thoi_diem_nhan_phong && <section className="work-panel mb-4"><h2 className="h5">Nhận phòng</h2>
+            <p className="small text-secondary">Giờ nhận chuẩn: {dieuKienNhan.gio_chuan} · Giờ kiểm tra: {dieuKienNhan.gio_hien_tai} (Việt Nam).</p>
+            {coTheNhanSom ? <>
+                <div className="alert alert-info"><strong>Phòng đã sẵn sàng, có thể nhận sớm trong hôm nay.</strong>
+                    <p className="mb-0 mt-2">Nhận phòng sớm miễn phí (0 đ). Giữ nguyên ngày trả và giá các đêm đã đặt.</p></div>
+                <p>Kiểm tra giấy tờ và xác nhận khách đã có mặt. Giờ nhận thực tế và người xác nhận sẽ được lưu vào nhật ký.</p>
+                <button className="btn btn-success" type="button" disabled={checkin.processing} onClick={() => {
+                    if (window.confirm(`Cho khách nhận phòng ${d.so_phong} sớm, miễn phí?\nGiờ nhận chuẩn: ${dieuKienNhan.gio_chuan}.\nHệ thống ghi giờ thực tế khi xác nhận.`)) {
+                        checkin.transform(() => ({ xac_nhan_som: true }));
+                        checkin.post(`${base}/nhan`);
+                    }
+                }}>{checkin.processing ? 'Đang xác nhận…' : 'Cho nhận phòng sớm'}</button>
+            </> : coTheNhan ? <><p>Kiểm tra giấy tờ và xác nhận khách đã đến. Thao tác ghi giờ nhận thực tế và người xác nhận vào nhật ký.</p>
+                <button className="btn btn-success" type="button" disabled={checkin.processing} onClick={() => {
+                    if (window.confirm(`Xác nhận khách nhận phòng ${d.so_phong}?`)) {
+                        checkin.transform(() => ({ xac_nhan_som: false }));
+                        checkin.post(`${base}/nhan`);
+                    }
+                }}>{checkin.processing ? 'Đang xác nhận…' : 'Xác nhận nhận phòng'}</button></>
+                : <p className="alert alert-warning" role="status">{dieuKienNhan.ly_do}</p>}
+            {Object.values(checkin.errors).map((message, i) => <p key={i} className="text-danger" role="alert">{message}</p>)}
+        </section>}
         {d.thoi_diem_nhan_phong && d.trang_thai_don === "dang_luu_tru" && <div className="row g-3 mt-1"><div className="col-lg-6"><form className="work-panel h-100" onSubmit={e => { e.preventDefault(); transfer.post(`${base}/chuyen`); }}><h2 className="h5">Chuyển phòng hôm nay</h2><p className="text-muted small">Chỉ chuyển các đêm từ hôm nay; phòng cũ sẽ cần dọn.</p><label className="form-label" htmlFor="phong-chuyen">Phòng mới cùng loại</label><select id="phong-chuyen" className="form-select mb-2" value={transfer.data.phong_id} onChange={e => transfer.setData("phong_id", e.target.value)}><option value="">Chọn phòng</option>{phongChuyen.map(room => <option key={room.id} value={room.id}>{room.so_phong}</option>)}</select><label className="form-label" htmlFor="ly-do-chuyen">Lý do</label><textarea id="ly-do-chuyen" className="form-control mb-2" value={transfer.data.ly_do} onChange={e => transfer.setData("ly_do", e.target.value)} />{Object.values(transfer.errors).map((error, i) => <p className="text-danger" key={i}>{error}</p>)}<button className="btn btn-outline-success" disabled={transfer.processing || !transfer.data.phong_id || !transfer.data.ly_do.trim()}>Chuyển phòng</button></form></div>
         <div className="col-lg-6"><div className="work-panel h-100"><h2 className="h5">Gia hạn lưu trú</h2><form onSubmit={e => { e.preventDefault(); extension.post(`${base}/gia-han/bao-gia`); }}><label className="form-label" htmlFor="ngay-tra-moi">Ngày trả mới</label><input id="ngay-tra-moi" type="date" min={d.ngay_tra} className="form-control mb-2" value={extension.data.ngay_tra_moi} onChange={e => extension.setData("ngay_tra_moi", e.target.value)} />{extension.errors.ngay_tra_moi && <p className="text-danger">{extension.errors.ngay_tra_moi}</p>}<button className="btn btn-outline-success" disabled={extension.processing}>Xem giá gia hạn</button></form>{baoGiaGiaHan && <div className="alert alert-info mt-3"><p>Thêm {baoGiaGiaHan.dem_moi.length} đêm, từ {baoGiaGiaHan.ngay_tra_cu} đến {baoGiaGiaHan.ngay_tra_moi}.</p><strong>Tiền thêm: {Number(baoGiaGiaHan.tien_them).toLocaleString("vi-VN")} đ</strong><p className="small mb-2">Giá đêm cũ giữ nguyên. Chỉ xác nhận nếu khách đồng ý.</p><button className="btn btn-success" disabled={confirmExtension.processing} onClick={() => confirmExtension.post(`${base}/gia-han`)}>Xác nhận gia hạn</button>{confirmExtension.errors.ngay_tra_moi && <p className="text-danger">{confirmExtension.errors.ngay_tra_moi}</p>}</div>}</div></div></div>}
         <section className="work-panel mt-4"><h2 className="h5">Dịch vụ của phòng</h2>{phieuDichVu.length === 0 ? <p>Chưa có dịch vụ.</p> : <div className="table-responsive"><table className="table"><thead><tr><th>Dịch vụ</th><th>Số lượng</th><th>Đơn giá đã chốt</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>{phieuDichVu.map(item => <tr key={item.id}><td>{item.ten_dich_vu}</td><td>{item.so_luong}</td><td>{Number(item.don_gia).toLocaleString("vi-VN")} đ</td><td>{item.trang_thai === "da_yeu_cau" ? "Chờ phục vụ" : item.trang_thai === "da_phuc_vu" ? "Đã phục vụ" : "Đã hủy"}</td><td>{item.trang_thai === "da_yeu_cau" && <div className="d-flex gap-2"><button type="button" className="btn btn-success btn-sm" onClick={() => router.post(`${base}/dich-vu/${item.id}`, { trang_thai: "da_phuc_vu" }, { onError: errors => setServiceError(Object.values(errors).join(" ")) })}>Đã phục vụ</button><button type="button" className="btn btn-outline-danger btn-sm" onClick={() => router.post(`${base}/dich-vu/${item.id}`, { trang_thai: "da_huy" }, { onError: errors => setServiceError(Object.values(errors).join(" ")) })}>Hủy</button></div>}</td></tr>)}</tbody></table></div>}{serviceError && <p className="alert alert-danger">{serviceError}</p>}

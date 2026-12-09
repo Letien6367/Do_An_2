@@ -110,6 +110,30 @@ class T35T38Test extends TestCase
         $this->actingAs($owner)->get('/hoa-don/'.$f['booking'])->assertOk();
     }
 
+    public function test_departure_board_keeps_completed_early_checkout_and_clears_occupied_label(): void
+    {
+        $this->withoutVite();
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $f = $this->booking();
+        $this->night($f, '2026-12-07');
+        DB::table('chi_tiet_dat_phong')->where('id', $f['detail'])->update([
+            'thoi_diem_nhan_phong' => '2026-12-07 07:00:00',
+            'thoi_diem_tra_phong' => '2026-12-07 17:30:00',
+        ]);
+        $this->actingAs($staff)->get('/le-tan/bang-phong?ngay=2026-12-08')
+            ->assertInertia(fn ($page) => $page->where('khachDi.total', 1)
+                ->where('khachDi.data.0.id', $f['detail']));
+        $this->get('/le-tan/bang-phong?ngay=2026-12-09')
+            ->assertInertia(fn ($page) => $page->where('khachDi.total', 0));
+        DB::table('chi_tiet_dat_phong')->where('id', $f['detail'])->update([
+            'thoi_diem_tra_phong' => '2026-12-07 10:00:00',
+        ]);
+        $roomId = DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $f['detail'])->value('phong_duoc_xep_id');
+        $this->get('/le-tan/bang-phong?ngay=2026-12-07')
+            ->assertInertia(fn ($page) => $page->where('khachDi.total', 1)
+                ->where('phong', fn ($rooms) => collect($rooms)->firstWhere('id', $roomId)['tinh_trang_luu_tru'] === 'trong'));
+    }
+
     public function test_vip_counts_distinct_occupied_dates_and_ignores_cancelled_nights(): void
     {
         $owner = User::factory()->create(['vai_tro' => 'khach_hang']);

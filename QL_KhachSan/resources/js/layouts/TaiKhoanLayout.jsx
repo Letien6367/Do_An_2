@@ -5,7 +5,8 @@ import gardenImage from '../../images/san-vuon.jpg';
 const descriptions = {
     'Đăng nhập': 'Chào mừng bạn trở lại. Đăng nhập để tiếp tục.',
     'Tạo tài khoản': 'Bắt đầu với thông tin của bạn để tạo tài khoản.',
-    'Quên mật khẩu': 'Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu.',
+    'Quên mật khẩu': 'Nhập email đã đăng ký để nhận mã OTP qua email.',
+    'Xác minh mã OTP': 'Mở thư mới nhất từ khách sạn để lấy mã xác minh.',
     'Đặt lại mật khẩu': 'Chọn mật khẩu mới để bảo vệ tài khoản của bạn.',
 };
 

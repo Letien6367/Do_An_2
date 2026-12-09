@@ -15,6 +15,7 @@ return [
     */
 
     'default' => env('MAIL_MAILER', 'log'),
+    'otp_mailer' => env('OTP_MAILER', 'smtp'),
 
     /*
     |--------------------------------------------------------------------------

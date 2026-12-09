@@ -1,0 +1,27 @@
+.revenue-metric { display: grid; gap: .75rem; }
+.revenue-metric > span { color: var(--muted); font-size: .9rem; }
+.revenue-metric > strong { font-size: clamp(1.3rem, 2vw, 1.8rem); color: var(--forest); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.revenue-donut { width: min(230px, 100%); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; margin: 1.5rem auto; }
+.revenue-donut > div { width: 73%; aspect-ratio: 1; border-radius: 50%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; padding: .5rem; text-align: center; }
+.revenue-donut small { color: var(--muted); }
+.revenue-donut strong { max-width: 100%; overflow-wrap: anywhere; }
+.revenue-legend { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--line); font-size: .875rem; }
+.revenue-legend > span:first-child { display: flex; align-items: center; gap: .5rem; }
+.revenue-legend i { width: .75rem; height: .75rem; border-radius: 50%; flex: none; }
+.revenue-chart-layout { display: flex; gap: .6rem; margin-top: 2rem; min-width: 0; }
+.revenue-axis { height: 220px; display: flex; flex-direction: column; justify-content: space-between; min-width: 4rem; font-size: .75rem; color: var(--muted); }
+.revenue-chart-scroll { flex: 1; min-width: 0; overflow-x: auto; padding: .25rem .25rem .75rem; }
+.revenue-bars { display: flex; height: 255px; }
+.revenue-bar-column { flex: 1; min-width: 64px; display: flex; flex-direction: column; align-items: center; }
+.revenue-bar-column > small { font-size: .75rem; margin-top: .6rem; white-space: nowrap; color: var(--muted); }
+.revenue-bar-track { height: 220px; width: 100%; display: flex; justify-content: center; align-items: flex-end; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to top, transparent 0, transparent calc(50% - 1px), #dce3dc 50%); }
+.revenue-bar { width: 60%; max-width: 55px; background: var(--forest); border: 0; padding: 0; border-radius: .3rem .3rem 0 0; }
+.revenue-bar:hover, .revenue-bar[aria-pressed="true"] { background: #b07828; }
+.revenue-bar:focus-visible { outline-offset: 2px; }
+.revenue-detail th, .revenue-detail td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.revenue-detail td { text-align: right; }
+.revenue-detail tfoot { font-weight: 700; }
+@media (max-width: 575px) {
+    .revenue-axis { min-width: 3rem; }
+    .revenue-legend { flex-wrap: wrap; }
+}

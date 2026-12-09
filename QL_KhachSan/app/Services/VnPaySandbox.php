@@ -138,9 +138,9 @@ class VnPaySandbox
                 $alreadyPaid = DB::table('giao_dich_thanh_toan')->where('phieu_dat_phong_id', $booking->id)
                     ->where('loai', 'dat_coc')->where('trang_thai', 'thanh_cong')->where('id', '<>', $row->id)->exists();
                 if ($onTime && ! $alreadyPaid) {
-                    DB::table('phieu_dat_phong')->where('id', $booking->id)->update(['trang_thai' => 'da_xac_nhan']);
+                    DB::table('phieu_dat_phong')->where('id', $booking->id)->update(['trang_thai' => 'cho_xac_nhan', 'han_giu_cho' => null]);
                     $this->audit->ghi('xac_nhan_coc', 'phieu_dat_phong', $booking->id, null,
-                        ['trang_thai' => 'cho_xu_ly'], ['trang_thai' => 'da_xac_nhan'], $booking->id);
+                        ['trang_thai' => 'cho_xu_ly'], ['trang_thai' => 'cho_xac_nhan'], $booking->id);
                 } else {
                     if ($booking->trang_thai === 'cho_xu_ly' && $booking->han_giu_cho <= now('UTC')->toDateTimeString()) {
                         $details = DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $booking->id)->pluck('id');

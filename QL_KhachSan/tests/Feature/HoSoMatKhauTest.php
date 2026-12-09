@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\KhachHang;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\MaDatLaiMatKhau;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -63,43 +63,47 @@ class HoSoMatKhauTest extends TestCase
         $this->assertSame('Mai Anh', $customer->fresh()->ten);
     }
 
-    public function test_reset_email_is_generic_and_token_can_only_be_used_once(): void
+    public function test_otp_is_generic_and_verified_session_can_change_password_once(): void
     {
         Notification::fake();
         $user = $this->customer();
-        $this->post('/quen-mat-khau', ['email' => 't05-unknown@example.com'])->assertRedirect('/quen-mat-khau');
-        $status = $this->app['session.store']->get('status');
-        $this->assertNotEmpty($status);
-        $this->post('/quen-mat-khau', ['email' => $user->email])->assertRedirect('/quen-mat-khau')->assertSessionHas('status', $status);
+        $this->post('/quen-mat-khau', ['email' => 't05-unknown@example.com'])->assertRedirect('/xac-minh-otp');
+        $status = session('status');
+        $this->post('/quen-mat-khau', ['email' => $user->email])->assertRedirect('/xac-minh-otp')->assertSessionHas('status', $status);
+        $this->post('/quen-mat-khau', ['email' => $user->email]);
         Notification::assertCount(1);
-        $notification = Notification::sent($user, ResetPassword::class)->sole();
-        $mail = $notification->toMail($user);
-        $this->assertStringStartsWith(rtrim(config('app.url'), '/').'/dat-lai-mat-khau#', $mail->actionUrl);
-        parse_str(parse_url($mail->actionUrl, PHP_URL_FRAGMENT), $body);
-        $this->assertSame($user->email, $body['email']);
-        $this->assertDatabaseMissing('ma_dat_lai_mat_khau', ['token' => $body['token']]);
-        $credentials = [
-            ...$body, 'password' => 'New-test-password-5', 'password_confirmation' => 'New-test-password-5',
-        ];
-
-        $this->post('/dat-lai-mat-khau', $credentials)->assertRedirect('/dang-nhap')->assertSessionHas('status');
+        $code = Notification::sent($user, MaDatLaiMatKhau::class)->sole()->otp;
+        $payload = ['password' => 'New-test-password-5', 'password_confirmation' => 'New-test-password-5'];
+        $this->get('/dat-lai-mat-khau')->assertRedirect('/quen-mat-khau');
+        $this->post('/dat-lai-mat-khau', [...$payload, 'email' => $user->email, 'otp' => $code])->assertRedirect('/quen-mat-khau');
+        $this->assertFalse(Auth::validate(['email' => $user->email, 'password' => $payload['password']]));
+        $this->withSession(['reset_email' => $user->email])->post('/xac-minh-otp', ['otp' => $code])->assertRedirect('/dat-lai-mat-khau');
+        $grant = session('reset_grant');
+        $this->get('/dat-lai-mat-khau')->assertInertia(fn ($page) => $page->component('TaiKhoan/DatLaiMatKhau')->where('email', $user->email));
+        $this->post('/xac-minh-otp', ['otp' => $code])->assertSessionHasErrors('otp');
+        $this->post('/dat-lai-mat-khau', $payload)->assertRedirect('/dang-nhap');
         $this->assertDatabaseMissing('ma_dat_lai_mat_khau', ['email' => $user->email]);
-        $this->from('/dat-lai-mat-khau')->post('/dat-lai-mat-khau', $credentials)
-            ->assertSessionHasErrors('token')->assertSessionMissing('_old_input.token');
-        $this->assertFalse(Auth::validate(['email' => $user->email, 'password' => 'Current-password-5']));
-        $this->assertTrue(Auth::validate(['email' => $user->email, 'password' => 'New-test-password-5']));
+        $this->withSession(['reset_email' => $user->email, 'reset_grant' => $grant])->post('/dat-lai-mat-khau', $payload)->assertRedirect('/quen-mat-khau');
+        $this->assertTrue(Auth::validate(['email' => $user->email, 'password' => $payload['password']]));
     }
 
-    public function test_expired_link_does_not_change_password(): void
+    public function test_wrong_attempts_lock_code_and_new_code_expires(): void
     {
+        Notification::fake();
         $user = $this->customer();
-        $token = Password::createToken($user);
-        DB::table('ma_dat_lai_mat_khau')->where('email', $user->email)->update(['created_at' => now()->subMinutes(61)]);
-        $this->from('/dat-lai-mat-khau')->post('/dat-lai-mat-khau', [
-            'email' => $user->email, 'token' => $token,
-            'password' => 'New-test-password-5', 'password_confirmation' => 'New-test-password-5',
-        ])->assertSessionHasErrors('token');
-        $this->assertSame($user->password, $user->fresh()->password);
+        $this->post('/quen-mat-khau', ['email' => $user->email]);
+        $code = Notification::sent($user, MaDatLaiMatKhau::class)->sole()->otp;
+        $wrong = $code === '000000' ? '111111' : '000000';
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/xac-minh-otp', ['otp' => $wrong])->assertSessionHasErrors('otp');
+        }
+        $this->post('/xac-minh-otp', ['otp' => $code])->assertSessionHasErrors('otp');
+        $this->travel(61)->seconds();
+        $this->post('/quen-mat-khau', ['email' => $user->email]);
+        Notification::assertCount(2);
+        $next = Notification::sent($user, MaDatLaiMatKhau::class)->last()->otp;
+        $this->travel(11)->minutes();
+        $this->post('/xac-minh-otp', ['otp' => $next])->assertSessionHasErrors('otp')->assertSessionMissing('reset_grant');
     }
 
     private function customer(): User

@@ -250,6 +250,100 @@ class XuLyYeuCauTest extends TestCase
         $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'nhan_phong')->where('doi_tuong_id', $details[0])->count());
     }
 
+    public function test_early_checkin_requires_confirmation_records_actor_and_is_free_and_idempotent(): void
+    {
+        [$booking, $details] = $this->booking(2);
+        $rooms = DB::table('phong')->where('loai_phong_id', $this->type)->orderBy('id')->pluck('id');
+        foreach ($details as $index => $detail) {
+            app(NhanPhongTaiQuay::class)->xep($booking, $detail, $rooms[$index], $this->staff->id, ['Khách thử']);
+        }
+        $this->travelTo(CarbonImmutable::parse('2026-12-10 10:00:00', 'Asia/Ho_Chi_Minh'));
+        $base = "/le-tan/don-dat-phong/$booking/phong/{$details[0]}/nhan";
+        $this->actingAs($this->guest)->post($base, ['xac_nhan_som' => true])->assertForbidden();
+        $this->actingAs($this->staff)->get($base)->assertInertia(fn ($page) => $page
+            ->where('coTheNhan', false)->where('coTheNhanSom', true)->where('dieuKienNhan.ly_do', null)
+            ->where('dieuKienNhan.gio_chuan', '10/12/2026 14:00'));
+        $this->post($base)->assertSessionHasErrors('nhan_phong');
+        $this->assertNull(DB::table('chi_tiet_dat_phong')->find($details[0])->thoi_diem_nhan_phong);
+        $prices = DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', $details)->get()->toArray();
+        $this->post($base, ['xac_nhan_som' => true])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame('2026-12-10 03:00:00', DB::table('chi_tiet_dat_phong')->find($details[0])->thoi_diem_nhan_phong);
+        $this->assertSame('dang_luu_tru', DB::table('phieu_dat_phong')->find($booking)->trang_thai);
+        $this->get($base)->assertInertia(fn ($page) => $page->where('chiTiet.thoi_diem_nhan_phong', '10/12/2026 10:00')
+            ->where('coTheNhanSom', false));
+        $this->travelTo(CarbonImmutable::parse('2026-12-10 10:05:00', 'Asia/Ho_Chi_Minh'));
+        $this->post($base, ['xac_nhan_som' => true])->assertSessionHasNoErrors();
+        $logs = DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'nhan_phong')->where('doi_tuong_id', $details[0])->get();
+        $this->assertCount(1, $logs);
+        $this->assertSame($this->staff->id, (int) $logs[0]->nguoi_thuc_hien_id);
+        $snapshot = json_decode($logs[0]->noi_dung_thay_doi, true)['sau'];
+        $this->assertTrue($snapshot['nhan_som']);
+        $this->assertSame(0, $snapshot['phi_nhan_som']);
+        $this->assertEquals($prices, DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', $details)->get()->toArray());
+        $this->assertSame(0, DB::table('giao_dich_thanh_toan')->where('phieu_dat_phong_id', $booking)->count());
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
+        try {
+            $this->actingAs($admin)->post("/le-tan/don-dat-phong/$booking/phong/{$details[1]}/nhan", ['xac_nhan_som' => true])
+                ->assertSessionHasNoErrors()->assertRedirect();
+            $this->assertSame($admin->id, (int) DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'nhan_phong')
+                ->where('doi_tuong_id', $details[1])->value('nguoi_thuc_hien_id'));
+        } finally {
+            DB::table('nhat_ky_thao_tac')->where('nguoi_thuc_hien_id', $admin->id)->delete();
+            $admin->delete();
+        }
+    }
+
+    public function test_early_confirmation_cannot_bypass_date_room_state_or_previous_guest(): void
+    {
+        [$booking, $details] = $this->booking();
+        $room = DB::table('phong')->where('loai_phong_id', $this->type)->first();
+        app(NhanPhongTaiQuay::class)->xep($booking, $details[0], $room->id, $this->staff->id, ['Khách thử']);
+        $base = "/le-tan/don-dat-phong/$booking/phong/{$details[0]}/nhan";
+        $this->actingAs($this->staff)->post($base, ['xac_nhan_som' => true])->assertSessionHasErrors('nhan_phong');
+        $this->get($base)->assertInertia(fn ($page) => $page->where('coTheNhanSom', false)
+            ->where('dieuKienNhan.ly_do', fn ($reason) => str_contains($reason, 'Chưa đến ngày')));
+        [$previous, $previousDetails] = $this->booking(1, '2026-12-09');
+        app(NhanPhongTaiQuay::class)->xep($previous, $previousDetails[0], $room->id, $this->staff->id, ['Khách trước']);
+        $this->travelTo(CarbonImmutable::parse('2026-12-09 14:00:00', 'Asia/Ho_Chi_Minh'));
+        app(NhanPhongTaiQuay::class)->nhan($previous, $previousDetails[0], $this->staff->id);
+        $this->travelTo(CarbonImmutable::parse('2026-12-10 10:00:00', 'Asia/Ho_Chi_Minh'));
+        $this->get($base)->assertInertia(fn ($page) => $page->where('coTheNhanSom', false)
+            ->where('dieuKienNhan.ly_do', fn ($reason) => str_contains($reason, 'Khách trước chưa trả')));
+        $this->post($base, ['xac_nhan_som' => true])->assertSessionHasErrors('nhan_phong');
+        // Khách trước đã chuyển sang phòng khác hôm nay: không chặn phòng cũ bằng lịch sử đêm cũ.
+        $otherRoom = DB::table('phong')->where('loai_phong_id', $this->type)->where('id', '<>', $room->id)->value('id');
+        DB::table('chi_tiet_dat_phong')->where('id', $previousDetails[0])->update(['ngay_tra_phong' => '2026-12-11']);
+        DB::table('dem_luu_tru')->insert(['chi_tiet_dat_phong_id' => $previousDetails[0], 'loai_phong_id' => $this->type,
+            'ngay_luu_tru' => '2026-12-10', 'gia_goc' => 600000, 'phong_duoc_xep_id' => $otherRoom]);
+        $this->get($base)->assertInertia(fn ($page) => $page->where('coTheNhanSom', true));
+        DB::table('chi_tiet_dat_phong')->where('id', $previousDetails[0])->update(['thoi_diem_tra_phong' => now('UTC')]);
+        DB::table('phong')->where('id', $room->id)->update(['trang_thai_ve_sinh' => 'can_don']);
+        $this->get($base)->assertInertia(fn ($page) => $page->where('coTheNhanSom', false)
+            ->where('dieuKienNhan.ly_do', fn ($reason) => str_contains($reason, 'chưa dọn')));
+        $this->post($base, ['xac_nhan_som' => true])->assertSessionHasErrors('nhan_phong');
+        DB::table('phong')->where('id', $room->id)->update(['trang_thai_ve_sinh' => 'sach']);
+        $this->get($base)->assertInertia(fn ($page) => $page->where('coTheNhanSom', true));
+        // Điều kiện có thể đổi sau khi mở trang; POST phải kiểm tra lại.
+        $maintenance = DB::table('cong_viec_phong')->insertGetId(['phong_id' => $room->id, 'loai' => 'bao_tri',
+            'ngay_bat_dau' => '2026-12-10', 'ngay_ket_thuc' => '2026-12-11', 'trang_thai' => 'cho_thuc_hien', 'ghi_chu' => 'Thử nhận sớm']);
+        $this->post($base, ['xac_nhan_som' => true])->assertSessionHasErrors('nhan_phong');
+        $this->get($base)->assertInertia(fn ($page) => $page->where('dieuKienNhan.ly_do', fn ($reason) => str_contains($reason, 'bảo trì')));
+        DB::table('cong_viec_phong')->where('id', $maintenance)->delete();
+        DB::table('phong')->where('id', $room->id)->update(['dang_hoat_dong' => false]);
+        $this->post($base, ['xac_nhan_som' => true])->assertSessionHasErrors('nhan_phong');
+        DB::table('phong')->where('id', $room->id)->update(['dang_hoat_dong' => true]);
+        DB::table('phieu_dat_phong')->where('id', $booking)->update(['trang_thai' => 'da_huy']);
+        $this->post($base, ['xac_nhan_som' => true])->assertSessionHasErrors('nhan_phong');
+        DB::table('phieu_dat_phong')->where('id', $booking)->update(['trang_thai' => 'da_xac_nhan']);
+        $this->travelTo(CarbonImmutable::parse('2026-12-11 12:00:00', 'Asia/Ho_Chi_Minh'));
+        $this->post($base, ['xac_nhan_som' => true])->assertSessionHasErrors('nhan_phong');
+        $this->assertNull(DB::table('chi_tiet_dat_phong')->find($details[0])->thoi_diem_nhan_phong);
+        $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'nhan_phong')->where('doi_tuong_id', $details[0])->count());
+        $this->travelTo(CarbonImmutable::parse('2026-12-10 14:00:00', 'Asia/Ho_Chi_Minh'));
+        $this->get($base)->assertInertia(fn ($page) => $page->where('coTheNhan', true)->where('coTheNhanSom', false));
+        $this->post($base)->assertSessionHasNoErrors()->assertRedirect();
+    }
+
     public function test_assignment_rejects_wrong_type_dirty_maintenance_and_inactive_room(): void
     {
         [$booking, $details] = $this->booking();

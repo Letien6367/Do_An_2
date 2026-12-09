@@ -2,18 +2,52 @@ import { Link, useForm, usePage } from "@inertiajs/react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
 import { tien } from "../../../components/TomTatBaoGia";
 
-const nhanTrangThai = { cho_xu_ly: "Chờ xử lý", da_xac_nhan: "Đã xác nhận", dang_luu_tru: "Đang lưu trú", da_hoan_tat: "Đã hoàn tất", da_huy: "Đã hủy", het_han: "Hết hạn", khong_den: "Không đến", da_duyet: "Đã duyệt", tu_choi: "Từ chối" };
+const nhanTrangThai = { cho_xu_ly: "Chờ xử lý", cho_xac_nhan: "Chờ xác nhận", da_xac_nhan: "Đã xác nhận", dang_luu_tru: "Đang lưu trú", da_hoan_tat: "Đã hoàn tất", da_huy: "Đã hủy", het_han: "Hết hạn", khong_den: "Không đến", da_duyet: "Đã duyệt", tu_choi: "Từ chối" };
 const nhanGiaoDich = { dat_coc: "Đặt cọc", thanh_toan: "Thanh toán", hoan_tien: "Hoàn tiền" };
 const nhanPhuongThuc = { tien_mat: "Tiền mặt", chuyen_khoan: "Chuyển khoản", cong_thanh_toan: "Cổng thanh toán" };
 
-export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = [], danhGia = {}, coTheKhongDen = false, phiKhongDenDuKien = 0 }) {
+export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = [], phiHuyTheoKhach = 0, danhGia = {}, coTheKhongDen = false, phiKhongDenDuKien = 0 }) {
+    const decision = useForm({ hanh_dong: "", ly_do: "" });
+    const pending = ["cho_xac_nhan", "cho_xu_ly"].includes(p.trang_thai);
+    const confirmed = p.trang_thai === "da_xac_nhan";
+    const hasRequest = yeuCau.some(item => item.trang_thai === "cho_xu_ly");
+    function submitDecision(event) {
+        event.preventDefault();
+        decision.post('/le-tan/don-dat-phong/' + p.id + '/quyet-dinh', { preserveScroll: true, onSuccess: () => decision.reset() });
+    }
     const noShow = useForm({});
     const invoiceForm = useForm({});
     const reply = useForm({ noi_dung_phan_hoi: danhGia.noi_dung_phan_hoi || '' });
     const canReply = usePage().props.quyen?.quanTri;
-    return <NhanVienLayout title={`Đơn ${p.ma}`} description={`${p.kenh_dat === "tai_quay" ? "Đặt tại quầy" : "Đặt online"} · ${nhanTrangThai[p.trang_thai] || p.trang_thai}`} panel={false}
+    return <NhanVienLayout title={`Đơn ${p.ma}`} description={`${p.kenh_dat === "tai_quay" ? "Đặt tại quầy" : "Đặt online"} · ${p.trang_thai === "cho_xu_ly" ? "Chờ cọc" : nhanTrangThai[p.trang_thai] || p.trang_thai}`} panel={false}
         action={<Link href={`/le-tan/so-thu/${p.id}`} className="btn btn-success">Mở sổ thu</Link>}>
         <Link href="/le-tan/don-dat-phong" className="d-inline-block mb-3">← Danh sách đơn</Link>
+        {(pending || confirmed) && !hasRequest && <section className="work-panel mb-4">
+            <h2 className="h5">Xử lý đơn</h2>
+            {p.trang_thai === "cho_xu_ly" && <p>Đang chờ khách thanh toán cọc. Sau khi nhận cọc, nhân viên có thể xác nhận đơn.</p>}
+            <p>Đã thu ròng <strong>{tien(p.tien_da_thu)}</strong></p>
+            <form onSubmit={submitDecision}>
+                <div className="d-flex flex-wrap gap-2 mb-3">
+                    {p.trang_thai === "cho_xac_nhan" && <button type="button" className="btn btn-success" disabled={decision.processing} onClick={() => {
+                        decision.transform(() => ({ hanh_dong: "xac_nhan" }));
+                        decision.post('/le-tan/don-dat-phong/' + p.id + '/quyet-dinh', { preserveScroll: true, onFinish: () => decision.transform(data => data) });
+                    }}>Xác nhận đơn</button>}
+                    <button type="button" className="btn btn-outline-danger" disabled={decision.processing}
+                        onClick={() => decision.setData("hanh_dong", pending ? "tu_choi" : "huy_theo_khach")}>{pending ? "Từ chối đơn" : "Hủy đơn"}</button>
+                </div>
+                {confirmed && decision.data.hanh_dong && <label className="form-label">Bên đề nghị hủy
+                    <select className="form-select" value={decision.data.hanh_dong} onChange={e => decision.setData("hanh_dong", e.target.value)}>
+                        <option value="huy_theo_khach">Khách yêu cầu</option><option value="huy_tu_khach_san">Khách sạn chủ động</option>
+                    </select></label>}
+                {decision.data.hanh_dong && decision.data.hanh_dong !== "xac_nhan" && <>
+                    <label htmlFor="booking-reason">Lý do hiển thị cho khách</label>
+                    <textarea id="booking-reason" required maxLength={1000} className="form-control mb-2" value={decision.data.ly_do} onChange={e => decision.setData("ly_do", e.target.value)} />
+                    <p>{decision.data.hanh_dong === "huy_theo_khach" ? `Phí hủy dự kiến theo chính sách: ${tien(phiHuyTheoKhach)}.` : "Khách sạn chịu trách nhiệm, phí hủy bằng 0."} Kiểm tra khoản hoàn trong sổ thu.</p>
+                </>}
+                {Object.values(decision.errors).map(error => <p key={error} role="alert" className="text-danger">{error}</p>)}
+                {decision.data.hanh_dong && <button className="btn btn-danger" disabled={decision.processing}>{pending ? "Xác nhận từ chối" : "Xác nhận hủy đơn"}</button>}
+            </form>
+        </section>}
         <div className="row g-4"><div className="col-xl-8">
             <section className="work-panel mb-4"><h2 className="h5 mb-3">Phòng và giá đã chốt</h2>
                 {phong.map((room, index) => <div key={room.id} className="border-bottom pb-3 mb-3"><h3 className="h6">Phòng {index + 1} · {room.ten_loai_phong}</h3>

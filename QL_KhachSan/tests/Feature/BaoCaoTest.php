@@ -63,9 +63,26 @@ class BaoCaoTest extends TestCase
                 ->where('doanhThu.dich_vu', 100000)->where('doanhThu.phi_huy', 50000)
                 ->where('doanhThu.tong', 1005000)->where('dongTien.coc', 0)
                 ->where('dongTien.thu_them', 200000)->where('dongTien.hoan', 50000)
-                ->where('dongTien.thu_rong', 150000));
+                ->where('dongTien.thu_rong', 150000)->where('soHoaDon', 1)
+                ->has('chiTiet', 1)->where('chiTiet.0.ky', '2026-12-01')
+                ->where('chiTiet.0.doanh_thu', 1005000)->where('chiTiet.0.thu_rong', 150000));
         $this->get('/quan-tri/bao-cao/doanh-thu?tu_ngay=2026-11-30&den_ngay=2026-11-30')
             ->assertInertia(fn ($page) => $page->where('doanhThu.tong', 0)->where('dongTien.coc', 300000));
+        $this->get('/quan-tri/bao-cao/doanh-thu?tu_ngay=2026-11-30&den_ngay=2026-12-02&nhom=ngay')
+            ->assertInertia(fn ($page) => $page->has('chiTiet', 3)
+                ->where('chiTiet.0.coc', 300000)->where('chiTiet.0.doanh_thu', 0)
+                ->where('chiTiet.1.so_hoa_don', 1)->where('chiTiet.1.phong', 855000)
+                ->where('chiTiet.1.dich_vu', 100000)->where('chiTiet.1.phi_huy', 50000)
+                ->where('chiTiet.1.hoan', 50000)->where('chiTiet.2.doanh_thu', 0)
+                ->where('chiTiet.2.thu_rong', 0));
+        $this->get('/quan-tri/bao-cao/doanh-thu?tu_ngay=2026-11-30&den_ngay=2026-12-02&nhom=thang')
+            ->assertInertia(fn ($page) => $page->where('boLoc.nhom', 'thang')->has('chiTiet', 2)
+                ->where('chiTiet.0.ky', '2026-11')->where('chiTiet.0.coc', 300000)
+                ->where('chiTiet.1.ky', '2026-12')->where('chiTiet.1.doanh_thu', 1005000)
+                ->where('chiTiet.1.thu_rong', 150000)->where('soHoaDon', 1));
+        $this->get('/quan-tri/bao-cao/doanh-thu?tu_ngay=2026-12-02&den_ngay=2026-12-01')
+            ->assertSessionHasErrors('den_ngay');
+        $this->get('/quan-tri/bao-cao/doanh-thu?nhom=sai')->assertSessionHasErrors('nhom');
         $staff = User::factory()->create(['vai_tro' => 'le_tan']);
         $guest = User::factory()->create(['vai_tro' => 'khach_hang']);
         $this->actingAs($staff)->get('/quan-tri/bao-cao/doanh-thu')->assertForbidden();

@@ -56,7 +56,7 @@ class SoThuTaiQuay
 
                     return $old->id;
                 }
-                if (in_array($booking->trang_thai, ['cho_xu_ly', 'het_han'], true)) {
+                if (in_array($booking->trang_thai, ['cho_xu_ly', 'cho_xac_nhan', 'het_han'], true)) {
                     $this->loi('Phiếu này không nhận thu tại quầy ở trạng thái hiện tại.');
                 }
                 if (in_array($booking->trang_thai, ['da_huy', 'khong_den'], true)) {

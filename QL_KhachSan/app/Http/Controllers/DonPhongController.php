@@ -20,9 +20,9 @@ class DonPhongController extends Controller
             ->orderByDesc('j.id')->paginate(20, ['j.id', 'j.phong_id', 'j.nguoi_duoc_giao_id',
                 'j.trang_thai', 'j.ghi_chu', 'j.thoi_diem_tao', 'p.so_phong', 'p.trang_thai_ve_sinh', 'u.ten as nguoi_duoc_giao']);
         $admin = auth()->user()->vai_tro === 'quan_tri_vien';
-        $incidents = $admin ? DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'bao_hong_phong')
-            ->orderByDesc('id')->limit(20)->get(['id', 'doi_tuong_id', 'noi_dung_thay_doi', 'thoi_diem_tao'])
-            ->map(fn ($row) => ['id' => $row->id, 'phong_id' => $row->doi_tuong_id,
+        $incidents = $admin ? DB::table('nhat_ky_thao_tac as n')->join('phong as p', 'p.id', '=', 'n.doi_tuong_id')->where('n.hanh_dong', 'bao_hong_phong')
+            ->orderByDesc('n.id')->limit(20)->get(['n.id', 'n.doi_tuong_id', 'n.noi_dung_thay_doi', 'n.thoi_diem_tao', 'p.so_phong'])
+            ->map(fn ($row) => ['id' => $row->id, 'phong_id' => $row->doi_tuong_id, 'so_phong' => $row->so_phong,
                 'noi_dung' => json_decode($row->noi_dung_thay_doi, true)['sau']['noi_dung'] ?? '',
                 'thoi_diem' => $row->thoi_diem_tao]) : collect();
 

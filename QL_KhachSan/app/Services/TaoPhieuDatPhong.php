@@ -167,7 +167,7 @@ class TaoPhieuDatPhong
                 }
                 $bookingId = DB::table('phieu_dat_phong')->insertGetId([
                     'ma' => $code, 'khach_hang_id' => $customerId, 'kenh_dat' => $channel, 'nguoi_tao_id' => $actorId,
-                    'trang_thai' => $choCoc ? 'cho_xu_ly' : 'da_xac_nhan',
+                    'trang_thai' => $choCoc ? 'cho_xu_ly' : ($channel === 'tai_quay' ? 'da_xac_nhan' : 'cho_xac_nhan'),
                     'han_giu_cho' => $choCoc ? now('UTC')->addMinutes((int) config('khach_san.so_phut_giu_cho'))->toDateTimeString() : null,
                     'ten_lien_he' => $data['ten_lien_he'],
                     'email_lien_he' => $data['email_lien_he'] ?? null, 'so_dien_thoai_lien_he' => $data['so_dien_thoai_lien_he'],
@@ -199,7 +199,7 @@ class TaoPhieuDatPhong
                 }
                 app(NhatKyThaoTac::class)->ghi('tao_phieu_dat_phong', 'phieu_dat_phong', $bookingId, $actorId,
                     [], ['ma' => $code, 'payload_hash' => $payloadHash, 'tong_tien' => $quote['tong_tien']], $bookingId);
-                if (! $choCoc) {
+                if ($channel === 'tai_quay') {
                     app(EmailDatPhong::class)->ghiChoGui($bookingId, 'xac_nhan');
                 }
 

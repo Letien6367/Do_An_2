@@ -2,13 +2,10 @@ import { Link, useForm } from '@inertiajs/react';
 import TaiKhoanLayout from '../../layouts/TaiKhoanLayout';
 import TruongNhap from '../../components/TruongNhap';
 
-export default function DatLaiMatKhau() {
-    const link = new URLSearchParams(window.location.hash.slice(1));
+export default function DatLaiMatKhau({ email }) {
     const form = useForm({
-        email: link.get('email') ?? '', token: link.get('token') ?? '', password: '', password_confirmation: '',
+        password: '', password_confirmation: '',
     });
-    const linkError = form.errors.token || form.errors.email;
-    const hasLink = form.data.email && form.data.token;
 
     function submit(event) {
         event.preventDefault();
@@ -19,9 +16,8 @@ export default function DatLaiMatKhau() {
 
     return (
         <TaiKhoanLayout title="Đặt lại mật khẩu">
-            {hasLink && !linkError ? (
                 <form onSubmit={submit} noValidate>
-                    <p className="text-break">{form.data.email}</p>
+                    <p className="text-break">{email}</p>
                     <TruongNhap name="password" label="Mật khẩu mới (ít nhất 8 ký tự)" type="password"
                         autoComplete="new-password" required value={form.data.password}
                         onChange={e => form.setData('password', e.target.value)} error={form.errors.password} />
@@ -32,10 +28,8 @@ export default function DatLaiMatKhau() {
                         {form.processing ? 'Đang lưu…' : 'Lưu mật khẩu mới'}
                     </button>
                 </form>
-            ) : (
-                <p className="alert alert-warning" role="alert">{linkError || 'Hãy mở liên kết được gửi qua email để đặt lại mật khẩu.'}</p>
-            )}
-            <Link href="/quen-mat-khau" className="d-inline-block mt-4">Yêu cầu liên kết mới</Link>
+
+            <Link href="/quen-mat-khau" className="d-inline-block mt-4">Yêu cầu mã OTP mới</Link>
         </TaiKhoanLayout>
     );
 }

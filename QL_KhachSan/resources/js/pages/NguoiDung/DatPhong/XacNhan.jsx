@@ -23,7 +23,7 @@ export default function XacNhan({
     const { errors } = usePage().props;
     return (
         <Layout
-            title={taiQuay ? "Xác nhận tại quầy" : "Xác nhận đặt phòng"}
+            title={taiQuay ? "Xác nhận tại quầy" : "Gửi đơn đặt phòng"}
             panel={false}
         >
             <Link href={suaUrl} className="d-inline-block mb-3">
@@ -127,8 +127,8 @@ export default function XacNhan({
                             {Number(chinhSach.phan_tram_phi_huy_muon)}%.
                         </p>
                         {taiQuay ? <p className="alert alert-info">Thanh toán tại khách sạn. Chưa thu tiền trong bước đặt phòng này.</p> : <fieldset className="mb-3">
-                            <legend className="h6">Cách xác nhận</legend>
-                            <label className="d-block mb-2"><input type="radio" name="hinh_thuc" value="tai_khach_san" checked={data.hinh_thuc === 'tai_khach_san'} onChange={e => setData('hinh_thuc', e.target.value)} /> Xác nhận, thanh toán tại khách sạn</label>
+                            <legend className="h6">Hình thức thanh toán</legend>
+                            <label className="d-block mb-2"><input type="radio" name="hinh_thuc" value="tai_khach_san" checked={data.hinh_thuc === 'tai_khach_san'} onChange={e => setData('hinh_thuc', e.target.value)} /> Thanh toán tại khách sạn</label>
                             {coCongThanhToan && <label className="d-block"><input type="radio" name="hinh_thuc" value="cho_coc" checked={data.hinh_thuc === 'cho_coc'} onChange={e => setData('hinh_thuc', e.target.value)} /> Giữ phòng chờ cọc online trong {luuTru.so_phut_giu_cho} phút qua VNPAY Sandbox</label>}
                             {coCongThanhToan && data.hinh_thuc === 'cho_coc' && <p className="small text-secondary mt-2 mb-0">Cần cọc {tien(tienCocDuKien)}. Sau khi tạo phiếu, bấm Thanh toán cọc để sang VNPAY Sandbox trước khi hết hạn giữ chỗ.</p>}
                         </fieldset>}
@@ -149,7 +149,7 @@ export default function XacNhan({
                         >
                             {processing
                                 ? "Đang tạo phiếu…"
-                                : "Xác nhận đặt phòng"}
+                                : "Gửi đơn đặt phòng"}
                         </button>
                     </div>
                 </div>

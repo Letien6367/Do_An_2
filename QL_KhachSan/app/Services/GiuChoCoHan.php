@@ -36,19 +36,16 @@ class GiuChoCoHan
             if ($expire !== $due) {
                 return false;
             }
-            $status = $expire ? 'het_han' : 'da_xac_nhan';
+            $status = $expire ? 'het_han' : 'cho_xac_nhan';
             if ($expire) {
                 $details = DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $bookingId)->pluck('id');
                 DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', $details)
                     ->where('trang_thai', 'da_giu_cho')->update(['trang_thai' => 'da_tra_cho', 'phong_duoc_xep_id' => null]);
             }
-            DB::table('phieu_dat_phong')->where('id', $bookingId)->update(['trang_thai' => $status]);
+            DB::table('phieu_dat_phong')->where('id', $bookingId)->update(['trang_thai' => $status, 'han_giu_cho' => $expire ? $booking->han_giu_cho : null]);
             app(NhatKyThaoTac::class)->ghi($expire ? 'het_han_giu_cho' : 'xac_nhan_coc',
                 'phieu_dat_phong', $bookingId, null, ['trang_thai' => 'cho_xu_ly', 'han_giu_cho' => $booking->han_giu_cho],
                 ['trang_thai' => $status], $bookingId);
-            if (! $expire) {
-                app(EmailDatPhong::class)->ghiChoGui($bookingId, 'xac_nhan');
-            }
 
             return true;
         });

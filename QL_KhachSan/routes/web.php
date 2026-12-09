@@ -55,8 +55,10 @@ Route::middleware('guest')->group(function () {
     Route::inertia('/dang-nhap', 'TaiKhoan/DangNhap')->name('login');
     Route::post('/dang-nhap', [TaiKhoanController::class, 'dangNhap'])->middleware('throttle:10,1');
     Route::inertia('/quen-mat-khau', 'TaiKhoan/QuenMatKhau')->name('password.request');
-    Route::post('/quen-mat-khau', [MatKhauController::class, 'guiLienKet'])->middleware('throttle:password-email');
-    Route::inertia('/dat-lai-mat-khau', 'TaiKhoan/DatLaiMatKhau')->name('password.reset');
+    Route::post('/quen-mat-khau', [MatKhauController::class, 'guiMa'])->middleware('throttle:password-email');
+    Route::get('/xac-minh-otp', [MatKhauController::class, 'nhapMa'])->name('password.otp');
+    Route::post('/xac-minh-otp', [MatKhauController::class, 'xacMinh'])->middleware('throttle:password-reset');
+    Route::get('/dat-lai-mat-khau', [MatKhauController::class, 'nhapMatKhau'])->name('password.reset');
     Route::post('/dat-lai-mat-khau', [MatKhauController::class, 'datLai'])->middleware('throttle:password-reset');
 });
 Route::middleware(['auth', 'can:quan_ly_nhan_vien'])->prefix('quan-tri/nhan-vien')->group(function () {
@@ -105,6 +107,7 @@ Route::middleware(['auth', 'can:cap_nhat_don_phong'])->group(function () {
     Route::get('/le-tan/don-dat-phong', [QuanLyDonDatPhongController::class, 'index'])->name('reception.bookings.index');
     Route::get('/le-tan/don-dat-phong/{phieu}', [QuanLyDonDatPhongController::class, 'show'])->whereNumber('phieu')->name('reception.bookings.show');
     Route::post('/le-tan/don-dat-phong/{phieu}/hoa-don', [HoaDonController::class, 'store'])->whereNumber('phieu');
+    Route::post('/le-tan/don-dat-phong/{phieu}/quyet-dinh', [XuLyYeuCauController::class, 'quyetDinhDon'])->whereNumber('phieu');
     Route::post('/le-tan/don-dat-phong/{phieu}/khong-den', KhongDenController::class)->whereNumber('phieu');
     Route::get('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/nhan', [NhanPhongController::class, 'show'])->whereNumber(['phieu', 'chiTiet']);
     Route::post('/le-tan/don-dat-phong/{phieu}/phong/{chiTiet}/xep', [NhanPhongController::class, 'xep'])->whereNumber(['phieu', 'chiTiet']);

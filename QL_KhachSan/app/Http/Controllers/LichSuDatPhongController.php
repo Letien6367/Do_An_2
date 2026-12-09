@@ -17,7 +17,7 @@ class LichSuDatPhongController extends Controller
         $customer = KhachHang::where('nguoi_dung_id', $request->user()->id)->firstOrFail();
         $filter = $request->validate(['nhom' => ['nullable', Rule::in(['sap_toi', 'dang_o', 'hoan_tat', 'da_dong'])],
             'page' => ['nullable', 'integer', 'min:1']]);
-        $groups = ['sap_toi' => ['cho_xu_ly', 'da_xac_nhan'], 'dang_o' => ['dang_luu_tru'],
+        $groups = ['sap_toi' => ['cho_xu_ly', 'cho_xac_nhan', 'da_xac_nhan'], 'dang_o' => ['dang_luu_tru'],
             'hoan_tat' => ['da_hoan_tat'], 'da_dong' => ['da_huy', 'het_han', 'khong_den']];
         $query = DB::table('phieu_dat_phong')->where('khach_hang_id', $customer->id);
         if (! empty($filter['nhom'])) {

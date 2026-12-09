@@ -4,8 +4,8 @@ import { tien } from "../../../components/TomTatBaoGia";
 import YeuCauDoiHuy from "./YeuCauDoiHuy";
 
 const labels = {
-    cho_xu_ly: "Chờ xử lý",
-    da_xac_nhan: "Đã xác nhận",
+    cho_xu_ly: "Chờ cọc",
+    cho_xac_nhan: "Chờ xác nhận", da_xac_nhan: "Đã xác nhận",
     dang_luu_tru: "Đang lưu trú",
     da_hoan_tat: "Đã hoàn tất",
     da_huy: "Đã hủy",
@@ -30,7 +30,7 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                 <p>
                     {phieu.kenh_dat === "tai_quay"
                         ? "Đặt tại quầy"
-                        : phieu.trang_thai === 'cho_xu_ly' ? 'Chờ cọc online' : 'Thanh toán tại khách sạn khi đến'}
+                        : phieu.trang_thai === 'cho_xu_ly' ? 'Chờ cọc online' : 'Đặt trực tuyến'}
                     . Vui lòng lưu mã để tra cứu tại quầy.
                 </p>
                 <p>
@@ -48,6 +48,7 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                 {phieu.trang_thai === 'cho_xu_ly' && <p className="alert alert-warning">Đang giữ chỗ chờ cọc {tien(phieu.tien_coc_can_tra)} đến {phieu.han_giu_cho} (giờ Việt Nam). Quá hạn, phòng sẽ được tự động giải phóng.</p>}
                 {phieu.trang_thai === 'cho_xu_ly' && latest?.trang_thai === 'that_bai' && <p className="alert alert-danger">Lần thanh toán trước không thành công. Bạn có thể thử lại khi còn hạn.</p>}
                 {phieu.trang_thai === 'cho_xu_ly' && phieu.co_cong_thanh_toan && <button type="button" className="btn btn-success" disabled={payment.processing} onClick={() => payment.post(`/dat-phong/${phieu.ma}/coc-vnpay`)}>{payment.processing ? 'Đang chuyển…' : latest?.trang_thai === 'that_bai' ? 'Thử thanh toán lại' : 'Thanh toán cọc qua VNPAY Sandbox'}</button>}
+                {phieu.trang_thai === 'cho_xac_nhan' && <p className="alert alert-info">Khách sạn đã nhận đơn và đang chờ nhân viên xác nhận.</p>}
                 {payment.errors.coc && <p className="text-danger" role="alert">{payment.errors.coc}</p>}
                 {phieu.trang_thai === 'het_han' && phieu.thanh_toan.some(item => item.loai === 'hoan_tien' && item.trang_thai === 'cho_xu_ly') && <p className="alert alert-info">Cọc đến sau khi phiếu hết hạn đang được đối soát và xử lý hoàn. Phòng không còn được giữ.</p>}
             </div>

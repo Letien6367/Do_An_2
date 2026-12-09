@@ -15,7 +15,7 @@ class BaoGiaTest extends TestCase
 
     public function test_daily_integer_prices_trusted_tier_and_coupon_validation(): void
     {
-        $this->travelTo(now()->setDate(2026, 12, 3));
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-03 12:00', 'Asia/Ho_Chi_Minh'));
         $type = LoaiPhong::create(['ma' => 'QUOTE13', 'ten' => 'Quote', 'so_khach_toi_da' => 2, 'gia_co_ban' => 1000000,
             'danh_sach_anh' => [], 'tien_nghi' => [], 'dang_hoat_dong' => true]);
         $coupon = DB::table('khuyen_mai')->insertGetId(['ma' => 'QUOTE10', 'ngay_bat_dau' => '2026-12-01',

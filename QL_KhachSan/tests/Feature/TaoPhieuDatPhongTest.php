@@ -93,13 +93,13 @@ class TaoPhieuDatPhongTest extends TestCase
         $result = $service->tao($data, $this->customer->id, $this->user->id, 'truc_tuyen', $code);
         $this->assertTrue($result['tao_moi']);
         $this->assertSame(2400000, $result['tong_tien']);
-        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
+        $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
             ->where('hanh_dong', 'email_cho_gui')->count());
         $this->assertSame(2, DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $result['id'])->count());
         $this->assertSame(4, DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $result['id'])->pluck('id'))->count());
         $this->assertSame(['Nguyễn A', 'Trần B'], json_decode(DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $result['id'])->first()->danh_sach_khach, true));
         $this->assertFalse($service->tao($data, $this->customer->id, $this->user->id, 'truc_tuyen', $code)['tao_moi']);
-        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
+        $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
             ->where('hanh_dong', 'email_cho_gui')->count());
         try {
             $service->tao([...$data, 'ten_lien_he' => 'Người khác'], $this->customer->id, $this->user->id, 'truc_tuyen', $code);
@@ -371,11 +371,11 @@ class TaoPhieuDatPhongTest extends TestCase
         $holds = app(GiuChoCoHan::class);
         $this->assertTrue($holds->xacNhanCoc($result['id']));
         $this->assertFalse($holds->xacNhanCoc($result['id']));
-        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
+        $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
             ->where('hanh_dong', 'email_cho_gui')->count());
         $this->travel(15)->minutes();
         $this->artisan('dat-phong:het-han')->assertSuccessful();
-        $this->assertSame('da_xac_nhan', DB::table('phieu_dat_phong')->find($result['id'])->trang_thai);
+        $this->assertSame('cho_xac_nhan', DB::table('phieu_dat_phong')->find($result['id'])->trang_thai);
         $this->assertFalse($holds->hetHan($result['id']));
         $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $result['id'])
             ->where('hanh_dong', 'xac_nhan_coc')->count());

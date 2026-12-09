@@ -193,7 +193,7 @@ class DatPhongOnlineController extends Controller
                 'ma_hang' => $booking->ma_hang_khi_dat, 'phan_tram_hang' => $booking->phan_tram_giam_theo_hang_khi_dat,
                 'phan_tram_ma' => $booking->phan_tram_khuyen_mai_khi_dat, 'tong_tien' => $total,
                 'tien_phong_con_hieu_luc' => $activeTotal, 'phi_huy_da_chot' => $feeTotal,
-                'tien_co_the_can_hoan' => max(0, $paid - $activeTotal - $feeTotal),
+                'tien_co_the_can_hoan' => max(0, $paid - $activeTotal - $feeTotal - $services->where('trang_thai', 'da_phuc_vu')->sum(fn ($s) => $s->so_luong * $s->don_gia)),
                 'han_giu_cho' => $booking->han_giu_cho ? CarbonImmutable::parse($booking->han_giu_cho, 'UTC')
                     ->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') : null, 'kenh_dat' => $booking->kenh_dat,
                 'tien_coc_can_tra' => $booking->trang_thai === 'cho_xu_ly' ? TaoPhieuDatPhong::soTienCoc($total) : 0,

@@ -19,22 +19,20 @@ class NhanPhongController extends Controller
         $assigned = DB::table('dem_luu_tru as n')->join('phong as r', 'r.id', '=', 'n.phong_duoc_xep_id')
             ->where('n.chi_tiet_dat_phong_id', $chiTiet)->first(['r.id', 'r.so_phong']);
         $available = $service->phongTrong($phieu, $chiTiet);
-        $now = CarbonImmutable::now('Asia/Ho_Chi_Minh');
-        $canCheckin = ! $detail->thoi_diem_nhan_phong && $assigned
-            && in_array((int) $assigned->id, array_column($available, 'id'), true)
-            && in_array($detail->trang_thai_don, ['da_xac_nhan', 'dang_luu_tru'], true)
-            && $now->greaterThanOrEqualTo(CarbonImmutable::parse($detail->ngay_nhan_phong.' '.config('khach_san.gio_nhan_phong'), 'Asia/Ho_Chi_Minh'))
-            && $now->lessThan(CarbonImmutable::parse($detail->ngay_tra_phong.' '.config('khach_san.gio_tra_phong'), 'Asia/Ho_Chi_Minh'));
+        $conditions = $service->dieuKienNhan($detail, $detail->trang_thai_don);
 
         return Inertia::render('LeTan/DonDatPhong/NhanPhong', [
             'chiTiet' => ['id' => $detail->id, 'phieu_id' => $phieu, 'ma' => $detail->ma,
                 'ten_loai_phong' => $detail->ten_loai_phong, 'so_khach' => $detail->so_khach,
                 'ngay_nhan' => $detail->ngay_nhan_phong, 'ngay_tra' => $detail->ngay_tra_phong,
                 'danh_sach_khach' => json_decode($detail->danh_sach_khach, true),
-                'so_phong' => $assigned?->so_phong, 'thoi_diem_nhan_phong' => $detail->thoi_diem_nhan_phong,
+                'so_phong' => $assigned?->so_phong, 'thoi_diem_nhan_phong' => $detail->thoi_diem_nhan_phong
+                    ? CarbonImmutable::parse($detail->thoi_diem_nhan_phong, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') : null,
                 'thoi_diem_tra_phong' => $detail->thoi_diem_tra_phong,
                 'trang_thai_don' => $detail->trang_thai_don],
-            'phongTrong' => $available, 'coTheNhan' => (bool) $canCheckin,
+            'phongTrong' => $available, 'coTheNhan' => $conditions['co_the_nhan'] && ! $conditions['nhan_som'],
+            'coTheNhanSom' => $conditions['co_the_nhan'] && $conditions['nhan_som'],
+            'dieuKienNhan' => $conditions,
             'phongChuyen' => $detail->thoi_diem_nhan_phong && ! $detail->thoi_diem_tra_phong
                 ? DB::table('phong')->where('loai_phong_id', $detail->loai_phong_id)
                     ->where('dang_hoat_dong', true)->where('trang_thai_ve_sinh', 'sach')
@@ -58,7 +56,8 @@ class NhanPhongController extends Controller
 
     public function nhan(Request $request, int $phieu, int $chiTiet, NhanPhongTaiQuay $service)
     {
-        $service->nhan($phieu, $chiTiet, $request->user()->id);
+        $data = $request->validate(['xac_nhan_som' => ['sometimes', 'boolean']]);
+        $service->nhan($phieu, $chiTiet, $request->user()->id, (bool) ($data['xac_nhan_som'] ?? false));
 
         return back()->with('status', 'Đã ghi nhận khách nhận phòng.');
     }

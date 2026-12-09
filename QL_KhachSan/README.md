@@ -143,7 +143,7 @@ Chạy `php artisan test` để kiểm tra backend và `npm.cmd run build` để
 
 Đăng nhập bằng tài khoản khách rồi mở **Hồ sơ** trên trang chủ hoặc `http://127.0.0.1:8000/ho-so`. Khách có thể cập nhật họ tên, số điện thoại và email. Đổi email yêu cầu mật khẩu hiện tại.
 
-Trên trang đăng nhập, chọn **Quên mật khẩu?**, nhập email của tài khoản rồi mở hộp thư Mailpit tại `http://127.0.0.1:8025`. Mở thư **Đặt lại mật khẩu**, bấm liên kết và nhập mật khẩu mới. Liên kết có hiệu lực 60 phút và dùng một lần. Mailpit nhận thư qua SMTP trên máy local. Gmail và các hộp thư bên ngoài cần cấu hình SMTP gửi thư thực tế.
+Trên trang đăng nhập, chọn **Quên mật khẩu?**, nhập email của tài khoản rồi mở hộp thư Mailpit tại `http://127.0.0.1:8025`. Mở thư **Mã OTP đặt lại mật khẩu**, nhập mã 6 chữ số trong 10 phút rồi đặt mật khẩu mới trên cùng trình duyệt. Mailpit nhận thư qua SMTP trên máy local. Gmail và các hộp thư bên ngoài cần cấu hình SMTP gửi thư thực tế.
 
 Máy này dùng `MAIL_HOST=127.0.0.1` và `MAIL_PORT=1025`. Khi `MAIL_MAILER=log`, thư đặt lại mật khẩu dùng kết nối SMTP để giữ mã đặt lại ngoài log ứng dụng. Khi khởi động lại máy, có thể chạy Mailpit đã cài bằng PowerShell.
 
@@ -152,6 +152,24 @@ Máy này dùng `MAIL_HOST=127.0.0.1` và `MAIL_PORT=1025`. Khi `MAIL_MAILER=log
 ```
 
 Nếu cài trên máy khác, tải chương trình tại [trang cài đặt Mailpit](https://mailpit.axllent.org/docs/install/).
+
+### Gửi OTP đến Gmail thật
+
+Trong file `.env` của máy chạy Laravel, điền thông tin của **hộp thư gửi**. Khách nhập email đã đăng ký của mình ở trang Quên mật khẩu để nhận mã.
+
+```dotenv
+OTP_MAILER=smtp
+MAIL_SCHEME=smtps
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=465
+MAIL_USERNAME="dia-chi-gui@gmail.com"
+MAIL_PASSWORD="mat-khau-ung-dung-cua-hop-thu-gui"
+MAIL_FROM_ADDRESS="dia-chi-gui@gmail.com"
+```
+
+Bật xác minh hai bước cho tài khoản gửi và tạo mật khẩu ứng dụng nếu tài khoản hỗ trợ. Điền mật khẩu ứng dụng trực tiếp trong `.env`, rồi chạy `php artisan config:clear` tại thư mục dự án. Cấu hình SMTP này cũng áp dụng cho các thư khác dùng cùng kết nối. [Hướng dẫn mật khẩu ứng dụng của Google](https://support.google.com/accounts/answer/185833).
+
+Để thử trên máy với Mailpit, dùng `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025`, `MAIL_SCHEME=null` và để trống thông tin đăng nhập SMTP. Mở hộp thư tại [Mailpit local](http://127.0.0.1:8025).
 
 ### Phân quyền T06
 

@@ -18,7 +18,7 @@ export default function QuenMatKhau() {
                 <TruongNhap name="email" label="Email tài khoản" type="email" autoComplete="email" required
                     value={form.data.email} onChange={e => form.setData('email', e.target.value)} error={form.errors.email} />
                 <button className="btn btn-success w-100" disabled={form.processing}>
-                    {form.processing ? 'Đang gửi…' : 'Gửi liên kết đặt lại'}
+                    {form.processing ? 'Đang gửi…' : 'Gửi mã OTP'}
                 </button>
             </form>
             <Link href="/dang-nhap" className="d-inline-block mt-4">Quay lại đăng nhập</Link>

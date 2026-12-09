@@ -109,7 +109,7 @@ CREATE TABLE phieu_dat_phong (
     khach_hang_id BIGINT UNSIGNED NOT NULL,
     kenh_dat ENUM('truc_tuyen','tai_quay') NOT NULL,
     nguoi_tao_id BIGINT UNSIGNED,
-    trang_thai ENUM('cho_xu_ly','da_xac_nhan','dang_luu_tru','da_hoan_tat','da_huy','het_han','khong_den') NOT NULL,
+    trang_thai ENUM('cho_xu_ly','da_xac_nhan','dang_luu_tru','da_hoan_tat','da_huy','het_han','khong_den','cho_xac_nhan') NOT NULL,
     han_giu_cho DATETIME NULL,
     ten_lien_he VARCHAR(150) NOT NULL,
     email_lien_he VARCHAR(254),

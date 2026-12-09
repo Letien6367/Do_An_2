@@ -15,16 +15,39 @@ class QuanLyDonDatPhongController extends Controller
         $filters = $request->validate([
             'tim' => ['nullable', 'string', 'max:100'],
             'kenh' => ['nullable', Rule::in(['truc_tuyen', 'tai_quay'])],
-            'trang_thai' => ['nullable', Rule::in(['cho_xu_ly', 'da_xac_nhan', 'dang_luu_tru', 'da_hoan_tat', 'da_huy', 'het_han', 'khong_den'])],
+            'trang_thai' => ['nullable', Rule::in(['cho_xu_ly', 'cho_xac_nhan', 'da_xac_nhan', 'dang_luu_tru', 'da_hoan_tat', 'da_huy', 'het_han', 'khong_den'])],
             'ngay_nhan' => ['nullable', 'date_format:Y-m-d'],
+            'ngay_dat' => ['nullable', 'date_format:Y-m-d'],
+            'che_do' => ['nullable', Rule::in(['dang_xu_ly', 'tat_ca', 'den_hom_nay', 'yeu_cau'])],
+            'loai_ngay' => ['nullable', Rule::in(['ngay_dat', 'ngay_nhan'])],
+            'tu_ngay' => ['nullable', 'required_with:den_ngay', 'date_format:Y-m-d'],
+            'den_ngay' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:tu_ngay'],
             'yeu_cau_cho' => ['nullable', Rule::in(['1'])],
             'page' => ['nullable', 'integer', 'min:1'],
-        ]);
+        ], [], ['tu_ngay' => 'từ ngày', 'den_ngay' => 'đến ngày', 'loai_ngay' => 'loại ngày', 'che_do' => 'chế độ xem']);
         $term = trim($filters['tim'] ?? '');
+        $today = CarbonImmutable::now('Asia/Ho_Chi_Minh')->toDateString();
+        // Giữ các URL lọc một ngày cũ; URL mới dùng một loại ngày và khoảng ngày.
+        $dateType = $filters['loai_ngay'] ?? (! empty($filters['ngay_nhan']) ? 'ngay_nhan' : 'ngay_dat');
+        $from = $filters['tu_ngay'] ?? $filters['ngay_dat'] ?? $filters['ngay_nhan'] ?? '';
+        $until = $filters['den_ngay'] ?? $from;
+        $mode = $filters['che_do'] ?? ($from !== '' || ! empty($filters['trang_thai']) ? 'tat_ca' : 'dang_xu_ly');
+        if ($mode === 'dang_xu_ly' && ! empty($filters['trang_thai'])) {
+            $mode = 'tat_ca';
+        }
+        $exactCode = $term !== '' && DB::table('phieu_dat_phong')->where('ma', $term)->exists();
+        if ($exactCode) {
+            // Tra đúng mã luôn tìm toàn bộ lịch sử, tránh bộ lọc cũ che mất đơn.
+            $filters = ['tim' => $term, 'page' => $filters['page'] ?? 1];
+            $mode = 'tat_ca';
+            $from = $until = '';
+        }
         $query = DB::table('phieu_dat_phong as p')->join('khach_hang as k', 'k.id', '=', 'p.khach_hang_id')
             ->select('p.id', 'p.ma', 'p.khach_hang_id', 'p.kenh_dat', 'p.trang_thai', 'p.ten_lien_he',
                 'p.so_dien_thoai_lien_he', 'p.thoi_diem_tao', 'k.ten as ten_khach');
-        if ($term !== '') {
+        if ($exactCode) {
+            $query->where('p.ma', $term);
+        } elseif ($term !== '') {
             $escaped = addcslashes($term, '%_\\');
             $query->where(fn ($q) => $q->where('p.ma', 'like', "%$escaped%")
                 ->orWhere('p.ten_lien_he', 'like', "%$escaped%")
@@ -35,6 +58,25 @@ class QuanLyDonDatPhongController extends Controller
         if (! empty($filters['kenh'])) {
             $query->where('p.kenh_dat', $filters['kenh']);
         }
+        if ($mode === 'dang_xu_ly') {
+            $query->whereIn('p.trang_thai', ['cho_xu_ly', 'cho_xac_nhan', 'da_xac_nhan', 'dang_luu_tru']);
+        }
+        if ($mode === 'den_hom_nay') {
+            $query->whereIn('p.trang_thai', ['da_xac_nhan', 'dang_luu_tru'])
+                ->whereExists(fn ($q) => $q->selectRaw('1')->from('chi_tiet_dat_phong as d')
+                    ->whereColumn('d.phieu_dat_phong_id', 'p.id')->where('d.ngay_nhan_phong', $today)
+                    ->whereNull('d.thoi_diem_nhan_phong')
+                    ->whereExists(fn ($n) => $n->selectRaw('1')->from('dem_luu_tru as n')
+                        ->whereColumn('n.chi_tiet_dat_phong_id', 'd.id')->where('n.trang_thai', 'da_giu_cho')));
+        }
+        if ($from !== '' && $dateType === 'ngay_dat') {
+            $start = CarbonImmutable::parse($from, 'Asia/Ho_Chi_Minh')->startOfDay()->utc();
+            $end = CarbonImmutable::parse($until, 'Asia/Ho_Chi_Minh')->addDay()->startOfDay()->utc();
+            $query->where('p.thoi_diem_tao', '>=', $start)->where('p.thoi_diem_tao', '<', $end);
+        } elseif ($from !== '') {
+            $query->whereExists(fn ($q) => $q->selectRaw('1')->from('chi_tiet_dat_phong as d')
+                ->whereColumn('d.phieu_dat_phong_id', 'p.id')->whereBetween('d.ngay_nhan_phong', [$from, $until]));
+        }
         if (! empty($filters['trang_thai'])) {
             $query->where('p.trang_thai', $filters['trang_thai']);
         }
@@ -42,11 +84,12 @@ class QuanLyDonDatPhongController extends Controller
             $query->whereExists(fn ($q) => $q->selectRaw('1')->from('chi_tiet_dat_phong as d')
                 ->whereColumn('d.phieu_dat_phong_id', 'p.id')->where('d.ngay_nhan_phong', $filters['ngay_nhan']));
         }
-        if (! empty($filters['yeu_cau_cho'])) {
+        if ($mode === 'yeu_cau' || ! empty($filters['yeu_cau_cho'])) {
             $query->whereExists(fn ($q) => $q->selectRaw('1')->from('yeu_cau_doi_huy as y')
                 ->whereColumn('y.phieu_dat_phong_id', 'p.id')->where('y.trang_thai', 'cho_xu_ly'));
         }
-        $bookings = $query->orderByDesc('p.thoi_diem_tao')->orderByDesc('p.id')->paginate(20)->withQueryString();
+        $bookings = $query->orderByDesc('p.thoi_diem_tao')->orderByDesc('p.id')
+            ->paginate(20, ['*'], 'page', $exactCode ? 1 : null)->withQueryString();
         $ids = $bookings->getCollection()->pluck('id');
         $rooms = DB::table('chi_tiet_dat_phong')->whereIn('phieu_dat_phong_id', $ids)
             ->selectRaw('phieu_dat_phong_id, COUNT(*) as so_phong, MIN(ngay_nhan_phong) as ngay_nhan, MAX(ngay_tra_phong) as ngay_tra')
@@ -61,15 +104,18 @@ class QuanLyDonDatPhongController extends Controller
             ->selectRaw('phieu_dat_phong_id, COUNT(*) as so_luong')->groupBy('phieu_dat_phong_id')->get()->keyBy('phieu_dat_phong_id');
         $bookings->through(fn ($row) => [
             ...((array) $row), 'so_phong' => (int) ($rooms[$row->id]->so_phong ?? 0),
+            'ngay_dat' => CarbonImmutable::parse($row->thoi_diem_tao, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->toDateString(),
+            'gio_dat' => CarbonImmutable::parse($row->thoi_diem_tao, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->format('H:i'),
             'ngay_nhan' => $rooms[$row->id]->ngay_nhan ?? null, 'ngay_tra' => $rooms[$row->id]->ngay_tra ?? null,
             'tong_tien_phong' => (int) ($prices[$row->id]->tong ?? 0),
             'tien_da_thu' => (int) ($paid[$row->id]->tong ?? 0),
             'yeu_cau_cho' => (int) ($pending[$row->id]->so_luong ?? 0),
         ]);
 
-        return Inertia::render('LeTan/DonDatPhong/DanhSach', ['phieu' => $bookings, 'boLoc' => [
+        return Inertia::render('LeTan/DonDatPhong/DanhSach', ['phieu' => $bookings, 'homNay' => $today, 'traMa' => $exactCode, 'boLoc' => [
             'tim' => $term, 'kenh' => $filters['kenh'] ?? '', 'trang_thai' => $filters['trang_thai'] ?? '',
             'ngay_nhan' => $filters['ngay_nhan'] ?? '', 'yeu_cau_cho' => $filters['yeu_cau_cho'] ?? '',
+            'che_do' => $mode, 'loai_ngay' => $dateType, 'tu_ngay' => $from, 'den_ngay' => $filters['den_ngay'] ?? '',
         ]]);
     }
 
@@ -145,13 +191,14 @@ class QuanLyDonDatPhongController extends Controller
                 'han_giu_cho' => $booking->han_giu_cho ? CarbonImmutable::parse($booking->han_giu_cho, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') : null,
                 'tong_tien_phong' => $total, 'tien_phong_con_hieu_luc' => $activeTotal,
                 'tien_dich_vu_da_phuc_vu' => $servedServices,
-                'phi_huy_da_chot' => $feeTotal, 'tien_can_hoan' => max(0, $paid - $activeTotal - $feeTotal),
+                'phi_huy_da_chot' => $feeTotal, 'tien_can_hoan' => max(0, $paid - $activeTotal - $feeTotal - $servedServices),
                 'tien_da_thu' => $paid, 'chinh_sach' => DB::table('chinh_sach_dat_phong')->find($booking->chinh_sach_id),
                 'hoa_don' => $invoice, 'chi_tiet_hoa_don' => $invoiceLines],
             'danhGia' => ['so_sao' => $booking->so_sao, 'binh_luan' => $booking->binh_luan,
                 'noi_dung_phan_hoi' => $booking->noi_dung_phan_hoi,
                 'nguoi_phan_hoi_id' => $booking->nguoi_phan_hoi_id],
             'phong' => $rooms, 'giaoDich' => $payments, 'yeuCau' => $requests,
+            'phiHuyTheoKhach' => $booking->trang_thai === 'da_xac_nhan' ? app(\App\Services\GuiYeuCauDoiHuy::class)->phiHuy($phieu, null, CarbonImmutable::now('Asia/Ho_Chi_Minh')) : 0,
             'phiHuy' => $cancellationFees, 'coTheKhongDen' => $canNoShow,
             'phiKhongDenDuKien' => $activeTotal,
         ]);

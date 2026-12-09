@@ -26,6 +26,6 @@ export default function DanhSach({ viec, nhanVien, phong, baoHong, quanTri }) {
             <label className="form-label" htmlFor="incident-room">Phòng</label><select id="incident-room" className="form-select mb-2" value={incident.data.phong_id} onChange={e => incident.setData('phong_id', e.target.value)}><option value="">Chọn phòng</option>{phong.map(p => <option key={p.id} value={p.id}>{p.so_phong}</option>)}</select>
             <label className="form-label" htmlFor="incident-text">Nội dung sự cố</label><textarea id="incident-text" className="form-control mb-2" value={incident.data.noi_dung} onChange={e => incident.setData('noi_dung', e.target.value)} />
             {Object.values(incident.errors).map((error, i) => <p key={i} role="alert" className="text-danger">{error}</p>)}<button className="btn btn-outline-danger" disabled={incident.processing}>Gửi báo hỏng</button></form></section>
-        {quanTri && <section className="work-panel"><h2 className="h5">Báo hỏng mới</h2>{baoHong.map(row => <p key={row.id}>Phòng #{row.phong_id}: {row.noi_dung} · {row.thoi_diem} · <Link href={`/quan-tri/phong/${row.phong_id}/bao-tri/them`}>Tạo lịch bảo trì</Link></p>)}</section>}
+        {quanTri && <section className="work-panel"><h2 className="h5">Báo hỏng mới</h2>{baoHong.map(row => <p key={row.id}>Phòng {row.so_phong}: {row.noi_dung} · {row.thoi_diem} · <Link href={`/quan-tri/phong/${row.phong_id}/bao-tri/them`}>Tạo lịch bảo trì</Link></p>)}</section>}
     </NhanVienLayout>;
 }

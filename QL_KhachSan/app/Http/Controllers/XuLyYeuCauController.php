@@ -36,6 +36,17 @@ class XuLyYeuCauController extends Controller
             'phiHuyDuKien' => $cancelData['phi_huy_uoc_tinh'] ?? null, 'daThuRong' => $paid]);
     }
 
+    public function quyetDinhDon(Request $request, int $phieu, XuLyHuyDon $service)
+    {
+        $data = $request->validate([
+            'hanh_dong' => ['required', Rule::in(['xac_nhan', 'tu_choi', 'huy_tu_khach_san', 'huy_theo_khach'])],
+            'ly_do' => ['required_unless:hanh_dong,xac_nhan', 'nullable', 'string', 'max:1000'],
+        ]);
+        $service->quyetDinh($phieu, $request->user()->id, $data['hanh_dong'], $data['ly_do'] ?? null);
+
+        return to_route('reception.bookings.show', $phieu)->with('status', 'Đã cập nhật đơn đặt phòng.');
+    }
+
     public function xuLy(Request $request, int $phieu, int $yeuCau, XuLyDoiNgay $change, XuLyHuyDon $cancel)
     {
         $data = $request->validate(['quyet_dinh' => ['required', Rule::in(['duyet', 'tu_choi'])],

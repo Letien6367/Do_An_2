@@ -4,8 +4,8 @@ import PhanTrang from "../../../components/PhanTrang";
 import { tien } from "../../../components/TomTatBaoGia";
 
 const labels = {
-    cho_xu_ly: "Chờ xử lý",
-    da_xac_nhan: "Đã xác nhận",
+    cho_xu_ly: "Chờ cọc",
+    cho_xac_nhan: "Chờ xác nhận", da_xac_nhan: "Đã xác nhận",
     dang_luu_tru: "Đang lưu trú",
     da_hoan_tat: "Đã hoàn tất",
     da_huy: "Đã hủy",

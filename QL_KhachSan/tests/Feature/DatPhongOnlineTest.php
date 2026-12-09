@@ -13,6 +13,8 @@ class DatPhongOnlineTest extends TestCase
 {
     private User $user;
 
+    private User $staff;
+
     private KhachHang $customer;
 
     private LoaiPhong $type;
@@ -31,6 +33,7 @@ class DatPhongOnlineTest extends TestCase
         $this->withoutVite();
         $this->travelTo(now()->setDate(2026, 12, 3));
         $this->user = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $this->staff = User::factory()->create(['vai_tro' => 'le_tan']);
         $this->customer = KhachHang::create(['nguoi_dung_id' => $this->user->id, 'ten' => 'Khách online',
             'email' => $this->user->email, 'hang_thanh_vien_id' => DB::table('hang_thanh_vien')->where('ma', 'THUONG')->value('id')]);
         $this->type = LoaiPhong::create(['ma' => 'WEB18-'.bin2hex(random_bytes(4)), 'ten' => 'Phòng đặt online',
@@ -68,6 +71,7 @@ class DatPhongOnlineTest extends TestCase
             $this->type->delete();
             $this->customer->delete();
             $this->user->delete();
+            $this->staff->delete();
         } finally {
             parent::tearDown();
         }
@@ -91,6 +95,12 @@ class DatPhongOnlineTest extends TestCase
         $this->post('/dat-phong/xem-truoc', $this->input())->assertRedirect();
         $this->post('/dat-phong/xac-nhan')->assertRedirect();
         $booking = DB::table('phieu_dat_phong')->where('khach_hang_id', $this->customer->id)->sole();
+        $this->assertSame('cho_xac_nhan', $booking->trang_thai);
+        $route = '/le-tan/don-dat-phong/'.$booking->id.'/quyet-dinh';
+        $this->post($route, ['hanh_dong' => 'xac_nhan'])->assertForbidden();
+        $this->actingAs($this->staff)->post($route, ['hanh_dong' => 'xac_nhan'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('phieu_dat_phong', ['id' => $booking->id, 'trang_thai' => 'da_xac_nhan']);
+        $this->actingAs($this->user);
         $details = DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $booking->id)->orderBy('id')->pluck('id');
         $beforeNights = DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', $details)->get();
         $payload = ['loai' => 'huy', 'chi_tiet_dat_phong_id' => $details[0], 'ly_do' => 'Khách thay đổi lịch trình cá nhân'];
@@ -135,6 +145,8 @@ class DatPhongOnlineTest extends TestCase
         $this->post('/dat-phong/xem-truoc', $this->input())->assertRedirect();
         $this->post('/dat-phong/xac-nhan')->assertRedirect();
         $booking = DB::table('phieu_dat_phong')->where('khach_hang_id', $this->customer->id)->sole();
+        $this->actingAs($this->staff)->post('/le-tan/don-dat-phong/'.$booking->id.'/quyet-dinh', ['hanh_dong' => 'xac_nhan'])->assertSessionHasNoErrors();
+        $this->actingAs($this->user);
         $detailId = DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $booking->id)->orderBy('id')->value('id');
         $this->travelTo(CarbonImmutable::parse('2026-12-09 14:01:00', 'Asia/Ho_Chi_Minh'));
         $this->post('/dat-phong/'.$booking->ma.'/yeu-cau', ['loai' => 'huy',
@@ -245,7 +257,7 @@ class DatPhongOnlineTest extends TestCase
         $signed = $this->vnpayPayload($second);
         $this->getJson('/thanh-toan/vnpay/ipn?'.http_build_query($signed))->assertJsonPath('RspCode', '00');
         $this->getJson('/thanh-toan/vnpay/ipn?'.http_build_query($signed))->assertJsonPath('RspCode', '02');
-        $this->assertSame('da_xac_nhan', DB::table('phieu_dat_phong')->where('id', $booking->id)->value('trang_thai'));
+        $this->assertSame('cho_xac_nhan', DB::table('phieu_dat_phong')->where('id', $booking->id)->value('trang_thai'));
         $this->assertSame(1, DB::table('giao_dich_thanh_toan')->where('phieu_dat_phong_id', $booking->id)
             ->where('loai', 'dat_coc')->where('trang_thai', 'thanh_cong')->count());
         $this->getJson('/thanh-toan/vnpay/ipn?'.http_build_query($this->vnpayPayload($first, '00', '999999999')))
@@ -273,6 +285,47 @@ class DatPhongOnlineTest extends TestCase
             ->where('trang_thai', 'da_giu_cho')->count());
         $this->assertSame(1, DB::table('giao_dich_thanh_toan')->where('phieu_dat_phong_id', $booking->id)
             ->where('loai', 'hoan_tien')->where('trang_thai', 'cho_xu_ly')->count());
+    }
+
+    public function test_staff_cancels_confirmed_booking_with_fee_based_on_initiator(): void
+    {
+        foreach (['huy_theo_khach' => 1200000, 'huy_tu_khach_san' => 0] as $action => $fee) {
+            $this->travelTo(CarbonImmutable::parse('2026-12-09 16:00', 'Asia/Ho_Chi_Minh'));
+            $this->actingAs($this->user)->get('/dat-phong');
+            $this->post('/dat-phong/xem-truoc', $this->input());
+            $this->post('/dat-phong/xac-nhan');
+            $booking = DB::table('phieu_dat_phong')->where('khach_hang_id', $this->customer->id)->orderByDesc('id')->first();
+            $route = '/le-tan/don-dat-phong/'.$booking->id.'/quyet-dinh';
+            $this->actingAs($this->staff)->post($route, ['hanh_dong' => 'xac_nhan'])->assertSessionHasNoErrors();
+            $this->post($route, ['hanh_dong' => $action, 'ly_do' => 'Thử chính sách hủy'])->assertSessionHasNoErrors();
+            $event = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking->id)->where('hanh_dong', 'duyet_huy')->sole();
+            $this->assertSame($fee, json_decode($event->noi_dung_thay_doi, true)['sau']['phi_da_chot']);
+            $this->assertDatabaseHas('phieu_dat_phong', ['id' => $booking->id, 'trang_thai' => 'da_huy']);
+        }
+    }
+
+    public function test_staff_refuses_paid_booking_once_and_releases_rooms(): void
+    {
+        $this->actingAs($this->user)->get('/dat-phong');
+        $this->post('/dat-phong/xem-truoc', $this->input());
+        $this->post('/dat-phong/xac-nhan');
+        $booking = DB::table('phieu_dat_phong')->where('khach_hang_id', $this->customer->id)->sole();
+        DB::table('giao_dich_thanh_toan')->insert([
+            'phieu_dat_phong_id' => $booking->id, 'ma_yeu_cau_giao_dich' => uniqid('RTEST'),
+            'loai' => 'dat_coc', 'phuong_thuc' => 'cong_thanh_toan', 'nha_cung_cap' => 'VNPAY',
+            'trang_thai' => 'thanh_cong', 'so_tien' => 450000, 'thoi_diem_thanh_toan' => now(),
+        ]);
+        $route = '/le-tan/don-dat-phong/'.$booking->id.'/quyet-dinh';
+        $this->actingAs($this->staff)->post($route, ['hanh_dong' => 'tu_choi'])->assertSessionHasErrors('ly_do');
+        $payload = ['hanh_dong' => 'tu_choi', 'ly_do' => 'Phòng cần sửa chữa'];
+        $this->post($route, $payload)->assertSessionHasNoErrors();
+        $this->post($route, $payload)->assertSessionHasErrors('yeu_cau');
+        $this->assertDatabaseHas('phieu_dat_phong', ['id' => $booking->id, 'trang_thai' => 'da_huy']);
+        $this->assertDatabaseHas('giao_dich_thanh_toan', ['phieu_dat_phong_id' => $booking->id,
+            'loai' => 'hoan_tien', 'so_tien' => 450000, 'trang_thai' => 'cho_xu_ly']);
+        $this->assertSame(1, DB::table('yeu_cau_doi_huy')->where('phieu_dat_phong_id', $booking->id)->count());
+        $this->assertFalse(DB::table('dem_luu_tru as n')->join('chi_tiet_dat_phong as d', 'd.id', '=', 'n.chi_tiet_dat_phong_id')
+            ->where('d.phieu_dat_phong_id', $booking->id)->where('n.trang_thai', 'da_giu_cho')->exists());
     }
 
     public function test_price_and_stock_changes_require_new_preview(): void
