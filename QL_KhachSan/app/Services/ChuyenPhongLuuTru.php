@@ -31,17 +31,8 @@ class ChuyenPhongLuuTru
                 throw ValidationException::withMessages(['phong_id' => 'Lịch phòng hiện tại không hợp lệ hoặc đã chuyển sang phòng này.']);
             }
             $room = DB::table('phong')->where('id', $roomId)->lockForUpdate()->firstOrFail();
-            if ((int) $room->loai_phong_id !== (int) $detail->loai_phong_id || ! $room->dang_hoat_dong
-                || $room->trang_thai_ve_sinh !== 'sach') {
-                throw ValidationException::withMessages(['phong_id' => 'Phòng mới phải cùng loại, hoạt động và đã sạch.']);
-            }
-            if (DB::table('cong_viec_phong')->where('phong_id', $roomId)->where('loai', 'bao_tri')
-                ->where('trang_thai', '<>', 'da_huy')->where('ngay_bat_dau', '<', $detail->ngay_tra_phong)
-                ->where('ngay_ket_thuc', '>', $today)->exists()
-                || DB::table('dem_luu_tru')->where('phong_duoc_xep_id', $roomId)
-                    ->whereBetween('ngay_luu_tru', [$today, CarbonImmutable::parse($detail->ngay_tra_phong)->subDay()->toDateString()])
-                    ->whereIn('trang_thai', ['da_giu_cho', 'da_o'])->where('chi_tiet_dat_phong_id', '<>', $detailId)->exists()) {
-                throw ValidationException::withMessages(['phong_id' => 'Phòng mới đã có khách hoặc đang bảo trì trong kỳ còn lại.']);
+            if (! app(NhanPhongTaiQuay::class)->phongChuyenDuoc($detail, $room)) {
+                throw ValidationException::withMessages(['phong_id' => 'Chọn phòng cùng loại, sạch, không có khách đang ở và trống toàn bộ kỳ còn lại.']);
             }
             DB::table('dem_luu_tru')->whereIn('id', $nights->pluck('id'))->update(['phong_duoc_xep_id' => $roomId]);
             DB::table('phong')->where('id', $oldId)->update(['trang_thai_ve_sinh' => 'can_don']);

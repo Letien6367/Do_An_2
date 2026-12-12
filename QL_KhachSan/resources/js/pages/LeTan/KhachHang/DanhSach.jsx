@@ -2,14 +2,14 @@ import { Link } from "@inertiajs/react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
 import PhanTrang from "../../../components/PhanTrang";
 
-export default function DanhSach({ khachHang, tim }) {
+export default function DanhSach({ khachHang, tim, chonKhach }) {
     return (
         <NhanVienLayout
-            title="Khách hàng"
+            title={chonKhach ? "Chọn khách để đặt phòng tại quầy" : "Khách hàng"}
             description="Tìm theo mã đặt, tên, email hoặc số điện thoại. Hồ sơ trùng tên hay dùng chung số được hiển thị riêng."
             action={
                 <Link
-                    href="/le-tan/khach-hang/them"
+                    href={chonKhach ? "/le-tan/khach-hang/them?chon_khach=1" : "/le-tan/khach-hang/them"}
                     className="btn btn-success"
                 >
                     Tạo khách vãng lai
@@ -21,6 +21,7 @@ export default function DanhSach({ khachHang, tim }) {
                 action="/le-tan/khach-hang"
                 className="row g-2 mb-4"
             >
+                {chonKhach && <input type="hidden" name="chon_khach" value="1" />}
                 <div className="col-md-9">
                     <label htmlFor="tim" className="form-label">
                         Mã đặt, tên, email hoặc số điện thoại
@@ -49,7 +50,7 @@ export default function DanhSach({ khachHang, tim }) {
                                 <th>Khách</th>
                                 <th>Liên hệ</th>
                                 <th>Hạng</th>
-                                <th>Hồ sơ</th>
+                                <th>{chonKhach ? "Đặt phòng" : "Hồ sơ"}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -73,9 +74,10 @@ export default function DanhSach({ khachHang, tim }) {
                                     <td>{k.hang}</td>
                                     <td>
                                         <Link
-                                            href={`/le-tan/khach-hang/${k.id}`}
+                                            className={chonKhach ? "btn btn-outline-success btn-sm" : undefined}
+                                            href={chonKhach ? `/le-tan/dat-phong?khach_hang_id=${k.id}` : `/le-tan/khach-hang/${k.id}`}
                                         >
-                                            Xem hồ sơ
+                                            {chonKhach ? "Chọn khách" : "Xem hồ sơ"}
                                         </Link>
                                     </td>
                                 </tr>

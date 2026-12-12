@@ -155,6 +155,26 @@ class T35T38Test extends TestCase
         $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'cap_nhat_hang_khach')->where('doi_tuong_id', $f['customer'])->count());
     }
 
+    public function test_settled_invoice_only_accepts_the_outstanding_balance(): void
+    {
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $fixture = $this->booking();
+        $id = $fixture['booking'];
+        $this->night($fixture, '2026-12-05');
+        $this->actingAs($staff)->post("/le-tan/don-dat-phong/$id/hoa-don")->assertSessionHasNoErrors();
+        $invoice = DB::table('hoa_don')->where('phieu_dat_phong_id', $id)->value('id');
+        $total = (int) DB::table('chi_tiet_hoa_don')->where('hoa_don_id', $invoice)->selectRaw('SUM(so_luong * don_gia - tien_giam) AS total')->value('total');
+        $data = ['ma_yeu_cau_giao_dich' => 'QA-BALANCE', 'phuong_thuc' => 'tien_mat', 'ma_tham_chieu' => 'QA-PAY',
+            'so_tien' => $total, 'loai' => 'dat_coc', 'da_doi_chieu' => true];
+        $url = "/le-tan/so-thu/$id/thu";
+        $this->post($url, $data)->assertSessionHasErrors('giao_dich');
+        $data['loai'] = 'thanh_toan';
+        $this->post($url, [...$data, 'so_tien' => $total + 1])->assertSessionHasErrors('giao_dich');
+        $this->post($url, $data)->assertSessionHasNoErrors();
+        $this->post($url, [...$data, 'ma_yeu_cau_giao_dich' => 'QA-EXTRA', 'ma_tham_chieu' => 'QA-EXTRA', 'so_tien' => 1])
+            ->assertSessionHasErrors('giao_dich');
+    }
+
     public function test_housekeeping_assignment_permissions_and_clean_completion(): void
     {
         $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
@@ -172,6 +192,8 @@ class T35T38Test extends TestCase
         $this->assertDatabaseHas('phong', ['id' => $room, 'trang_thai_ve_sinh' => 'sach']);
         $this->post('/le-tan/don-phong/bao-hong', ['phong_id' => $room, 'noi_dung' => 'Máy lạnh bị hỏng'])->assertRedirect();
         $this->assertDatabaseHas('cong_viec_phong', ['id' => $job, 'trang_thai' => 'da_hoan_tat']);
+        $this->get('/le-tan/don-phong')->assertInertia(fn ($p) => $p->where('baoHong.0.phong_id', $room));
+        $this->actingAs($other)->get('/le-tan/don-phong')->assertInertia(fn ($p) => $p->has('baoHong', 0));
         $this->assertDatabaseMissing('cong_viec_phong', ['phong_id' => $room, 'loai' => 'bao_tri']);
     }
 

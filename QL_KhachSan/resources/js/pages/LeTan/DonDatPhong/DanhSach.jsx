@@ -68,7 +68,7 @@ export default function DanhSach({ phieu, boLoc, homNay, traMa }) {
                 <div className="table-responsive"><table className="table align-middle"><thead><tr><th>Mã đơn</th><th>Khách và liên hệ</th><th>Kênh · trạng thái</th><th>Lưu trú</th><th>Tiền phòng</th><th>Đã thu ròng</th><th>Chi tiết</th></tr></thead>
                     <tbody>{phieu.data.map(p => <tr key={p.id}><td><strong style={{ overflowWrap: 'anywhere' }}>{p.ma}</strong><br /><small className="text-muted">{hienNgay(p.ngay_dat)} · {p.gio_dat}</small></td>
                         <td>{p.ten_khach}<br /><small>{p.so_dien_thoai_lien_he}</small></td>
-                        <td>{p.kenh_dat === "tai_quay" ? "Tại quầy" : "Online"}<br /><span className="badge text-bg-light">{trangThai[p.trang_thai] || p.trang_thai}</span>{p.yeu_cau_cho > 0 && <div><span className="badge text-bg-warning">{p.yeu_cau_cho} yêu cầu chờ</span></div>}</td>
+                        <td>{p.kenh_dat === "tai_quay" ? "Tại quầy" : "Online"}<br /><span className="badge text-bg-light">{trangThai[p.trang_thai] || p.trang_thai}</span>{p.cho_lau && <div className="text-danger small fw-semibold">Chờ lâu · cần duyệt</div>}{p.yeu_cau_cho > 0 && <div><span className="badge text-bg-warning">{p.yeu_cau_cho} yêu cầu chờ</span></div>}</td>
                         <td>{p.so_phong} phòng<br /><small>{p.ngay_nhan} → {p.ngay_tra}</small></td><td>{tien(p.tong_tien_phong)}</td><td>{tien(p.tien_da_thu)}</td>
                         <td><Link className="btn btn-outline-success btn-sm" href={`/le-tan/don-dat-phong/${p.id}`}>Xem đơn</Link></td></tr>)}</tbody></table></div>}
             <PhanTrang data={phieu} />

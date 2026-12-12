@@ -208,7 +208,6 @@ a { text-underline-offset: .2em; }
 .home-invitation .btn { flex: none; }
 .guest-footer { padding-block: 2.5rem; color: var(--muted); align-items: start; }
 .guest-footer p { margin: .7rem 0 0; font-size: .875rem; }
-.guest-footer > small { max-width: 32ch; font-size: .8rem; }
 .gallery-dialog { max-width: min(1100px, 94vw); padding: 0; border: 0; border-radius: .7rem; background: #fff; color: var(--ink); }
 .gallery-dialog::backdrop { background: #061f18d9; }
 .gallery-content { padding: 1rem; }

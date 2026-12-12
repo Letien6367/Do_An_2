@@ -15,6 +15,7 @@ class BaoTriRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'bao_hong_id' => ['nullable', 'integer', 'min:1'],
             'ngay_bat_dau' => ['required', 'date_format:Y-m-d'],
             'ngay_ket_thuc' => ['required', 'date_format:Y-m-d', 'after:ngay_bat_dau'],
             'ghi_chu' => ['required', 'string', 'max:10000'],

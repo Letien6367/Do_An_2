@@ -15,7 +15,7 @@ export default function CongSuat({ boLoc, congSuat, don, loaiPhoBien, khachQuayL
         <div className="row g-4"><section className="col-lg-6"><div className="work-panel h-100"><h2 className="h5">Công suất phòng</h2>
             <p><strong>{congSuat.phong_dem_da_o}</strong> phòng đêm đã ở / <strong>{congSuat.phong_dem_mo_ban}</strong> phòng đêm mở bán.</p>
             <p className="h3">{congSuat.ty_le === null ? 'Chưa có công suất trong kỳ' : `${congSuat.ty_le}%`}</p>
-            <p className="small text-secondary mb-0">Mỗi ngày tại giờ nhận phòng: đếm phòng đang hoạt động, trừ phòng có bảo trì bao phủ ngày đó. Tử số là đêm đã ở. Nhật ký tạo/sửa/xóa phòng và bảo trì được dùng để dựng trạng thái lịch sử; phòng nhập trực tiếp không có nhật ký được xem như tồn tại cả kỳ.</p>
+            <p className="small text-secondary mb-0">Mỗi ngày tại giờ nhận phòng: đếm phòng đang hoạt động, trừ phòng có bảo trì bao phủ ngày đó. Số đêm đã ở được chốt khi khách trả phòng. Kỳ lưu trú đang diễn ra sẽ được cập nhật sau khi trả phòng. Nhật ký tạo/sửa/xóa phòng và bảo trì được dùng để dựng trạng thái lịch sử; phòng nhập trực tiếp không có nhật ký được xem như tồn tại cả kỳ.</p>
         </div></section><section className="col-lg-6"><div className="work-panel h-100"><h2 className="h5">Đơn và khách</h2>
             <p>Tổng đơn tạo trong kỳ: <strong>{don.tong}</strong> · Online: {don.online} · Tại quầy: {don.tai_quay}</p>
             <p>Đơn hủy: <strong>{don.huy}</strong> · Tỷ lệ hủy: {don.ty_le_huy === null ? 'Chưa có đơn' : `${don.ty_le_huy}%`}</p>

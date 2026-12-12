@@ -52,17 +52,24 @@ class SoThuTaiQuayController extends Controller
             ->join('chi_tiet_dat_phong as d', 'd.id', '=', 's.chi_tiet_dat_phong_id')
             ->where('d.phieu_dat_phong_id', $phieu)->where('s.trang_thai', 'da_phuc_vu')
             ->selectRaw('COALESCE(SUM(s.so_luong * s.don_gia), 0) as tong')->value('tong');
-        $fees = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $phieu)
-            ->whereIn('hanh_dong', ['duyet_huy', 'danh_dau_khong_den'])->get()
-            ->sum(fn ($event) => (int) (json_decode($event->noi_dung_thay_doi, true)['sau']['phi_da_chot'] ?? 0));
+        $releases = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $phieu)
+            ->whereIn('hanh_dong', ['duyet_huy', 'danh_dau_khong_den'])->get();
+        $fees = $releases->sum(fn ($event) => (int) (json_decode($event->noi_dung_thay_doi, true)['sau']['phi_da_chot'] ?? 0));
 
         return Inertia::render('LeTan/SoThu/ChiTiet', [
-            'phieu' => $booking, 'tongTienPhong' => $total, 'tienPhongConHieuLuc' => $activeRoomTotal,
+            'daGiaiPhong' => $releases->isNotEmpty(), 'phieu' => $booking, 'tongTienPhong' => $total, 'tienPhongConHieuLuc' => $activeRoomTotal,
             'tienDichVuDaPhucVu' => $servedServices, 'phiDaChot' => $fees,
             'tongHoaDon' => $invoiceTotal, 'coHoaDon' => (bool) $invoice,
             'tongHop' => ['thu' => $ledgerData['thu'], 'hoan' => $ledgerData['hoan'], 'thu_rong' => $ledgerData['thu_rong']],
             'giaoDich' => $ledgerData['giao_dich'],
         ], $this->messages(), $this->attributes());
+    }
+
+    public function boSungDoiSoat(Request $request, int $phieu, \App\Services\XuLyHuyDon $service)
+    {
+        $service->boSungDoiSoat($phieu, $request->user()->id);
+
+        return to_route('reception.ledger', $phieu)->with('status', 'Đã đối chiếu các khoản hoàn qua cổng trong sổ thu.');
     }
 
     public function thu(Request $request, int $phieu, SoThuTaiQuay $ledger)

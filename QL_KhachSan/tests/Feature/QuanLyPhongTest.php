@@ -34,6 +34,19 @@ class QuanLyPhongTest extends TestCase
         $this->actingAs($this->admin);
     }
 
+    public function test_maintenance_can_link_to_one_specific_incident_once(): void
+    {
+        $room = $this->rooms[0]->id;
+        $this->post('/le-tan/don-phong/bao-hong', ['phong_id' => $room, 'noi_dung' => 'Máy lạnh bị hỏng'])->assertRedirect();
+        $incident = DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'bao_hong_phong')->where('doi_tuong_id', $room)->sole();
+        $data = [...$this->job(), 'bao_hong_id' => $incident->id];
+        $this->post("/quan-tri/phong/$room/bao-tri", $data)->assertRedirect()->assertSessionHasNoErrors();
+        $this->post("/quan-tri/phong/$room/bao-tri", $data)->assertSessionHasErrors('bao_hong_id');
+        $this->assertSame(1, DB::table('cong_viec_phong')->where('phong_id', $room)->where('loai', 'bao_tri')->count());
+        $this->get('/le-tan/don-phong')->assertInertia(fn ($page) => $page
+            ->where('baoHong', fn ($rows) => collect($rows)->contains(fn ($row) => $row['id'] === $incident->id && $row['lich_id'] > 0)));
+    }
+
     protected function tearDown(): void
     {
         try {

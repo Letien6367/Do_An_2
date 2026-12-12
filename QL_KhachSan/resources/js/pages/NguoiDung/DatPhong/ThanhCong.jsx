@@ -14,6 +14,7 @@ const labels = {
 };
 
 export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYeuCau = false, phiHuyUocTinh = {}, thoiDiemUocTinh, ngayDatLai, ngayTraDatLai }) {
+    const withdrawal = useForm({});
     const payment = useForm({});
     const review = useForm({ so_sao: 5, binh_luan: '' });
     const latest = [...phieu.thanh_toan].reverse().find(item => item.loai === 'dat_coc' && item.phuong_thuc === 'cong_thanh_toan');
@@ -52,6 +53,12 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                 {payment.errors.coc && <p className="text-danger" role="alert">{payment.errors.coc}</p>}
                 {phieu.trang_thai === 'het_han' && phieu.thanh_toan.some(item => item.loai === 'hoan_tien' && item.trang_thai === 'cho_xu_ly') && <p className="alert alert-info">Cọc đến sau khi phiếu hết hạn đang được đối soát và xử lý hoàn. Phòng không còn được giữ.</p>}
             </div>
+            {phieu.trang_thai === 'cho_xac_nhan' && phieu.kenh_dat === 'truc_tuyen' && !phieu.thanh_toan.some(item => item.loai !== "hoan_tien" && item.trang_thai === "thanh_cong") && <section className="mb-3">
+                <button className="btn btn-outline-danger" disabled={withdrawal.processing} onClick={() => {
+                    if (window.confirm('Rút yêu cầu đặt phòng này và trả lại chỗ đang giữ?')) withdrawal.post(`/dat-phong/${phieu.ma}/rut-yeu-cau`);
+                }}>Rút yêu cầu đặt phòng</button>
+                {withdrawal.errors.yeu_cau && <p role="alert">{withdrawal.errors.yeu_cau}</p>}
+            </section>}
             {phieu.phong.map((room, index) => (
                 <section className="work-panel mb-3" key={index}>
                     <h2 className="h4">
@@ -144,7 +151,7 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
             {phieu.phong.length > 0 && <section className="work-panel mb-4"><h2 className="h5">Đặt lại</h2><p>Xem giá và chỗ hiện tại cho ngày mai, sau đó bạn có thể chọn ngày khác. Chưa tạo đơn mới ở bước này.</p>
                 {phieu.phong.map(room => room.loai_dang_mo_ban ? <Link key={room.id} className="btn btn-outline-success btn-sm me-2 mb-2" href={`/phong/${room.loai_phong_id}?ngay_nhan=${ngayDatLai}&ngay_tra=${ngayTraDatLai}&so_phong=1&so_khach=${room.so_khach}`}>Xem lại {room.ten_loai_phong}</Link>
                     : <span key={room.id} className="d-inline-block me-2 mb-2">{room.ten_loai_phong} hiện ngừng bán. <Link href="/phong">Xem loại khác</Link></span>)}</section>}
-            <YeuCauDoiHuy phieu={phieu} yeuCau={yeuCauDoiHuy} coTheGui={coTheGuiYeuCau} phiHuyUocTinh={phiHuyUocTinh} thoiDiemUocTinh={thoiDiemUocTinh} />
+            <YeuCauDoiHuy key={`${phieu.trang_thai}-${phieu.phong_co_the_gui?.join("-")}`} phieu={phieu} yeuCau={yeuCauDoiHuy} coTheGui={coTheGuiYeuCau} phiHuyUocTinh={phiHuyUocTinh} thoiDiemUocTinh={thoiDiemUocTinh} />
             <Link href="/phong" className="btn btn-outline-success">
                 Xem phòng khác
             </Link>

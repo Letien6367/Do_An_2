@@ -2,11 +2,12 @@ import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongNhap from '../../../components/TruongNhap';
 import TruongChon from '../../../components/TruongChon';
-export default function BaoTri({ phong, congViec, nhanVien }) {
+export default function BaoTri({ phong, congViec, nhanVien, baoHong }) {
     const form = useForm({
+        bao_hong_id: baoHong?.id ?? null,
         ngay_bat_dau: congViec?.ngay_bat_dau ?? '',
         ngay_ket_thuc: congViec?.ngay_ket_thuc ?? '',
-        ghi_chu: congViec?.ghi_chu ?? '',
+        ghi_chu: congViec?.ghi_chu ?? baoHong?.noi_dung ?? '',
         nguoi_duoc_giao_id: congViec?.nguoi_duoc_giao_id ?? '',
         trang_thai: congViec?.trang_thai ?? 'cho_thuc_hien',
     });
@@ -74,6 +75,7 @@ export default function BaoTri({ phong, congViec, nhanVien }) {
                         <option value="da_hoan_tat">Đã hoàn tất</option>
                         <option value="da_huy">Đã hủy</option>
                     </TruongChon>
+                    {form.errors.bao_hong_id && <p role="alert" className="alert alert-danger">{form.errors.bao_hong_id}</p>}
                     {form.errors.cong_suat && (
                         <p role="alert" className="alert alert-danger">
                             {form.errors.cong_suat}

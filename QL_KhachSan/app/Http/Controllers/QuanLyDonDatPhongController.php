@@ -103,7 +103,8 @@ class QuanLyDonDatPhongController extends Controller
         $pending = DB::table('yeu_cau_doi_huy')->whereIn('phieu_dat_phong_id', $ids)->where('trang_thai', 'cho_xu_ly')
             ->selectRaw('phieu_dat_phong_id, COUNT(*) as so_luong')->groupBy('phieu_dat_phong_id')->get()->keyBy('phieu_dat_phong_id');
         $bookings->through(fn ($row) => [
-            ...((array) $row), 'so_phong' => (int) ($rooms[$row->id]->so_phong ?? 0),
+            ...((array) $row), 'cho_lau' => $row->trang_thai === 'cho_xac_nhan'
+                && CarbonImmutable::parse($row->thoi_diem_tao, 'UTC')->addMinutes(config('khach_san.nhac_duyet_sau_phut'))->isPast(), 'so_phong' => (int) ($rooms[$row->id]->so_phong ?? 0),
             'ngay_dat' => CarbonImmutable::parse($row->thoi_diem_tao, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->toDateString(),
             'gio_dat' => CarbonImmutable::parse($row->thoi_diem_tao, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->format('H:i'),
             'ngay_nhan' => $rooms[$row->id]->ngay_nhan ?? null, 'ngay_tra' => $rooms[$row->id]->ngay_tra ?? null,
@@ -126,14 +127,14 @@ class QuanLyDonDatPhongController extends Controller
         $details = DB::table('chi_tiet_dat_phong as d')->join('loai_phong as l', 'l.id', '=', 'd.loai_phong_id')
             ->where('d.phieu_dat_phong_id', $phieu)->orderBy('d.id')
             ->get(['d.id', 'd.ngay_nhan_phong', 'd.ngay_tra_phong', 'd.so_khach', 'd.danh_sach_khach',
-                'd.thoi_diem_nhan_phong', 'l.ten as ten_loai_phong']);
+                'd.thoi_diem_nhan_phong', 'd.thoi_diem_tra_phong', 'l.ten as ten_loai_phong']);
         $nights = DB::table('dem_luu_tru as n')->leftJoin('phong as p', 'p.id', '=', 'n.phong_duoc_xep_id')
             ->whereIn('n.chi_tiet_dat_phong_id', $details->pluck('id'))->orderBy('n.ngay_luu_tru')
             ->get(['n.chi_tiet_dat_phong_id', 'n.ngay_luu_tru', 'n.gia_goc', 'n.tien_giam_theo_hang',
                 'n.tien_giam_khuyen_mai', 'n.trang_thai', 'p.so_phong'])->groupBy('chi_tiet_dat_phong_id');
         $total = 0;
         $activeTotal = 0;
-        $rooms = $details->map(function ($detail) use ($nights, &$total, &$activeTotal) {
+        $rooms = $details->map(function ($detail) use ($booking, $nights, &$total, &$activeTotal) {
             $days = ($nights[$detail->id] ?? collect())->map(function ($night) use (&$total, &$activeTotal) {
                 $amount = (int) $night->gia_goc - (int) $night->tien_giam_theo_hang - (int) $night->tien_giam_khuyen_mai;
                 $total += $amount;
@@ -146,7 +147,16 @@ class QuanLyDonDatPhongController extends Controller
                     'tong_tien' => $amount, 'trang_thai' => $night->trang_thai, 'so_phong' => $night->so_phong];
             })->values();
 
-            return ['id' => $detail->id, 'ten_loai_phong' => $detail->ten_loai_phong,
+            $canRelease = in_array($booking->trang_thai, ['da_xac_nhan', 'dang_luu_tru'], true)
+                && ! $detail->thoi_diem_nhan_phong && $days->contains('trang_thai', 'da_giu_cho');
+            $now = CarbonImmutable::now('Asia/Ho_Chi_Minh');
+            $cutoff = CarbonImmutable::parse($detail->ngay_nhan_phong.' '.config('khach_san.gio_nhan_phong'), 'Asia/Ho_Chi_Minh')
+                ->addHours(config('khach_san.so_gio_cho_khong_den'));
+
+            return ['da_nhan' => (bool) $detail->thoi_diem_nhan_phong, 'da_tra' => (bool) $detail->thoi_diem_tra_phong,
+                'co_the_huy' => $canRelease, 'co_the_khong_den' => $canRelease && $now->gte($cutoff),
+                'phi_huy' => $canRelease ? app(\App\Services\GuiYeuCauDoiHuy::class)->phiHuy($booking->id, $detail->id, $now) : 0,
+                'id' => $detail->id, 'ten_loai_phong' => $detail->ten_loai_phong,
                 'ngay_nhan' => $detail->ngay_nhan_phong, 'ngay_tra' => $detail->ngay_tra_phong,
                 'so_khach' => $detail->so_khach, 'danh_sach_khach' => json_decode($detail->danh_sach_khach, true), 'dem' => $days];
         });

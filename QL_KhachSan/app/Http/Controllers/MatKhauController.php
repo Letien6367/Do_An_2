@@ -17,6 +17,10 @@ class MatKhauController extends Controller
     {
         $email = $request->validated('email');
         $request->session()->forget('reset_grant');
+        $sameEmail = $request->session()->get('reset_email') === $email;
+        if (! $sameEmail || $request->session()->get('reset_resend_at', 0) <= now()->timestamp) {
+            $request->session()->put('reset_resend_at', now()->addMinute()->timestamp);
+        }
         $request->session()->put('reset_email', $email);
         try {
             $service->gui($email);
@@ -31,7 +35,8 @@ class MatKhauController extends Controller
     {
         $email = $request->session()->get('reset_email');
 
-        return $email ? Inertia::render('TaiKhoan/XacMinhOtp', ['email' => $email]) : to_route('password.request');
+        return $email ? Inertia::render('TaiKhoan/XacMinhOtp', ['email' => $email,
+            'giayCho' => max(0, $request->session()->get('reset_resend_at', 0) - now()->timestamp)]) : to_route('password.request');
     }
 
     public function xacMinh(Request $request, KhoiPhucMatKhau $service)

@@ -29,12 +29,12 @@ class KhachTaiQuayController extends Controller
             }
         }
 
-        return Inertia::render('LeTan/KhachHang/DanhSach', ['khachHang' => $query->orderByDesc('k.id')->paginate(20)->withQueryString(), 'tim' => $term]);
+        return Inertia::render('LeTan/KhachHang/DanhSach', ['khachHang' => $query->orderByDesc('k.id')->paginate(20)->withQueryString(), 'tim' => $term, 'chonKhach' => $request->boolean('chon_khach')]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return Inertia::render('LeTan/KhachHang/TaoMoi');
+        return Inertia::render('LeTan/KhachHang/TaoMoi', ['chonKhach' => $request->boolean('chon_khach')]);
     }
 
     public function store(Request $request)
@@ -47,6 +47,10 @@ class KhachTaiQuayController extends Controller
 
             return $customer;
         });
+
+        if ($request->boolean('chon_khach')) {
+            return to_route('reception.bookings.create', ['khach_hang_id' => $customer->id]);
+        }
 
         return to_route('reception.customers.show', $customer->id)->with('status', 'Đã tạo hồ sơ khách vãng lai.');
     }

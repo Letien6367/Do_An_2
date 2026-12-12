@@ -20,11 +20,21 @@ class DonPhongController extends Controller
             ->orderByDesc('j.id')->paginate(20, ['j.id', 'j.phong_id', 'j.nguoi_duoc_giao_id',
                 'j.trang_thai', 'j.ghi_chu', 'j.thoi_diem_tao', 'p.so_phong', 'p.trang_thai_ve_sinh', 'u.ten as nguoi_duoc_giao']);
         $admin = auth()->user()->vai_tro === 'quan_tri_vien';
-        $incidents = $admin ? DB::table('nhat_ky_thao_tac as n')->join('phong as p', 'p.id', '=', 'n.doi_tuong_id')->where('n.hanh_dong', 'bao_hong_phong')
-            ->orderByDesc('n.id')->limit(20)->get(['n.id', 'n.doi_tuong_id', 'n.noi_dung_thay_doi', 'n.thoi_diem_tao', 'p.so_phong'])
+        $incidents = DB::table('nhat_ky_thao_tac as n')->join('phong as p', 'p.id', '=', 'n.doi_tuong_id')->where('n.hanh_dong', 'bao_hong_phong')
+            ->when(! $admin, fn ($q) => $q->where('n.nguoi_thuc_hien_id', auth()->id()))
+            ->leftJoin('nhat_ky_thao_tac as lien_ket', function ($join) {
+                $join->on('lien_ket.doi_tuong_id', '=', 'n.id')->where('lien_ket.loai_doi_tuong', 'bao_hong')
+                    ->where('lien_ket.hanh_dong', 'len_lich_bao_hong');
+            })
+            ->orderByDesc('n.id')->limit(20)->get(['n.id', 'n.doi_tuong_id', 'n.noi_dung_thay_doi', 'n.thoi_diem_tao', 'p.so_phong', 'lien_ket.noi_dung_thay_doi as lich'])
             ->map(fn ($row) => ['id' => $row->id, 'phong_id' => $row->doi_tuong_id, 'so_phong' => $row->so_phong,
                 'noi_dung' => json_decode($row->noi_dung_thay_doi, true)['sau']['noi_dung'] ?? '',
-                'thoi_diem' => $row->thoi_diem_tao]) : collect();
+                'lich_id' => json_decode($row->lich ?? '{}', true)['sau']['cong_viec_id'] ?? null,
+                'thoi_diem' => \Carbon\CarbonImmutable::parse($row->thoi_diem_tao, 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i')]);
+
+        $maintenance = DB::table('cong_viec_phong')->whereIn('id', $incidents->pluck('lich_id')->filter())
+            ->where('loai', 'bao_tri')->pluck('trang_thai', 'id');
+        $incidents = $incidents->map(fn ($incident) => $incident + ['trang_thai_bao_tri' => $maintenance->get($incident['lich_id'])]);
 
         return Inertia::render('LeTan/DonPhong/DanhSach', ['viec' => $jobs,
             'nhanVien' => User::whereIn('vai_tro', ['le_tan', 'quan_tri_vien'])->where('dang_hoat_dong', true)->orderBy('ten')->get(['id', 'ten']),

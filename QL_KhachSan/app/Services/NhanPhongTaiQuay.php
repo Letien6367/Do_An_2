@@ -42,6 +42,26 @@ class NhanPhongTaiQuay
         return $conflict ? 'Phòng đã được xếp cho khách khác trong kỳ lưu trú.' : null;
     }
 
+    public function coKhachDangO(int $roomId, int $detailId): bool
+    {
+        return DB::table('chi_tiet_dat_phong as d')->join('dem_luu_tru as n', 'n.chi_tiet_dat_phong_id', '=', 'd.id')
+            ->where('n.phong_duoc_xep_id', $roomId)->where('d.id', '<>', $detailId)
+            ->whereNotNull('d.thoi_diem_nhan_phong')->whereNull('d.thoi_diem_tra_phong')
+            ->whereIn('n.trang_thai', ['da_giu_cho', 'da_o'])
+            ->whereRaw("n.ngay_luu_tru = (SELECT MAX(n2.ngay_luu_tru) FROM dem_luu_tru n2 WHERE n2.chi_tiet_dat_phong_id = d.id AND n2.ngay_luu_tru <= ? AND n2.trang_thai IN ('da_giu_cho', 'da_o'))", [now('Asia/Ho_Chi_Minh')->toDateString()])
+            ->exists();
+    }
+
+    public function phongChuyenDuoc(object $detail, object $room): bool
+    {
+        $remaining = clone $detail;
+        $remaining->ngay_nhan_phong = now('Asia/Ho_Chi_Minh')->toDateString();
+
+        return $remaining->ngay_nhan_phong < $remaining->ngay_tra_phong
+            && $this->roomAvailable($remaining, $room)
+            && ! $this->coKhachDangO($room->id, $detail->id);
+    }
+
     public function dieuKienNhan(object $detail, string $bookingStatus): array
     {
         $now = CarbonImmutable::now('Asia/Ho_Chi_Minh');
@@ -71,12 +91,7 @@ class NhanPhongTaiQuay
                 $roomId = (int) $ids->first();
                 $room = DB::table('phong')->where('id', $roomId)->firstOrFail();
                 // Khách đêm trước có thể chưa trả dù lịch đêm của hai đơn không trùng.
-                $occupied = DB::table('chi_tiet_dat_phong as d')->join('dem_luu_tru as n', 'n.chi_tiet_dat_phong_id', '=', 'd.id')
-                    ->where('n.phong_duoc_xep_id', $roomId)->where('d.id', '<>', $detail->id)
-                    ->whereNotNull('d.thoi_diem_nhan_phong')->whereNull('d.thoi_diem_tra_phong')
-                    ->whereIn('n.trang_thai', ['da_giu_cho', 'da_o'])
-                    ->whereRaw("n.ngay_luu_tru = (SELECT MAX(n2.ngay_luu_tru) FROM dem_luu_tru n2 WHERE n2.chi_tiet_dat_phong_id = d.id AND n2.ngay_luu_tru <= ? AND n2.trang_thai IN ('da_giu_cho', 'da_o'))", [$now->toDateString()])
-                    ->exists();
+                $occupied = $this->coKhachDangO($roomId, $detail->id);
                 $reason = $occupied ? 'Khách trước chưa trả phòng. Cần xác nhận trả và dọn sạch trước khi nhận khách mới.'
                     : $this->lyDoPhong($detail, $room);
             }

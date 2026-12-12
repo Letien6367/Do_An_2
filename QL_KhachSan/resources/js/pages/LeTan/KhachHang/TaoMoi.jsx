@@ -2,7 +2,7 @@ import { Link, useForm } from "@inertiajs/react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
 import TruongNhap from "../../../components/TruongNhap";
 
-export default function TaoMoi() {
+export default function TaoMoi({ chonKhach }) {
     const { data, setData, post, errors, processing } = useForm({
         ten: "",
         email: "",
@@ -13,13 +13,13 @@ export default function TaoMoi() {
             title="Tạo khách vãng lai"
             description="Tạo hồ sơ không cần tài khoản đăng nhập. Số điện thoại trùng vẫn được giữ thành hồ sơ riêng."
         >
-            <Link href="/le-tan/khach-hang" className="d-inline-block mb-3">
+            <Link href={chonKhach ? "/le-tan/khach-hang?chon_khach=1" : "/le-tan/khach-hang"} className="d-inline-block mb-3">
                 Về danh sách khách
             </Link>
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
-                    post("/le-tan/khach-hang");
+                    post(chonKhach ? "/le-tan/khach-hang?chon_khach=1" : "/le-tan/khach-hang");
                 }}
                 noValidate
             >

@@ -13,9 +13,7 @@ class ThongBaoLoiTiengVietTest extends TestCase
     public function test_missing_customer_and_invalid_booking_filters_show_vietnamese_messages(): void
     {
         $staff = User::factory()->create(['vai_tro' => 'le_tan']);
-        $this->actingAs($staff)->get('/le-tan/dat-phong')->assertSessionHasErrors([
-            'khach_hang_id' => 'Vui lòng nhập khách hàng.',
-        ]);
+        $this->actingAs($staff)->get('/le-tan/dat-phong')->assertRedirect('/le-tan/khach-hang?chon_khach=1');
         $this->get('/le-tan/don-dat-phong?tim[]=a&ngay_nhan=khong-phai-ngay')->assertSessionHasErrors([
             'tim' => 'từ khóa tìm kiếm phải là chuỗi ký tự.',
             'ngay_nhan' => 'ngày nhận phòng chưa đúng định dạng ngày Y-m-d.',

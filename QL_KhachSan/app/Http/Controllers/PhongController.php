@@ -68,7 +68,13 @@ class PhongController extends Controller
 
     public function maintenance(int $phong, ?int $congViec = null)
     {
+        $incident = null;
+        if (! $congViec && request()->filled('bao_hong_id')) {
+            $incident = DB::table('nhat_ky_thao_tac')->where('id', request()->integer('bao_hong_id'))
+                ->where('hanh_dong', 'bao_hong_phong')->where('doi_tuong_id', $phong)->firstOrFail();
+        }
         return Inertia::render('QuanTri/Phong/BaoTri', [
+            'baoHong' => $incident ? ['id' => $incident->id, 'noi_dung' => json_decode($incident->noi_dung_thay_doi, true)['sau']['noi_dung']] : null,
             'phong' => Phong::findOrFail($phong),
             'congViec' => $congViec ? DB::table('cong_viec_phong')->where('id', $congViec)->where('phong_id', $phong)->where('loai', 'bao_tri')->firstOrFail() : null,
             'nhanVien' => User::whereIn('vai_tro', ['le_tan', 'quan_tri_vien'])->where('dang_hoat_dong', true)->orderBy('ten')->get(['id', 'ten']),

@@ -41,30 +41,33 @@ class GuiYeuCauDoiHuy
         return (int) round($total * (float) $policy->phan_tram_phi_huy_muon / 100);
     }
 
+    public function phongConGuiDuoc(int $bookingId, CarbonImmutable $now): \Illuminate\Support\Collection
+    {
+        return DB::table('chi_tiet_dat_phong as d')->where('d.phieu_dat_phong_id', $bookingId)
+            ->whereNull('d.thoi_diem_nhan_phong')
+            ->whereExists(fn ($q) => $q->selectRaw('1')->from('dem_luu_tru as n')
+                ->whereColumn('n.chi_tiet_dat_phong_id', 'd.id')->where('n.trang_thai', 'da_giu_cho'))
+            ->orderBy('d.id')->get(['d.id', 'd.ngay_nhan_phong'])
+            ->filter(fn ($room) => CarbonImmutable::parse($room->ngay_nhan_phong.' '.config('khach_san.gio_nhan_phong'),
+                'Asia/Ho_Chi_Minh')->greaterThan($now))->pluck('id');
+    }
+
     public function gui(int $bookingId, int $ownerId, array $data): int
     {
         return DB::transaction(function () use ($bookingId, $ownerId, $data) {
             $booking = DB::table('phieu_dat_phong as p')->join('khach_hang as k', 'k.id', '=', 'p.khach_hang_id')
                 ->where('p.id', $bookingId)->select('p.id', 'p.trang_thai', 'k.nguoi_dung_id')->lockForUpdate()->first();
             abort_unless($booking && (int) $booking->nguoi_dung_id === $ownerId, 404);
-            if ($booking->trang_thai !== 'da_xac_nhan') {
-                $this->loi('Chỉ có thể gửi yêu cầu cho phiếu đã xác nhận và chưa bắt đầu lưu trú.');
-            }
             $detailId = ! empty($data['chi_tiet_dat_phong_id']) ? (int) $data['chi_tiet_dat_phong_id'] : null;
-            $details = DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $bookingId)->get();
-            if ($detailId && ! $details->contains('id', $detailId)) {
-                $this->loi('Phòng được chọn không thuộc phiếu đặt này.');
+            $partialCancellation = $detailId && $data['loai'] === 'huy' && $booking->trang_thai === 'dang_luu_tru';
+            if ($booking->trang_thai !== 'da_xac_nhan' && ! $partialCancellation) {
+                $this->loi('Chỉ có thể gửi yêu cầu cho đơn đã xác nhận hoặc xin hủy riêng phòng chưa nhận.');
             }
             $now = CarbonImmutable::now('Asia/Ho_Chi_Minh');
-            $selected = $detailId ? $details->where('id', $detailId) : $details;
-            if ($selected->isEmpty() || $selected->contains(function ($room) use ($now) {
-                return CarbonImmutable::parse($room->ngay_nhan_phong.' '.config('khach_san.gio_nhan_phong'), 'Asia/Ho_Chi_Minh')->lessThanOrEqualTo($now);
-            })) {
-                $this->loi('Đã đến giờ nhận phòng hoặc phòng không còn hợp lệ.');
-            }
-            if ($detailId && ! DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $detailId)
-                ->where('trang_thai', 'da_giu_cho')->exists()) {
-                $this->loi('Phòng này không còn đêm đang giữ chỗ.');
+            $eligible = $this->phongConGuiDuoc($bookingId, $now);
+            $roomCount = DB::table('chi_tiet_dat_phong')->where('phieu_dat_phong_id', $bookingId)->count();
+            if ($eligible->isEmpty() || ($detailId ? ! $eligible->contains($detailId) : $eligible->count() !== $roomCount)) {
+                $this->loi('Chọn phòng còn giữ chỗ, chưa nhận khách và chưa đến giờ nhận.');
             }
             if (DB::table('yeu_cau_doi_huy')->where('phieu_dat_phong_id', $bookingId)
                 ->where('trang_thai', 'cho_xu_ly')->exists()) {

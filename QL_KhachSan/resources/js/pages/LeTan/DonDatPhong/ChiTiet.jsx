@@ -6,6 +6,27 @@ const nhanTrangThai = { cho_xu_ly: "Chờ xử lý", cho_xac_nhan: "Chờ xác n
 const nhanGiaoDich = { dat_coc: "Đặt cọc", thanh_toan: "Thanh toán", hoan_tien: "Hoàn tiền" };
 const nhanPhuongThuc = { tien_mat: "Tiền mặt", chuyen_khoan: "Chuyển khoản", cong_thanh_toan: "Cổng thanh toán" };
 
+function XuLyPhong({ bookingId, room }) {
+    const form = useForm({ chi_tiet_id: room.id, hanh_dong: 'huy_theo_khach', ly_do: '' });
+    const absent = form.data.hanh_dong === 'khong_den';
+    const fee = absent ? room.dem.filter(n => n.trang_thai === 'da_giu_cho').reduce((sum, n) => sum + n.tong_tien, 0)
+        : form.data.hanh_dong === 'huy_theo_khach' ? room.phi_huy : 0;
+    return <details className="mb-3"><summary>Xử lý riêng phòng chưa nhận</summary>
+        <form className="mt-2" onSubmit={e => {
+            e.preventDefault();
+            if (window.confirm('Xác nhận giải phóng riêng phòng này?')) form.post(`/le-tan/don-dat-phong/${bookingId}/${absent ? 'khong-den' : 'quyet-dinh'}`, { preserveScroll: true });
+        }}>
+            <label>Quyết định<select className="form-select" value={form.data.hanh_dong} onChange={e => form.setData('hanh_dong', e.target.value)}>
+                <option value="huy_theo_khach">Hủy theo yêu cầu khách</option><option value="huy_tu_khach_san">Khách sạn chủ động hủy</option>
+                {room.co_the_khong_den && <option value="khong_den">Khách không đến</option>}
+            </select></label>
+            {!absent && <label className="d-block my-2">Lý do<textarea className="form-control" required maxLength={1000} value={form.data.ly_do} onChange={e => form.setData('ly_do', e.target.value)} /></label>}
+            <p>Phí dự kiến cho phòng này: <strong>{tien(fee)}</strong></p>
+            <button disabled={form.processing} className="btn btn-sm btn-outline-danger">Xác nhận xử lý phòng</button>
+            {Object.values(form.errors).map(error => <p key={error} role="alert">{error}</p>)}
+        </form></details>;
+}
+
 export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = [], phiHuyTheoKhach = 0, danhGia = {}, coTheKhongDen = false, phiKhongDenDuKien = 0 }) {
     const decision = useForm({ hanh_dong: "", ly_do: "" });
     const pending = ["cho_xac_nhan", "cho_xu_ly"].includes(p.trang_thai);
@@ -19,8 +40,7 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
     const invoiceForm = useForm({});
     const reply = useForm({ noi_dung_phan_hoi: danhGia.noi_dung_phan_hoi || '' });
     const canReply = usePage().props.quyen?.quanTri;
-    return <NhanVienLayout title={`Đơn ${p.ma}`} description={`${p.kenh_dat === "tai_quay" ? "Đặt tại quầy" : "Đặt online"} · ${p.trang_thai === "cho_xu_ly" ? "Chờ cọc" : nhanTrangThai[p.trang_thai] || p.trang_thai}`} panel={false}
-        action={<Link href={`/le-tan/so-thu/${p.id}`} className="btn btn-success">Mở sổ thu</Link>}>
+    return <NhanVienLayout title={`Đơn ${p.ma}`} description={`${p.kenh_dat === "tai_quay" ? "Đặt tại quầy" : "Đặt online"} · ${p.trang_thai === "cho_xu_ly" ? "Chờ cọc" : nhanTrangThai[p.trang_thai] || p.trang_thai}`} panel={false}>
         <Link href="/le-tan/don-dat-phong" className="d-inline-block mb-3">← Danh sách đơn</Link>
         {(pending || confirmed) && !hasRequest && <section className="work-panel mb-4">
             <h2 className="h5">Xử lý đơn</h2>
@@ -52,7 +72,8 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
             <section className="work-panel mb-4"><h2 className="h5 mb-3">Phòng và giá đã chốt</h2>
                 {phong.map((room, index) => <div key={room.id} className="border-bottom pb-3 mb-3"><h3 className="h6">Phòng {index + 1} · {room.ten_loai_phong}</h3>
                     <p className="mb-2">{room.ngay_nhan} → {room.ngay_tra} · {room.so_khach} khách</p>
-                    <Link className="btn btn-outline-success btn-sm mb-3" href={`/le-tan/don-dat-phong/${p.id}/phong/${room.id}/nhan`}>{p.trang_thai === "dang_luu_tru" ? "Quản lý lưu trú và dịch vụ" : "Xếp / nhận phòng"}</Link>
+                    <Link className="btn btn-outline-success btn-sm mb-3" href={`/le-tan/don-dat-phong/${p.id}/phong/${room.id}/nhan`}>{room.da_tra ? "Xem chi tiết phòng đã trả" : room.da_nhan ? "Quản lý lưu trú và dịch vụ" : room.co_the_huy ? "Xếp / nhận phòng" : "Xem chi tiết phòng"}</Link>
+                    {phong.length > 1 && room.co_the_huy && !hasRequest && <XuLyPhong bookingId={p.id} room={room} />}
                     {room.danh_sach_khach?.length > 0 && <p className="mb-2 text-muted">Người ở: {room.danh_sach_khach.join(", ")}</p>}
                     <div className="table-responsive"><table className="table table-sm"><thead><tr><th>Đêm</th><th>Phòng xếp</th><th>Giá gốc</th><th>Giảm hạng</th><th>Giảm mã</th><th>Thành tiền</th></tr></thead><tbody>
                         {room.dem.map(day => <tr key={day.ngay}><td>{day.ngay}</td><td>{day.so_phong || "Chưa xếp"}</td><td>{tien(day.gia_goc)}</td><td>{tien(day.giam_hang)}</td><td>{tien(day.giam_ma)}</td><td>{tien(day.tong_tien)}</td></tr>)}</tbody></table></div></div>)}
@@ -72,7 +93,7 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
                 {!p.hoa_don && <p><strong>Tạm tính cần thanh toán:</strong> {tien(Number(p.tien_phong_con_hieu_luc) + Number(p.tien_dich_vu_da_phuc_vu) + Number(p.phi_huy_da_chot))} · {Number(p.tien_phong_con_hieu_luc) + Number(p.tien_dich_vu_da_phuc_vu) + Number(p.phi_huy_da_chot) >= Number(p.tien_da_thu) ? 'Còn thu' : 'Cần hoàn'}: <strong>{tien(Math.abs(Number(p.tien_phong_con_hieu_luc) + Number(p.tien_dich_vu_da_phuc_vu) + Number(p.phi_huy_da_chot) - Number(p.tien_da_thu)))}</strong></p>}
                 {phiHuy.length > 0 && <p>Tiền phòng còn hiệu lực: <strong>{tien(p.tien_phong_con_hieu_luc)}</strong> · Phí đã chốt: <strong>{tien(p.phi_huy_da_chot)}</strong> · Tiền có thể cần hoàn: <strong>{tien(p.tien_can_hoan)}</strong></p>}
                 {phiHuy.map((item, index) => <p key={index}>{item.loai === "duyet_huy" ? "Phí hủy" : "Phí không đến"} chốt lúc {item.thoi_diem}: <strong>{tien(item.phi_da_chot)}</strong> · Cần hoàn lúc xử lý: {tien(item.can_hoan_luc_xu_ly)}</p>)}
-                <p className="text-muted small">Đã thu ròng chỉ tính giao dịch thành công, trừ tiền hoàn. Dịch vụ đã phục vụ được cộng vào tạm tính; số cuối cùng chốt khi lập hóa đơn.</p><Link href={`/le-tan/so-thu/${p.id}`}>Xem sổ thu và xử lý khoản tiền</Link></section>
+                <p className="text-muted small">Đã thu ròng chỉ tính giao dịch thành công, trừ tiền hoàn. Dịch vụ đã phục vụ được cộng vào tạm tính; số cuối cùng chốt khi lập hóa đơn.</p><Link className="btn btn-success" href={`/le-tan/so-thu/${p.id}`}>Mở sổ thu</Link></section>
             {coTheKhongDen && <section className="work-panel mb-4"><h2 className="h5">Khách không đến</h2><p>Đã qua mốc chờ nhận phòng. Thao tác giải phóng các đêm đang giữ chỗ. Phí không đến theo quy định demo: <strong>{tien(phiKhongDenDuKien)}</strong>. Khoản hoàn được xử lý riêng.</p><button type="button" className="btn btn-outline-danger" disabled={noShow.processing} onClick={() => { if (window.confirm("Đánh dấu toàn bộ đơn không đến?")) noShow.post(`/le-tan/don-dat-phong/${p.id}/khong-den`); }}>Đánh dấu không đến</button>{noShow.errors.yeu_cau && <p className="text-danger" role="alert">{noShow.errors.yeu_cau}</p>}</section>}
             <section className="work-panel mb-4"><h2 className="h5 mb-3">Chính sách khi đặt</h2><p><strong>{p.chinh_sach?.ten || "Chưa có"}</strong></p><p className="mb-0">{p.chinh_sach?.dieu_khoan || "—"}</p></section>
             {p.hoa_don ? <section className="work-panel"><h2 className="h5 mb-3">Hóa đơn {p.hoa_don.so_hoa_don}</h2><Link href={`/hoa-don/${p.id}`}>Xem / in hóa đơn</Link></section>

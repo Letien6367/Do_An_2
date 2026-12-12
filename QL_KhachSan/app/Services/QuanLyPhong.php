@@ -95,6 +95,16 @@ class QuanLyPhong
             if ($room->loai_phong_id != $typeId) {
                 throw ValidationException::withMessages(['cong_suat' => 'Loại phòng vừa thay đổi, hãy tải lại trang.']);
             }
+            $incidentId = $data['bao_hong_id'] ?? null;
+            unset($data['bao_hong_id']);
+            if ($incidentId) {
+                DB::table('nhat_ky_thao_tac')->where('id', $incidentId)->where('doi_tuong_id', $roomId)
+                    ->where('hanh_dong', 'bao_hong_phong')->lockForUpdate()->firstOrFail();
+                if ($jobId || DB::table('nhat_ky_thao_tac')->where('loai_doi_tuong', 'bao_hong')
+                    ->where('doi_tuong_id', $incidentId)->where('hanh_dong', 'len_lich_bao_hong')->exists()) {
+                    throw ValidationException::withMessages(['bao_hong_id' => 'Sự cố đã có lịch bảo trì. Vui lòng xem lại danh sách báo hỏng.']);
+                }
+            }
             $before = $jobId ? (array) DB::table('cong_viec_phong')->where('id', $jobId)->where('phong_id', $roomId)->where('loai', 'bao_tri')->lockForUpdate()->first() : [];
             abort_if($jobId && ! $before, 404);
             $values = [...$data, 'phong_id' => $roomId, 'loai' => 'bao_tri',
@@ -103,6 +113,9 @@ class QuanLyPhong
                 DB::table('cong_viec_phong')->where('id', $jobId)->update($values);
             } else {
                 $jobId = DB::table('cong_viec_phong')->insertGetId($values);
+            }
+            if ($incidentId) {
+                app(NhatKyThaoTac::class)->ghi('len_lich_bao_hong', 'bao_hong', $incidentId, $actor, [], ['cong_viec_id' => $jobId]);
             }
             $this->kiemTra($typeId);
             $after = (array) DB::table('cong_viec_phong')->where('id', $jobId)->first();

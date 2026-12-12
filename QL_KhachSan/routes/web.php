@@ -136,6 +136,7 @@ Route::post('/le-tan/don-phong/{viec}/giao', [DonPhongController::class, 'giao']
 
 Route::middleware(['auth', 'can:thu_tien'])->prefix('le-tan/so-thu/{phieu}')->whereNumber('phieu')->group(function () {
     Route::get('/', [SoThuTaiQuayController::class, 'show'])->name('reception.ledger');
+    Route::post('/doi-soat-cong', [SoThuTaiQuayController::class, 'boSungDoiSoat'])->middleware('throttle:20,1');
     Route::post('/thu', [SoThuTaiQuayController::class, 'thu'])->middleware('throttle:20,1');
     Route::post('/hoan/{giaoDich}', [SoThuTaiQuayController::class, 'deNghiHoan'])->whereNumber('giaoDich')->middleware('throttle:20,1');
 });
@@ -171,6 +172,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dat-phong/xac-nhan', [DatPhongOnlineController::class, 'previewPage'])->name('bookings.preview');
     Route::post('/dat-phong/xac-nhan', [DatPhongOnlineController::class, 'store'])->middleware('throttle:10,1');
     Route::get('/dat-phong/{ma}', [DatPhongOnlineController::class, 'show'])->where('ma', 'DP[A-F0-9]{30}')->name('bookings.show');
+    Route::post('/dat-phong/{ma}/rut-yeu-cau', [DatPhongOnlineController::class, 'rut'])->where('ma', 'DP[A-F0-9]{30}')->middleware('throttle:10,1');
     Route::post('/dat-phong/{ma}/danh-gia', [DanhGiaController::class, 'danhGia'])->where('ma', 'DP[A-F0-9]{30}');
     Route::post('/dat-phong/{ma}/yeu-cau', [YeuCauDoiHuyController::class, 'store'])->where('ma', 'DP[A-F0-9]{30}')->middleware('throttle:10,1');
     Route::get('/dat-phong/{ma}/yeu-cau/{yeuCau}/bao-gia', [XuLyYeuCauController::class, 'choKhach'])->where('ma', 'DP[A-F0-9]{30}')->whereNumber('yeuCau');

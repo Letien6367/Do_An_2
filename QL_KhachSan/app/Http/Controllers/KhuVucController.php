@@ -14,7 +14,17 @@ class KhuVucController extends Controller
 {
     public function leTan(Request $request): Response
     {
-        return Inertia::render('LeTan/TrangChu', ['taiKhoan' => $request->user()->only('ten', 'email')]);
+        $today = CarbonImmutable::now('Asia/Ho_Chi_Minh')->toDateString();
+        $rooms = DB::table('chi_tiet_dat_phong as d')->join('phieu_dat_phong as p', 'p.id', '=', 'd.phieu_dat_phong_id')
+            ->whereIn('p.trang_thai', ['da_xac_nhan', 'dang_luu_tru'])
+            ->whereExists(fn ($q) => $q->selectRaw('1')->from('dem_luu_tru as n')
+                ->whereColumn('n.chi_tiet_dat_phong_id', 'd.id')->where('n.trang_thai', 'da_giu_cho'));
+
+        return Inertia::render('LeTan/TrangChu', ['taiKhoan' => $request->user()->only('ten', 'email'),
+            'choDuyet' => DB::table('phieu_dat_phong')->where('trang_thai', 'cho_xac_nhan')->count(),
+            'choNhan' => (clone $rooms)->where('d.ngay_nhan_phong', $today)->whereNull('d.thoi_diem_nhan_phong')->count(),
+            'choTra' => (clone $rooms)->where('d.ngay_tra_phong', $today)->whereNotNull('d.thoi_diem_nhan_phong')->whereNull('d.thoi_diem_tra_phong')->count(),
+        ]);
     }
 
     public function quanTri(Request $request): Response

@@ -20,25 +20,30 @@ class BangLeTanController extends Controller
         $term = trim($data['tim'] ?? '');
         $base = DB::table('chi_tiet_dat_phong as d')->join('phieu_dat_phong as p', 'p.id', '=', 'd.phieu_dat_phong_id')
             ->join('loai_phong as l', 'l.id', '=', 'd.loai_phong_id')
-            ->leftJoin('dem_luu_tru as n', function ($join) {
-                $join->on('n.chi_tiet_dat_phong_id', '=', 'd.id')->on('n.ngay_luu_tru', '=', 'd.ngay_nhan_phong');
-            })->leftJoin('phong as r', 'r.id', '=', 'n.phong_duoc_xep_id')
             ->whereIn('p.trang_thai', ['da_xac_nhan', 'dang_luu_tru', 'da_hoan_tat'])
             ->whereExists(fn ($q) => $q->selectRaw('1')->from('dem_luu_tru as active')
                 ->whereColumn('active.chi_tiet_dat_phong_id', 'd.id')->whereIn('active.trang_thai', ['da_giu_cho', 'da_o']))
             ->select('d.id', 'd.phieu_dat_phong_id', 'd.ngay_nhan_phong', 'd.ngay_tra_phong',
                 'd.thoi_diem_nhan_phong', 'd.thoi_diem_tra_phong', 'p.ma', 'p.ten_lien_he',
-                'p.so_dien_thoai_lien_he', 'p.trang_thai', 'l.ten as ten_loai_phong', 'r.so_phong');
+                'p.so_dien_thoai_lien_he', 'p.trang_thai', 'l.ten as ten_loai_phong');
         if ($term !== '') {
             $escaped = addcslashes($term, '%_\\');
             $base->where(fn ($q) => $q->where('p.ma', 'like', "%$escaped%")
                 ->orWhere('p.ten_lien_he', 'like', "%$escaped%")
                 ->orWhere('p.so_dien_thoai_lien_he', 'like', "%$escaped%"));
         }
-        $arrivals = (clone $base)->where('d.ngay_nhan_phong', $date)
+        $roomNumber = DB::table('dem_luu_tru as n')->join('phong as r', 'r.id', '=', 'n.phong_duoc_xep_id')
+            ->whereColumn('n.chi_tiet_dat_phong_id', 'd.id')->where('n.ngay_luu_tru', '<=', $date)
+            ->orderByDesc('n.ngay_luu_tru')->limit(1)->select('r.so_phong');
+        $arrivals = (clone $base)->addSelect(['so_phong' => $roomNumber])->where('d.ngay_nhan_phong', $date)
             ->whereIn('p.trang_thai', ['da_xac_nhan', 'dang_luu_tru'])
             ->orderBy('d.id')->paginate(20, ['*'], 'den_page')->withQueryString();
-        $departures = (clone $base)->where(function ($query) use ($date, $dayStart, $dayEnd) {
+        $checkoutRoom = DB::table('nhat_ky_thao_tac as a')->join('phong as r', function ($join) {
+            $join->whereRaw("r.id = JSON_UNQUOTE(JSON_EXTRACT(a.noi_dung_thay_doi, '$.sau.phong_id'))");
+        })->where('a.hanh_dong', 'tra_phong')->where('a.loai_doi_tuong', 'chi_tiet_dat_phong')
+            ->whereColumn('a.doi_tuong_id', 'd.id')->orderByDesc('a.id')->limit(1)->select('r.so_phong');
+        $departures = (clone $base)->selectRaw('COALESCE(('.$checkoutRoom->toSql().'), ('.$roomNumber->toSql().')) AS so_phong',
+            [...$checkoutRoom->getBindings(), ...$roomNumber->getBindings()])->where(function ($query) use ($date, $dayStart, $dayEnd) {
             $query->where(function ($scheduled) use ($date) {
                 $scheduled->where('d.ngay_tra_phong', $date)->whereNull('d.thoi_diem_tra_phong');
             })->orWhere(function ($actual) use ($dayStart, $dayEnd) {

@@ -188,16 +188,18 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                                         className="catalog-photo"
                                         loading="lazy"
                                     />
-                                    <div className="card-body p-4">
+                                    <div className="card-body p-4 d-flex flex-column">
                                         <h2 className="h4">{room.ten}</h2>
                                         <p>
                                             Tối đa {room.so_khach_toi_da} khách
                                             / phòng
                                         </p>
-                                        <p className="text-secondary">
-                                            {room.tien_nghi.join(" · ")}
-                                        </p>
-                                        <p>
+                                        {room.tien_nghi.length > 0 && (
+                                            <p className="text-secondary">
+                                                {room.tien_nghi.join(" · ")}
+                                            </p>
+                                        )}
+                                        <p className="mt-auto">
                                             <strong>
                                                 {Number(
                                                     room.gia_co_ban,
@@ -211,7 +213,7 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                                         )}
                                         <Link
                                             href={`/phong/${room.id}${params ? `?${params}` : ""}`}
-                                            className="btn btn-outline-success"
+                                            className="btn btn-outline-success align-self-start"
                                             aria-label={"Xem phòng " + room.ten}
                                         >
                                             Xem chi tiết

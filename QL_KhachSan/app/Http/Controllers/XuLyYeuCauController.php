@@ -31,18 +31,29 @@ class XuLyYeuCauController extends Controller
             ->selectRaw("COALESCE(SUM(CASE WHEN loai = 'hoan_tien' THEN -so_tien ELSE so_tien END), 0) as tong")
             ->value('tong') : 0;
 
+        $canApprove = $booking->trang_thai === 'da_xac_nhan';
+        if ($request->loai === 'huy') {
+            $scope = DB::table('chi_tiet_dat_phong as d')->where('d.phieu_dat_phong_id', $phieu)
+                ->when($request->chi_tiet_dat_phong_id, fn ($q, $id) => $q->where('d.id', $id))
+                ->whereExists(fn ($q) => $q->selectRaw('1')->from('dem_luu_tru as n')
+                    ->whereColumn('n.chi_tiet_dat_phong_id', 'd.id')->where('n.trang_thai', 'da_giu_cho'));
+            $canApprove = ($canApprove || ($booking->trang_thai === 'dang_luu_tru' && $request->chi_tiet_dat_phong_id))
+                && $scope->exists() && ! $scope->whereNotNull('d.thoi_diem_nhan_phong')->exists();
+        }
+
         return Inertia::render('LeTan/DonDatPhong/YeuCau', ['phieu' => $booking, 'yeuCau' => $request,
-            'baoGia' => $quote, 'khachDongY' => $consent,
+            'coTheDuyet' => $canApprove, 'baoGia' => $quote, 'khachDongY' => $consent,
             'phiHuyDuKien' => $cancelData['phi_huy_uoc_tinh'] ?? null, 'daThuRong' => $paid]);
     }
 
     public function quyetDinhDon(Request $request, int $phieu, XuLyHuyDon $service)
     {
         $data = $request->validate([
+            'chi_tiet_id' => ['nullable', 'integer', 'min:1'],
             'hanh_dong' => ['required', Rule::in(['xac_nhan', 'tu_choi', 'huy_tu_khach_san', 'huy_theo_khach'])],
             'ly_do' => ['required_unless:hanh_dong,xac_nhan', 'nullable', 'string', 'max:1000'],
         ]);
-        $service->quyetDinh($phieu, $request->user()->id, $data['hanh_dong'], $data['ly_do'] ?? null);
+        $service->quyetDinh($phieu, $request->user()->id, $data['hanh_dong'], $data['ly_do'] ?? null, $data['chi_tiet_id'] ?? null);
 
         return to_route('reception.bookings.show', $phieu)->with('status', 'Đã cập nhật đơn đặt phòng.');
     }

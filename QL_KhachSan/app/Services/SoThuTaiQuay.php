@@ -59,10 +59,10 @@ class SoThuTaiQuay
                 if (in_array($booking->trang_thai, ['cho_xu_ly', 'cho_xac_nhan', 'het_han'], true)) {
                     $this->loi('Phiếu này không nhận thu tại quầy ở trạng thái hiện tại.');
                 }
-                if (in_array($booking->trang_thai, ['da_huy', 'khong_den'], true)) {
-                    $invoice = DB::table('hoa_don')->where('phieu_dat_phong_id', $bookingId)->first();
+                $invoice = DB::table('hoa_don')->where('phieu_dat_phong_id', $bookingId)->first();
+                if ($invoice || in_array($booking->trang_thai, ['da_huy', 'khong_den', 'da_hoan_tat'], true)) {
                     if (! $invoice || $data['loai'] !== 'thanh_toan') {
-                        $this->loi('Đơn hủy/không đến chỉ thu khoản còn thiếu sau khi lập hóa đơn.');
+                        $this->loi('Vui lòng lập hóa đơn và chọn thanh toán phần còn thiếu.');
                     }
                     $total = (int) DB::table('chi_tiet_hoa_don')->where('hoa_don_id', $invoice->id)
                         ->selectRaw('COALESCE(SUM(so_luong * don_gia - tien_giam), 0) as tong')->value('tong');
@@ -157,7 +157,11 @@ class SoThuTaiQuay
                     $this->loi('Yêu cầu hoàn đã xử lý hoặc khoản thu gốc không hợp lệ.');
                 }
                 $approve = $data['quyet_dinh'] === 'duyet';
-                $provider = $refund->phuong_thuc === 'tien_mat' ? 'bien_nhan_hoan_tien_mat' : 'ngan_hang_hoan_tien';
+                $provider = match ($refund->phuong_thuc) {
+                    'tien_mat' => 'bien_nhan_hoan_tien_mat',
+                    'cong_thanh_toan' => $original->nha_cung_cap ?: 'VNPAY',
+                    default => 'ngan_hang_hoan_tien',
+                };
                 if ($approve && DB::table('giao_dich_thanh_toan')->where('nha_cung_cap', $provider)
                     ->where('ma_tham_chieu', $data['ma_tham_chieu'])->exists()) {
                     $this->loi('Mã chứng từ hoàn đã được ghi nhận.');

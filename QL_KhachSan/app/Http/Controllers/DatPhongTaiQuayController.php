@@ -17,6 +17,10 @@ class DatPhongTaiQuayController extends Controller
 
     public function create(Request $request)
     {
+        if (! $request->filled('khach_hang_id')) {
+            return to_route('reception.customers', ['chon_khach' => 1]);
+        }
+
         $input = $request->validate(['khach_hang_id' => ['required', 'integer', 'exists:khach_hang,id']]);
         $customer = KhachHang::findOrFail($input['khach_hang_id']);
         $session = $request->session()->get(self::SESSION);

@@ -4,7 +4,10 @@ import { tien } from "../../../components/TomTatBaoGia";
 const nhanTrangThai = { cho_xu_ly: "Đang chờ xử lý", da_duyet: "Đã duyệt", tu_choi: "Đã từ chối" };
 
 export default function YeuCauDoiHuy({ phieu, yeuCau, coTheGui, phiHuyUocTinh, thoiDiemUocTinh }) {
-    const form = useForm({ loai: "doi_ngay", chi_tiet_dat_phong_id: "", ngay_nhan_de_nghi: "", ngay_tra_de_nghi: "", ly_do: "" });
+    const eligible = phieu.phong_co_the_gui || [];
+    const duringStay = phieu.trang_thai === "dang_luu_tru";
+    const wholeBooking = !duringStay && eligible.length === phieu.phong.length;
+    const form = useForm({ loai: duringStay ? "huy" : "doi_ngay", chi_tiet_dat_phong_id: wholeBooking ? "" : String(eligible[0] || ""), ngay_nhan_de_nghi: "", ngay_tra_de_nghi: "", ly_do: "" });
     const estimate = phiHuyUocTinh[form.data.chi_tiet_dat_phong_id || "ca_don"] ?? 0;
     const send = event => {
         event.preventDefault();
@@ -17,8 +20,8 @@ export default function YeuCauDoiHuy({ phieu, yeuCau, coTheGui, phiHuyUocTinh, t
         <h2 className="h4">Đổi ngày hoặc hủy</h2>
         <p className="text-secondary">Yêu cầu sẽ được khách sạn xem xét. Gửi yêu cầu chưa đổi lịch, giải phóng phòng hoặc hoàn tiền.</p>
         {coTheGui && <form onSubmit={send} className="row g-3 mb-4" noValidate>
-            <div className="col-md-6"><label htmlFor="loai-yeu-cau" className="form-label">Loại yêu cầu</label><select id="loai-yeu-cau" className="form-select" value={form.data.loai} onChange={e => form.setData("loai", e.target.value)}><option value="doi_ngay">Đổi ngày</option><option value="huy">Hủy đặt phòng</option></select></div>
-            <div className="col-md-6"><label htmlFor="pham-vi-yeu-cau" className="form-label">Phạm vi</label><select id="pham-vi-yeu-cau" className="form-select" value={form.data.chi_tiet_dat_phong_id} onChange={e => form.setData("chi_tiet_dat_phong_id", e.target.value)}><option value="">Toàn bộ đơn</option>{phieu.phong.map((room, index) => <option key={room.id} value={room.id}>Phòng {index + 1} · {room.ten_loai_phong}</option>)}</select></div>
+            <div className="col-md-6"><label htmlFor="loai-yeu-cau" className="form-label">Loại yêu cầu</label><select id="loai-yeu-cau" className="form-select" value={form.data.loai} onChange={e => form.setData("loai", e.target.value)}>{!duringStay && <option value="doi_ngay">Đổi ngày</option>}<option value="huy">Hủy đặt phòng</option></select></div>
+            <div className="col-md-6"><label htmlFor="pham-vi-yeu-cau" className="form-label">Phạm vi</label><select id="pham-vi-yeu-cau" className="form-select" value={form.data.chi_tiet_dat_phong_id} onChange={e => form.setData("chi_tiet_dat_phong_id", e.target.value)}>{wholeBooking && <option value="">Toàn bộ đơn</option>}{phieu.phong.map((room, index) => eligible.includes(room.id) && <option key={room.id} value={room.id}>Phòng {index + 1} · {room.ten_loai_phong}</option>)}</select></div>
             {form.data.loai === "doi_ngay" && <><div className="col-md-6"><label htmlFor="ngay-nhan-de-nghi" className="form-label">Ngày nhận đề nghị</label><input id="ngay-nhan-de-nghi" type="date" className="form-control" value={form.data.ngay_nhan_de_nghi} onChange={e => form.setData("ngay_nhan_de_nghi", e.target.value)} /><small className="text-danger">{form.errors.ngay_nhan_de_nghi}</small></div><div className="col-md-6"><label htmlFor="ngay-tra-de-nghi" className="form-label">Ngày trả đề nghị</label><input id="ngay-tra-de-nghi" type="date" className="form-control" value={form.data.ngay_tra_de_nghi} onChange={e => form.setData("ngay_tra_de_nghi", e.target.value)} /><small className="text-danger">{form.errors.ngay_tra_de_nghi}</small></div></>}
             <div className="col-12"><label htmlFor="ly-do-yeu-cau" className="form-label">Lý do</label><textarea id="ly-do-yeu-cau" className="form-control" rows="3" maxLength="1000" value={form.data.ly_do} onChange={e => form.setData("ly_do", e.target.value)} /><small className="text-danger">{form.errors.ly_do}</small></div>
             {form.data.loai === "huy" && <div className="col-12"><p className="alert alert-info mb-0">Phí hủy ước tính: <strong>{tien(estimate)}</strong> (tính lúc {thoiDiemUocTinh}, giờ Việt Nam). Chính sách lúc đặt: {phieu.chinh_sach.ten}. Số thực tế sẽ được xác định khi xử lý yêu cầu.</p></div>}

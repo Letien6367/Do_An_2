@@ -114,6 +114,14 @@ class DatPhongOnlineController extends Controller
         return redirect()->route('bookings.show', $result['ma']);
     }
 
+    public function rut(Request $request, string $ma, \App\Services\XuLyHuyDon $service)
+    {
+        $booking = DB::table('phieu_dat_phong')->where('ma', $ma)->where('khach_hang_id', $this->khach($request)->id)->firstOrFail();
+        $service->quyetDinh($booking->id, $request->user()->id, 'rut_yeu_cau', 'Khách rút yêu cầu trước khi xác nhận.');
+
+        return to_route('bookings.show', $ma)->with('status', 'Đã rút yêu cầu đặt phòng.');
+    }
+
     public function show(Request $request, string $ma, GuiYeuCauDoiHuy $requests)
     {
         $customer = $this->khach($request);
@@ -178,9 +186,9 @@ class DatPhongOnlineController extends Controller
                     ->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i')];
         });
         $nowHotel = CarbonImmutable::now('Asia/Ho_Chi_Minh');
-        $canRequest = $booking->trang_thai === 'da_xac_nhan' && ! $changeRequests->contains('trang_thai', 'cho_xu_ly')
-            && $details->isNotEmpty() && $details->every(fn ($detail) => CarbonImmutable::parse(
-                $detail->ngay_nhan_phong.' '.config('khach_san.gio_nhan_phong'), 'Asia/Ho_Chi_Minh')->greaterThan($nowHotel));
+        $eligible = $requests->phongConGuiDuoc($booking->id, $nowHotel);
+        $canRequest = in_array($booking->trang_thai, ['da_xac_nhan', 'dang_luu_tru'], true)
+            && ! $changeRequests->contains('trang_thai', 'cho_xu_ly') && $eligible->isNotEmpty();
         $feeEstimate = ['ca_don' => $requests->phiHuy($booking->id, null, $nowHotel)];
         foreach ($details as $detail) {
             $feeEstimate[$detail->id] = $requests->phiHuy($booking->id, $detail->id, $nowHotel);
@@ -202,7 +210,7 @@ class DatPhongOnlineController extends Controller
                 'dich_vu' => $services, 'hoa_don' => $invoice, 'chi_tiet_hoa_don' => $invoiceLines,
                 'so_sao' => $booking->so_sao, 'binh_luan' => $booking->binh_luan,
                 'noi_dung_phan_hoi' => $booking->noi_dung_phan_hoi,
-                'phong' => $rooms, 'chinh_sach' => DB::table('chinh_sach_dat_phong')->find($booking->chinh_sach_id)],
+                'phong' => $rooms, 'phong_co_the_gui' => $eligible, 'chinh_sach' => DB::table('chinh_sach_dat_phong')->find($booking->chinh_sach_id)],
             'luuTru' => config('khach_san'),
             'ngayDatLai' => CarbonImmutable::now('Asia/Ho_Chi_Minh')->addDay()->toDateString(),
             'ngayTraDatLai' => CarbonImmutable::now('Asia/Ho_Chi_Minh')->addDays(2)->toDateString(),
