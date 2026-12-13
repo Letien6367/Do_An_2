@@ -66,7 +66,10 @@ class BaoCaoCongSuat
                 foreach ($activeJobs as $job) {
                     if ((int) ($job['phong_id'] ?? 0) === (int) $roomId
                         && ($job['trang_thai'] ?? '') !== 'da_huy'
-                        && ($job['ngay_bat_dau'] ?? '') <= $date && ($job['ngay_ket_thuc'] ?? '') > $date) {
+                        && ($job['ngay_bat_dau'] ?? '') <= $date
+                        && (($job['trang_thai'] ?? '') === 'da_hoan_tat' && !empty($job['thoi_diem_hoan_tat'])
+                            ? CarbonImmutable::parse($job['thoi_diem_hoan_tat'], 'UTC')->setTimezone('Asia/Ho_Chi_Minh')->toDateString() > $date
+                            : (($job['ngay_ket_thuc'] ?? '') > $date || in_array($job['trang_thai'] ?? '', ['cho_thuc_hien', 'dang_thuc_hien'], true)))) {
                         $blocked = true;
                         break;
                     }

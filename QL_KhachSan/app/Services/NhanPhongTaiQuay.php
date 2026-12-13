@@ -25,12 +25,13 @@ class NhanPhongTaiQuay
         if ((int) $detail->loai_phong_id !== (int) $room->loai_phong_id || ! $room->dang_hoat_dong) {
             return 'Phòng sai loại hoặc đã ngừng hoạt động.';
         }
+        if (SuCoPhong::chuaXuLy($room->id)) {
+            return 'Phòng còn sự cố ảnh hưởng sử dụng, vui lòng xử lý trước khi nhận khách.';
+        }
         if ($room->trang_thai_ve_sinh !== 'sach') {
             return 'Phòng chưa dọn xong. Hãy xác nhận dọn sạch trước khi nhận khách.';
         }
-        $blocked = DB::table('cong_viec_phong')->where('phong_id', $room->id)->where('loai', 'bao_tri')
-            ->where('trang_thai', '<>', 'da_huy')->where('ngay_bat_dau', '<', $detail->ngay_tra_phong)
-            ->where('ngay_ket_thuc', '>', $detail->ngay_nhan_phong)->exists();
+        $blocked = LichBaoTri::trongKhoang($detail->ngay_nhan_phong, $detail->ngay_tra_phong)->where('phong_id', $room->id)->exists();
         if ($blocked) {
             return 'Phòng có lịch bảo trì trong kỳ lưu trú.';
         }

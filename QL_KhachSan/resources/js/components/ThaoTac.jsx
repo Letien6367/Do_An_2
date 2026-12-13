@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import '../../css/thao-tac.css';
 
-export default function ThaoTac({ ten, lienKet = [], xoa, trucTiep = false }) {
+export default function ThaoTac({ ten, lienKet = [], hanhDong, xoa, trucTiep = false }) {
     const id = useId();
     const trigger = useRef(null);
     const menu = useRef(null);
@@ -106,6 +106,7 @@ export default function ThaoTac({ ten, lienKet = [], xoa, trucTiep = false }) {
                 className="action-menu-item" onClick={() => closeMenu()}>
                 <span aria-hidden="true" className="action-symbol">{item.icon || '✎'}</span>{item.nhan || 'Chỉnh sửa'}
             </Link>)}
+            {hanhDong && <button type="button" role="menuitem" tabIndex={-1} className="action-menu-item" onClick={() => { closeMenu(true); hanhDong.chon(); }}>{hanhDong.nhan}</button>}
             {xoa && <>
                 {lienKet.length > 0 && <div className="action-divider" role="separator" />}
                 <button type="button" role="menuitem" tabIndex={-1} className="action-menu-item action-danger"

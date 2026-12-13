@@ -109,7 +109,7 @@ class BaoCaoTest extends TestCase
             }
         }
         $this->actingAs($f['admin'])->get('/quan-tri/bao-cao/cong-suat?tu_ngay=2026-12-07&den_ngay=2026-12-08')
-            ->assertInertia(fn ($page) => $page->where('congSuat.phong_dem_mo_ban', 3)
+            ->assertInertia(fn ($page) => $page->where('congSuat.phong_dem_mo_ban', 2)
                 ->where('congSuat.phong_dem_da_o', 2)->where('don.online', 1)
                 ->where('don.tai_quay', 0)->where('loaiPhoBien.0.so_phong', 1));
         $staff = User::factory()->create(['vai_tro' => 'le_tan']);

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useForm } from "@inertiajs/react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
@@ -21,6 +22,7 @@ export default function TaoMoi({
     khachHang,
     loaiPhongKhongMo = false,
 }) {
+    const [changingType, setChangingType] = useState(null);
     const taiQuay = kenh === "tai_quay";
     const Layout = taiQuay ? NhanVienLayout : CongKhaiLayout;
     const { data, setData, post, processing, errors } = useForm(duLieu);
@@ -81,8 +83,8 @@ export default function TaoMoi({
             <h1>Thông tin đặt phòng</h1>
             {loaiPhongKhongMo && <p className="alert alert-warning" role="status">Loại phòng của đơn cũ hiện không mở bán. Hãy chọn loại khác và ngày mới; hệ thống sẽ báo giá, kiểm tra chỗ trước khi xác nhận.</p>}
             <p className="text-secondary mb-4">
-                Chọn từng phòng và nhập tên người ở. Giá và chỗ được kiểm tra
-                trước khi xác nhận.
+                Kiểm tra phòng đã chọn, nhập thông tin người ở và liên hệ.
+                Bạn sẽ xem lại tổng tiền trước khi gửi đơn.
             </p>
             {loaiPhong.length === 0 && (
                 <p className="alert alert-warning">
@@ -147,17 +149,18 @@ export default function TaoMoi({
                                         >
                                             Loại phòng
                                         </label>
-                                        <select
+                                        {!taiQuay && selected && changingType !== index ? <div className="border rounded-3 p-3">
+                                            <output id={`loai-${index}`} className="d-block fw-semibold">{selected.ten}</output>
+                                            <small className="d-block text-secondary">Tối đa {selected.so_khach_toi_da} khách/phòng</small>
+                                            <button type="button" className="btn btn-link p-0 mt-2" onClick={() => setChangingType(index)}>Đổi loại phòng</button>
+                                        </div> : <select
                                             id={`loai-${index}`}
                                             className="form-select"
                                             value={room.loai_phong_id}
-                                            onChange={(e) =>
-                                                doiPhong(
-                                                    index,
-                                                    "loai_phong_id",
-                                                    e.target.value,
-                                                )
-                                            }
+                                            onChange={e => {
+                                                doiPhong(index, "loai_phong_id", e.target.value);
+                                                setChangingType(null);
+                                            }}
                                             required
                                         >
                                             {loaiPhong.map((item) => (
@@ -169,7 +172,7 @@ export default function TaoMoi({
                                                     {item.so_khach_toi_da} khách
                                                 </option>
                                             ))}
-                                        </select>
+                                        </select>}
                                         {errors[
                                             `phong.${index}.loai_phong_id`
                                         ] && (

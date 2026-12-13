@@ -1,5 +1,7 @@
 export const tenHanhDong = {
     bo_sung_doi_soat_hoan: 'Lập bổ sung đối soát khoản hoàn qua cổng',
+    doi_trang_thai_tai_khoan: 'Đổi trạng thái tài khoản',
+    xu_ly_bao_hong: 'Xác nhận khắc phục sự cố phòng',
     rut_yeu_cau: 'Khách rút yêu cầu đặt phòng', len_lich_bao_hong: 'Lên lịch bảo trì từ báo hỏng',
     het_han_giu_cho: 'Giữ chỗ hết hạn', xac_nhan_coc: 'Xác nhận cọc',
     xoa_loai_phong: 'Xóa loại phòng', xoa_phong: 'Xóa phòng',

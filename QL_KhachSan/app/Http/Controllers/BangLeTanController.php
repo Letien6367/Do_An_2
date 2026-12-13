@@ -56,8 +56,7 @@ class BangLeTanController extends Controller
         $rooms = DB::table('phong as r')->join('loai_phong as l', 'l.id', '=', 'r.loai_phong_id')
             ->orderBy('r.tang')->orderBy('r.so_phong')->get(['r.id', 'r.loai_phong_id', 'r.so_phong',
                 'r.tang', 'r.trang_thai_ve_sinh', 'r.dang_hoat_dong', 'l.ten as ten_loai_phong']);
-        $maintenance = DB::table('cong_viec_phong')->where('loai', 'bao_tri')->where('trang_thai', '<>', 'da_huy')
-            ->where('ngay_bat_dau', '<=', $date)->where('ngay_ket_thuc', '>', $date)
+        $maintenance = \App\Services\LichBaoTri::trongKhoang($date, \Carbon\CarbonImmutable::parse($date)->addDay()->toDateString())
             ->whereIn('phong_id', $rooms->pluck('id'))->get()->keyBy('phong_id');
         $nights = DB::table('dem_luu_tru as n')->join('chi_tiet_dat_phong as d', 'd.id', '=', 'n.chi_tiet_dat_phong_id')
             ->join('phieu_dat_phong as p', 'p.id', '=', 'd.phieu_dat_phong_id')

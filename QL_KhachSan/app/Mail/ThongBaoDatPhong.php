@@ -21,6 +21,6 @@ class ThongBaoDatPhong extends Mailable
 
     public function content(): Content
     {
-        return new Content(text: 'emails.dat-phong');
+        return new Content(view: 'emails.dat-phong-html', text: 'emails.dat-phong');
     }
 }

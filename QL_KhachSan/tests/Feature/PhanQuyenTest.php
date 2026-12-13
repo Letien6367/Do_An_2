@@ -34,8 +34,7 @@ class PhanQuyenTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('tongQuan.loai_phong', DB::table('loai_phong')->count())
                 ->where('tongQuan.dang_mo_ban', DB::table('loai_phong')->where('dang_hoat_dong', true)->count())
-                ->where('tongQuan.nhan_vien', User::whereIn('vai_tro', ['quan_tri_vien', 'le_tan'])
-                    ->where('dang_hoat_dong', true)->count())
+                ->where('tongQuan.nhan_vien', User::where('dang_hoat_dong', true)->count())
                 ->has('hoatDong', 5)
                 ->has('hoatDong.0', fn (Assert $log) => $log
                     ->has('id')->has('thoi_diem_tao')

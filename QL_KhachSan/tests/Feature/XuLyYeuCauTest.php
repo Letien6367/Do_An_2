@@ -164,14 +164,14 @@ class XuLyYeuCauTest extends TestCase
         [$booking] = $this->booking();
         DB::table('phieu_dat_phong')->where('id', $booking)->update(['email_lien_he' => 'notice@example.test']);
         $email = app(EmailDatPhong::class);
+        Mail::fake();
         DB::beginTransaction();
         $email->ghiChoGui($booking, 'xac_nhan');
         DB::rollBack();
+        Mail::assertNothingSent();
         $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
             ->where('hanh_dong', 'email_cho_gui')->count());
         DB::transaction(fn () => $email->ghiChoGui($booking, 'xac_nhan'));
-        Mail::fake();
-        $email->guiDangCho();
         Mail::assertSent(ThongBaoDatPhong::class, function ($mail) use ($booking) {
             $code = DB::table('phieu_dat_phong')->find($booking)->ma;
 
@@ -192,9 +192,8 @@ class XuLyYeuCauTest extends TestCase
         [$booking] = $this->booking();
         DB::table('phieu_dat_phong')->where('id', $booking)->update(['email_lien_he' => 'retry@example.test']);
         $email = app(EmailDatPhong::class);
-        DB::transaction(fn () => $email->ghiChoGui($booking, 'huy'));
         Mail::shouldReceive('to')->once()->andThrow(new \RuntimeException('Transport unavailable'));
-        $email->guiDangCho();
+        DB::transaction(fn () => $email->ghiChoGui($booking, 'huy'));
         $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
             ->where('hanh_dong', 'email_gui_loi')->count());
         app()->forgetInstance('mail.manager');

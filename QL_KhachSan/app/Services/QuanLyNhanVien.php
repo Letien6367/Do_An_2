@@ -20,15 +20,19 @@ class QuanLyNhanVien
                 $actor = $staff->firstWhere('id', $actorId);
                 abort_unless($actor?->vai_tro === 'quan_tri_vien' && $actor->dang_hoat_dong, 403);
                 $user = $id === null ? new User : $staff->firstWhere('id', $id);
+                $statusOnly = $id !== null && array_keys($data) === ['dang_hoat_dong'];
+                if ($statusOnly && ! $user) {
+                    $user = User::where('vai_tro', 'khach_hang')->lockForUpdate()->find($id);
+                }
                 abort_if($user === null, 404);
                 $fields = ['ten', 'email', 'vai_tro', 'dang_hoat_dong'];
                 $before = $user->exists ? $user->only($fields) : [];
                 $activeAdmins = $staff->where('vai_tro', 'quan_tri_vien')->where('dang_hoat_dong', true)->count();
                 if ($user->exists && $user->vai_tro === 'quan_tri_vien' && $user->dang_hoat_dong
-                    && ($data['vai_tro'] !== 'quan_tri_vien' || ! $data['dang_hoat_dong']) && $activeAdmins <= 1) {
+                    && (($data['vai_tro'] ?? $user->vai_tro) !== 'quan_tri_vien' || ! $data['dang_hoat_dong']) && $activeAdmins <= 1) {
                     throw ValidationException::withMessages(['vai_tro' => 'Phải giữ ít nhất một quản trị viên đang hoạt động.']);
                 }
-                if ($user->exists && $user->email !== $data['email']) {
+                if (! $statusOnly && $user->exists && $user->email !== $data['email']) {
                     Password::deleteToken($user);
                     $user->email_verified_at = null;
                 }
@@ -40,7 +44,7 @@ class QuanLyNhanVien
                 $user->save();
                 $after = $user->fresh()->only($fields);
                 if ($before !== $after || ! empty($data['password'])) {
-                    app(NhatKyThaoTac::class)->ghi($id === null ? 'tao_nhan_vien' : 'cap_nhat_nhan_vien',
+                    app(NhatKyThaoTac::class)->ghi($id === null ? 'tao_nhan_vien' : ($statusOnly ? 'doi_trang_thai_tai_khoan' : 'cap_nhat_nhan_vien'),
                         'nguoi_dung', $user->id, $actorId, $before, $after);
                 }
 

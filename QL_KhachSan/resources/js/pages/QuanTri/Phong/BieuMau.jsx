@@ -99,7 +99,7 @@ export default function BieuMau({ phong, loaiPhong, baoTri }) {
                         baoTri.data.map((job) => (
                             <article key={job.id} className="border rounded p-3 mb-3">
                                 <p>
-                                    {job.ngay_bat_dau} đến trước {job.ngay_ket_thuc}
+                                    Dự kiến {job.ngay_bat_dau} → {job.ngay_ket_thuc}
                                 </p>
                                 <p className="text-break">{job.ghi_chu}</p>
                                 <p>
@@ -113,7 +113,7 @@ export default function BieuMau({ phong, loaiPhong, baoTri }) {
                                     }
                                 </p>
                                 <Link href={`/quan-tri/phong/${phong.id}/bao-tri/${job.id}/sua`}>
-                                    Chỉnh sửa, kết thúc sớm hoặc hủy
+                                    Xem lịch và xử lý tiến độ
                                 </Link>
                             </article>
                         ))

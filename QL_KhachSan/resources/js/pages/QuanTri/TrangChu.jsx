@@ -6,7 +6,7 @@ export default function TrangChu({ taiKhoan, tongQuan, hoatDong }) {
     const shortcuts = [
         ['/quan-tri/loai-phong/them', 'Thêm loại phòng', 'Thông tin, tiện nghi và bộ ảnh phòng nghỉ.'],
         ['/quan-tri/gia-phong', 'Cập nhật giá', 'Thiết lập giá theo ngày hoặc cuối tuần.'],
-        ['/quan-tri/nhan-vien/them', 'Thêm nhân viên', 'Tài khoản và quyền truy cập khu vực làm việc.'],
+        ['/quan-tri/tai-khoan/them', 'Thêm nhân viên', 'Tài khoản và quyền truy cập khu vực làm việc.'],
     ];
     return (
         <NhanVienLayout title="Tổng quan" description={`Chào ${taiKhoan.ten}, chúc bạn một ngày làm việc hiệu quả.`} panel={false}>
@@ -14,7 +14,7 @@ export default function TrangChu({ taiKhoan, tongQuan, hoatDong }) {
                 {[
                     ['/quan-tri/loai-phong', 'Loại phòng', tongQuan.loai_phong, 'Trong danh mục'],
                     ['/quan-tri/loai-phong?trang_thai=1', 'Đang mở bán', tongQuan.dang_mo_ban, 'Loại phòng đang hoạt động'],
-                    ['/quan-tri/nhan-vien?trang_thai=1', 'Nhân viên hoạt động', tongQuan.nhan_vien, 'Quản trị viên và lễ tân'],
+                    ['/quan-tri/tai-khoan?trang_thai=1', 'Tài khoản hoạt động', tongQuan.nhan_vien, 'Tất cả vai trò'],
                 ].map(([href, label, value, note]) => <Link href={href} className="summary-card" key={label}>
                     <span>{label}</span><strong>{value}</strong><small>{note}</small>
                 </Link>)}

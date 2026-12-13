@@ -11,8 +11,8 @@ export default function BieuMau({ nhanVien }) {
     function submit(event) {
         event.preventDefault();
         const options = { onFinish: () => form.reset('password', 'password_confirmation') };
-        if (nhanVien) form.put(`/quan-tri/nhan-vien/${nhanVien.id}`, options);
-        else form.post('/quan-tri/nhan-vien', options);
+        if (nhanVien) form.put(`/quan-tri/tai-khoan/${nhanVien.id}`, options);
+        else form.post('/quan-tri/tai-khoan', options);
     }
     return (
         <NhanVienLayout title={nhanVien ? 'Chỉnh sửa nhân viên' : 'Thêm nhân viên'}>
@@ -44,7 +44,7 @@ export default function BieuMau({ nhanVien }) {
                     </div>
                     <div className="form-actions">
                         <button className="btn btn-success" disabled={form.processing}>{form.processing ? 'Đang lưu…' : 'Lưu nhân viên'}</button>
-                        <Link href="/quan-tri/nhan-vien" className="subtle-link">Quay lại danh sách</Link>
+                        <Link href="/quan-tri/tai-khoan" className="subtle-link">Quay lại danh sách</Link>
                     </div>
                 </fieldset>
             </form>

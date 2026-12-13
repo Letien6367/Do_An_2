@@ -71,9 +71,7 @@ class GiaHanLuuTru
             foreach ($quote['dem_moi'] as $night) {
                 $next = CarbonImmutable::parse($night['ngay'])->addDay()->toDateString();
                 if ($this->stock->doc($detail->loai_phong_id, $night['ngay'], $next)['con_ca_ky'] < 1
-                    || DB::table('cong_viec_phong')->where('phong_id', $room->id)->where('loai', 'bao_tri')
-                        ->where('trang_thai', '<>', 'da_huy')->where('ngay_bat_dau', '<=', $night['ngay'])
-                        ->where('ngay_ket_thuc', '>', $night['ngay'])->exists()
+                    || LichBaoTri::trongKhoang($night['ngay'], $next)->where('phong_id', $room->id)->exists()
                     || DB::table('dem_luu_tru')->where('phong_duoc_xep_id', $room->id)
                         ->where('ngay_luu_tru', $night['ngay'])->whereIn('trang_thai', ['da_giu_cho', 'da_o'])->exists()) {
                     $this->loi('Không thể giữ phòng hiện tại cho toàn bộ đêm mới. Hãy chọn phương án khác.');

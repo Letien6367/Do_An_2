@@ -77,8 +77,22 @@ class PhongController extends Controller
             'baoHong' => $incident ? ['id' => $incident->id, 'noi_dung' => json_decode($incident->noi_dung_thay_doi, true)['sau']['noi_dung']] : null,
             'phong' => Phong::findOrFail($phong),
             'congViec' => $congViec ? DB::table('cong_viec_phong')->where('id', $congViec)->where('phong_id', $phong)->where('loai', 'bao_tri')->firstOrFail() : null,
-            'nhanVien' => User::whereIn('vai_tro', ['le_tan', 'quan_tri_vien'])->where('dang_hoat_dong', true)->orderBy('ten')->get(['id', 'ten']),
+            'homNay' => now('Asia/Ho_Chi_Minh')->toDateString(),
+            'donAnhHuong' => app(\App\Services\TonPhong::class)->demHieuLuc(Phong::findOrFail($phong)->loai_phong_id)
+                ->where('n.phong_duoc_xep_id', $phong)->where(fn ($query) => $query
+                    ->where('n.ngay_luu_tru', '>=', now('Asia/Ho_Chi_Minh')->toDateString())
+                    ->orWhere(fn ($stay) => $stay->whereNotNull('d.thoi_diem_nhan_phong')->whereNull('d.thoi_diem_tra_phong')))
+                ->select('p.id', 'p.ma', 'n.ngay_luu_tru')->distinct()->orderBy('n.ngay_luu_tru')->get(),
         ]);
+    }
+
+    public function progressMaintenance(\Illuminate\Http\Request $request, int $phong, int $congViec, QuanLyPhong $service)
+    {
+        $data = $request->validate(['trang_thai' => ['required', \Illuminate\Validation\Rule::in(['dang_thuc_hien', 'da_hoan_tat', 'da_huy'])]]);
+        $job = DB::table('cong_viec_phong')->where('id', $congViec)->where('phong_id', $phong)->where('loai', 'bao_tri')->firstOrFail();
+        $service->baoTri($phong, ['ngay_bat_dau' => $job->ngay_bat_dau, 'ngay_ket_thuc' => $job->ngay_ket_thuc,
+            'ghi_chu' => $job->ghi_chu, 'trang_thai' => $data['trang_thai']], $request->user()->id, $congViec, true);
+        return back()->with('status', 'Đã cập nhật tiến độ bảo trì.');
     }
 
     public function saveMaintenance(BaoTriRequest $request, int $phong, QuanLyPhong $service, ?int $congViec = null)

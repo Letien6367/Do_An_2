@@ -44,8 +44,7 @@ class KhuVucController extends Controller
             'tongQuan' => [
                 'loai_phong' => LoaiPhong::count(),
                 'dang_mo_ban' => LoaiPhong::where('dang_hoat_dong', true)->count(),
-                'nhan_vien' => User::whereIn('vai_tro', ['quan_tri_vien', 'le_tan'])
-                    ->where('dang_hoat_dong', true)->count(),
+                'nhan_vien' => User::where('dang_hoat_dong', true)->count(),
             ],
             'hoatDong' => $activity,
         ]);

@@ -1,3 +1,4 @@
+import { useXacNhan } from '../../../components/XacNhanThaoTac';
 import { Link, useForm } from "@inertiajs/react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import { tien } from "../../../components/TomTatBaoGia";
@@ -14,6 +15,7 @@ const labels = {
 };
 
 export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYeuCau = false, phiHuyUocTinh = {}, thoiDiemUocTinh, ngayDatLai, ngayTraDatLai }) {
+    const confirmAction = useXacNhan();
     const withdrawal = useForm({});
     const payment = useForm({});
     const review = useForm({ so_sao: 5, binh_luan: '' });
@@ -54,8 +56,8 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                 {phieu.trang_thai === 'het_han' && phieu.thanh_toan.some(item => item.loai === 'hoan_tien' && item.trang_thai === 'cho_xu_ly') && <p className="alert alert-info">Cọc đến sau khi phiếu hết hạn đang được đối soát và xử lý hoàn. Phòng không còn được giữ.</p>}
             </div>
             {phieu.trang_thai === 'cho_xac_nhan' && phieu.kenh_dat === 'truc_tuyen' && !phieu.thanh_toan.some(item => item.loai !== "hoan_tien" && item.trang_thai === "thanh_cong") && <section className="mb-3">
-                <button className="btn btn-outline-danger" disabled={withdrawal.processing} onClick={() => {
-                    if (window.confirm('Rút yêu cầu đặt phòng này và trả lại chỗ đang giữ?')) withdrawal.post(`/dat-phong/${phieu.ma}/rut-yeu-cau`);
+                <button className="btn btn-outline-danger" disabled={withdrawal.processing} onClick={async () => {
+                    if (await confirmAction('Rút yêu cầu đặt phòng?', `Chỗ đang giữ cho đơn ${phieu.ma} sẽ được trả lại.`, 'Rút yêu cầu', true)) withdrawal.post(`/dat-phong/${phieu.ma}/rut-yeu-cau`);
                 }}>Rút yêu cầu đặt phòng</button>
                 {withdrawal.errors.yeu_cau && <p role="alert">{withdrawal.errors.yeu_cau}</p>}
             </section>}

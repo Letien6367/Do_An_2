@@ -1,4 +1,4 @@
-import { Link } from "@inertiajs/react";
+import { Link, useForm } from "@inertiajs/react";
 import { useState } from "react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import AnhPhong from "../../../components/AnhPhong";
@@ -13,6 +13,14 @@ export default function ChiTiet({
     danhGia = [],
 }) {
     const [selected, setSelected] = useState(0);
+    const stay = useForm({
+        ngay_nhan: boLoc?.ngay_nhan ?? "",
+        ngay_tra: boLoc?.ngay_tra ?? "",
+        so_phong: boLoc?.so_phong ?? 1,
+        so_khach: boLoc?.so_khach ?? 1,
+        ma_khuyen_mai: boLoc?.ma_khuyen_mai ?? "",
+    });
+    const quoteMatches = boLoc && Object.entries(stay.data).every(([key, value]) => String(value) === String(boLoc[key] ?? ""));
     const back = boLoc
         ? `/phong?${new URLSearchParams({ ngay_nhan: boLoc.ngay_nhan, ngay_tra: boLoc.ngay_tra, so_phong: boLoc.so_phong, so_khach: boLoc.so_khach, ...(boLoc.gia_tu != null ? { gia_tu: boLoc.gia_tu } : {}), ...(boLoc.gia_den != null ? { gia_den: boLoc.gia_den } : {}), ...(boLoc.ma_khuyen_mai ? { ma_khuyen_mai: boLoc.ma_khuyen_mai } : {}) })}${boLoc.tien_nghi.map((item) => `&tien_nghi%5B%5D=${encodeURIComponent(item)}`).join("")}`
         : "/phong";
@@ -73,7 +81,20 @@ export default function ChiTiet({
                             Giá cơ bản tham khảo, tổng tiền phụ thuộc ngày lưu
                             trú và ưu đãi áp dụng.
                         </p>
-                        {ketQua && (
+                        <form className="border-top pt-3 mb-3" onSubmit={event => {
+                            event.preventDefault();
+                            stay.get(`/phong/${room.id}`, { preserveScroll: true });
+                        }}>
+                            <div className="row g-3">
+                                <div className="col-6"><label htmlFor="detail-checkin" className="form-label">Ngày nhận</label><input id="detail-checkin" type="date" className="form-control" required value={stay.data.ngay_nhan} onChange={e => stay.setData("ngay_nhan", e.target.value)} /></div>
+                                <div className="col-6"><label htmlFor="detail-checkout" className="form-label">Ngày trả</label><input id="detail-checkout" type="date" className="form-control" required min={stay.data.ngay_nhan || undefined} value={stay.data.ngay_tra} onChange={e => stay.setData("ngay_tra", e.target.value)} /></div>
+                                <div className="col-6"><label htmlFor="detail-count" className="form-label">Số phòng</label><input id="detail-count" type="number" className="form-control" required min="1" max="20" value={stay.data.so_phong} onChange={e => stay.setData("so_phong", e.target.value)} /></div>
+                                <div className="col-6"><label htmlFor="detail-guests" className="form-label">Khách mỗi phòng</label><input id="detail-guests" type="number" className="form-control" required min="1" max={room.so_khach_toi_da} value={stay.data.so_khach} onChange={e => stay.setData("so_khach", e.target.value)} /></div>
+                            </div>
+                            {Object.values(stay.errors).map((message, index) => <p key={index} role="alert" className="text-danger mt-2">{message}</p>)}
+                            <button className="btn btn-outline-success w-100 mt-3" disabled={stay.processing}>{stay.processing ? "Đang kiểm tra…" : "Kiểm tra phòng trống và giá"}</button>
+                        </form>
+                        {ketQua && quoteMatches && (
                             <div className="border-top border-bottom py-3 mb-3">
                                 <p className="mb-2">
                                     {boLoc.so_phong} phòng · {boLoc.so_khach}{" "}
@@ -83,16 +104,15 @@ export default function ChiTiet({
                                 <TomTatBaoGia ketQua={ketQua} />
                             </div>
                         )}
-                        {(!boLoc || ketQua?.du_cho) && (
+                        {quoteMatches && ketQua?.du_cho && (
                             <Link
                                 className="btn btn-success w-100 mb-3"
                                 href={`/dat-phong?${bookingParams}`}
                             >
-                                Đặt phòng này
+                                Tiếp tục đặt {room.ten}
                             </Link>
                         )}
-                        {!boLoc && <p className="small text-secondary">Chọn ngày nhận, ngày trả và số khách ở bước tiếp theo để kiểm tra phòng trống và giá chính xác.</p>}
-                        {boLoc && !ketQua?.du_cho && (
+                        {boLoc && quoteMatches && !ketQua?.du_cho && (
                             <p className="alert alert-warning mb-3" role="status">Không thể đặt loại phòng này theo ngày và bộ lọc đã chọn. Hãy đổi ngày hoặc điều kiện tìm kiếm.</p>
                         )}
                         <hr />

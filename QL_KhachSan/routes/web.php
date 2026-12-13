@@ -61,11 +61,13 @@ Route::middleware('guest')->group(function () {
     Route::get('/dat-lai-mat-khau', [MatKhauController::class, 'nhapMatKhau'])->name('password.reset');
     Route::post('/dat-lai-mat-khau', [MatKhauController::class, 'datLai'])->middleware('throttle:password-reset');
 });
-Route::middleware(['auth', 'can:quan_ly_nhan_vien'])->prefix('quan-tri/nhan-vien')->group(function () {
+Route::get('/quan-tri/nhan-vien', fn (\Illuminate\Http\Request $request) => to_route('admin.staff', $request->query()))->middleware(['auth', 'can:quan_ly_nhan_vien']);
+Route::middleware(['auth', 'can:quan_ly_nhan_vien'])->prefix('quan-tri/tai-khoan')->group(function () {
     Route::get('/', [NhanVienController::class, 'index'])->name('admin.staff');
     Route::get('/them', [NhanVienController::class, 'create']);
     Route::post('/', [NhanVienController::class, 'store']);
     Route::get('/{nhanVien}/sua', [NhanVienController::class, 'edit'])->whereNumber('nhanVien');
+    Route::patch('/{nhanVien}/trang-thai', [NhanVienController::class, 'status'])->whereNumber('nhanVien');
     Route::put('/{nhanVien}', [NhanVienController::class, 'update'])->whereNumber('nhanVien');
 });
 Route::get('/quan-tri/bao-cao/doanh-thu', BaoCaoDoanhThuController::class)
@@ -101,6 +103,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'can:cap_nhat_don_phong'])->group(function () {
     Route::get('/le-tan/don-phong', [DonPhongController::class, 'index'])->name('reception.housekeeping');
+    Route::post('/le-tan/don-phong/{viec}/tiep-nhan', [DonPhongController::class, 'tiepNhan'])->whereNumber('viec');
     Route::post('/le-tan/don-phong/{viec}/trang-thai', [DonPhongController::class, 'capNhat'])->whereNumber('viec');
     Route::post('/le-tan/don-phong/bao-hong', [DonPhongController::class, 'baoHong']);
     Route::get('/le-tan/bang-phong', BangLeTanController::class)->name('reception.board');
@@ -131,6 +134,7 @@ Route::middleware(['auth', 'can:cap_nhat_don_phong'])->group(function () {
 });
 Route::post('/quan-tri/don-dat-phong/{phieu}/phan-hoi', [DanhGiaController::class, 'phanHoi'])
     ->whereNumber('phieu')->middleware(['auth', 'can:truy_cap_quan_tri']);
+Route::post('/quan-tri/bao-hong/{baoHong}/xu-ly', [DonPhongController::class, 'xuLySuCo'])->whereNumber('baoHong')->middleware(['auth', 'can:quan_ly_phong']);
 Route::post('/le-tan/don-phong/{viec}/giao', [DonPhongController::class, 'giao'])->whereNumber('viec')
     ->middleware(['auth', 'can:quan_ly_phong']);
 
@@ -192,6 +196,7 @@ Route::middleware(['auth', 'can:quan_ly_phong'])->prefix('quan-tri/phong')->grou
     Route::get('/{phong}/bao-tri/them', [PhongController::class, 'maintenance'])->whereNumber('phong');
     Route::get('/{phong}/bao-tri/{congViec}/sua', [PhongController::class, 'maintenance'])->whereNumber(['phong', 'congViec']);
     Route::post('/{phong}/bao-tri', [PhongController::class, 'saveMaintenance'])->whereNumber('phong');
+    Route::post('/{phong}/bao-tri/{congViec}/tien-do', [PhongController::class, 'progressMaintenance'])->whereNumber(['phong', 'congViec']);
     Route::put('/{phong}/bao-tri/{congViec}', [PhongController::class, 'saveMaintenance'])->whereNumber(['phong', 'congViec']);
 });
 

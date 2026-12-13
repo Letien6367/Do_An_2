@@ -89,6 +89,50 @@ class QuanLyPhongTest extends TestCase
         return ['ngay_bat_dau' => '2026-12-09', 'ngay_ket_thuc' => '2026-12-12', 'ghi_chu' => 'Bảo trì T15', 'nguoi_duoc_giao_id' => $this->admin->id, 'trang_thai' => 'cho_thuc_hien'];
     }
 
+    public function test_maintenance_requires_completion_then_cleaning_and_keeps_overdue_room_blocked(): void
+    {
+        $room = $this->rooms[0];
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-09 10:00', 'Asia/Ho_Chi_Minh'));
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        try {
+            $this->actingAs($staff)->post('/le-tan/don-phong/bao-hong', [
+                'phong_id' => $room->id, 'noi_dung' => 'Vòi nước bị hỏng', 'muc_do' => 'anh_huong',
+            ])->assertSessionHasNoErrors();
+            $incident = DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'bao_hong_phong')->where('doi_tuong_id', $room->id)->sole();
+            $this->assertTrue(\App\Services\SuCoPhong::chuaXuLy($room->id));
+            $base = '/quan-tri/phong/'.$room->id.'/bao-tri';
+            $data = [...$this->job(), 'bao_hong_id' => $incident->id, 'ngay_ket_thuc' => '2026-12-10'];
+            $this->post($base, $data)->assertForbidden();
+            $this->actingAs($this->admin)->post($base, $data)->assertSessionHasNoErrors();
+            $job = DB::table('cong_viec_phong')->where('phong_id', $room->id)->where('loai', 'bao_tri')->sole();
+            $url = "$base/$job->id/tien-do";
+            $this->post($url, ['trang_thai' => 'da_hoan_tat'])->assertSessionHasErrors('viec');
+            $this->post($url, ['trang_thai' => 'dang_thuc_hien'])->assertSessionHasNoErrors();
+            $cleanId = DB::table('cong_viec_phong')->insertGetId(['phong_id' => $room->id, 'loai' => 'don_phong',
+                'trang_thai' => 'dang_thuc_hien', 'nguoi_duoc_giao_id' => $staff->id]);
+            $this->actingAs($staff)->post("/le-tan/don-phong/$cleanId/trang-thai", ['trang_thai' => 'da_hoan_tat'])->assertSessionHasErrors('viec');
+            DB::table('cong_viec_phong')->where('id', $cleanId)->update(['trang_thai' => 'cho_thuc_hien', 'nguoi_duoc_giao_id' => null]);
+            $this->actingAs($this->admin);
+            $this->travelTo(\Carbon\CarbonImmutable::parse('2026-12-11 10:00', 'Asia/Ho_Chi_Minh'));
+            $this->assertTrue(\App\Services\LichBaoTri::trongKhoang('2026-12-11', '2026-12-12')->where('phong_id', $room->id)->exists());
+            $this->post($url, ['trang_thai' => 'da_hoan_tat'])->assertSessionHasNoErrors();
+            $this->assertFalse(\App\Services\SuCoPhong::chuaXuLy($room->id));
+            $this->assertFalse(\App\Services\LichBaoTri::trongKhoang('2026-12-11', '2026-12-12')->where('phong_id', $room->id)->exists());
+            $this->assertDatabaseHas('phong', ['id' => $room->id, 'trang_thai_ve_sinh' => 'can_don']);
+            $cleaning = DB::table('cong_viec_phong')->where('phong_id', $room->id)->where('loai', 'don_phong')->sole();
+            $cleanUrl = "/le-tan/don-phong/$cleaning->id";
+            $this->actingAs($staff)->post("$cleanUrl/tiep-nhan")->assertSessionHasNoErrors();
+            $this->post("$cleanUrl/trang-thai", ['trang_thai' => 'da_hoan_tat'])->assertSessionHasErrors('viec');
+            $this->post("$cleanUrl/trang-thai", ['trang_thai' => 'dang_thuc_hien'])->assertSessionHasNoErrors();
+            $this->post("$cleanUrl/trang-thai", ['trang_thai' => 'da_hoan_tat'])->assertSessionHasNoErrors();
+            $this->assertDatabaseHas('phong', ['id' => $room->id, 'trang_thai_ve_sinh' => 'sach']);
+        } finally {
+            DB::table('cong_viec_phong')->where('nguoi_duoc_giao_id', $staff->id)->update(['nguoi_duoc_giao_id' => null]);
+            DB::table('nhat_ky_thao_tac')->where('nguoi_thuc_hien_id', $staff->id)->delete();
+            $staff->delete();
+        }
+    }
+
     public function test_validation_capacity_rejection_and_early_reopening(): void
     {
         $room = $this->rooms[0];
@@ -103,7 +147,7 @@ class QuanLyPhongTest extends TestCase
         $this->assertSame(1, DB::table('cong_viec_phong')->whereIn('phong_id', array_column($this->rooms, 'id'))->count());
         $this->put('/quan-tri/phong/'.$room->id.'/bao-tri/'.$job->id, [...$this->job(), 'ngay_ket_thuc' => '2026-12-10'])->assertRedirect();
         $this->assertSame(1, app(TonPhong::class)->doc($this->type->id, '2026-12-10', '2026-12-11')['con_ca_ky']);
-        $this->put('/quan-tri/phong/'.$room->id.'/bao-tri/'.$job->id, [...$this->job(), 'trang_thai' => 'da_huy'])->assertRedirect();
+        $this->post('/quan-tri/phong/'.$room->id.'/bao-tri/'.$job->id.'/tien-do', ['trang_thai' => 'da_huy'])->assertSessionHasNoErrors();
         $this->assertSame(3, app(TonPhong::class)->doc($this->type->id, '2026-12-09', '2026-12-10')['con_ca_ky']);
     }
 

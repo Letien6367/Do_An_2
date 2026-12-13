@@ -29,8 +29,7 @@ class QuanLyPhong
                 });
             })->get(['r.id', 'r.dang_hoat_dong', 'n.ngay_luu_tru']);
         foreach ($assigned as $night) {
-            $blocked = DB::table('cong_viec_phong')->where('phong_id', $night->id)->where('loai', 'bao_tri')
-                ->where('trang_thai', '<>', 'da_huy')->where('ngay_bat_dau', '<=', $night->ngay_luu_tru)->where('ngay_ket_thuc', '>', $night->ngay_luu_tru)->exists();
+            $blocked = LichBaoTri::trongKhoang($night->ngay_luu_tru, CarbonImmutable::parse($night->ngay_luu_tru)->addDay()->toDateString())->where('phong_id', $night->id)->exists();
             if (! $night->dang_hoat_dong || $blocked) {
                 throw ValidationException::withMessages(['cong_suat' => 'Phòng đã được xếp cho đơn còn hiệu lực hoặc có khách đang lưu trú.']);
             }
@@ -87,10 +86,10 @@ class QuanLyPhong
         });
     }
 
-    public function baoTri(int $roomId, array $data, int $actor, ?int $jobId = null): void
+    public function baoTri(int $roomId, array $data, int $actor, ?int $jobId = null, bool $transition = false): void
     {
         $typeId = Phong::findOrFail($roomId)->loai_phong_id;
-        $this->transaction->chay([$typeId], function () use ($roomId, $typeId, $data, $actor, $jobId) {
+        $this->transaction->chay([$typeId], function () use ($roomId, $typeId, $data, $actor, $jobId, $transition) {
             $room = Phong::lockForUpdate()->findOrFail($roomId);
             if ($room->loai_phong_id != $typeId) {
                 throw ValidationException::withMessages(['cong_suat' => 'Loại phòng vừa thay đổi, hãy tải lại trang.']);
@@ -100,6 +99,9 @@ class QuanLyPhong
             if ($incidentId) {
                 DB::table('nhat_ky_thao_tac')->where('id', $incidentId)->where('doi_tuong_id', $roomId)
                     ->where('hanh_dong', 'bao_hong_phong')->lockForUpdate()->firstOrFail();
+                if (DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'xu_ly_bao_hong')->where('loai_doi_tuong', 'bao_hong')->where('doi_tuong_id', $incidentId)->exists()) {
+                    throw ValidationException::withMessages(['bao_hong_id' => 'Sự cố đã được xử lý.']);
+                }
                 if ($jobId || DB::table('nhat_ky_thao_tac')->where('loai_doi_tuong', 'bao_hong')
                     ->where('doi_tuong_id', $incidentId)->where('hanh_dong', 'len_lich_bao_hong')->exists()) {
                     throw ValidationException::withMessages(['bao_hong_id' => 'Sự cố đã có lịch bảo trì. Vui lòng xem lại danh sách báo hỏng.']);
@@ -107,12 +109,40 @@ class QuanLyPhong
             }
             $before = $jobId ? (array) DB::table('cong_viec_phong')->where('id', $jobId)->where('phong_id', $roomId)->where('loai', 'bao_tri')->lockForUpdate()->first() : [];
             abort_if($jobId && ! $before, 404);
+            $status = $data['trang_thai'] ?? 'cho_thuc_hien';
+            $oldStatus = $before['trang_thai'] ?? 'cho_thuc_hien';
+            if ($before && in_array($oldStatus, ['da_hoan_tat', 'da_huy'], true)) {
+                throw ValidationException::withMessages(['viec' => 'Lịch đã đóng. Vui lòng tạo lịch mới cho sự cố mới.']);
+            }
+            $allowed = ['cho_thuc_hien' => ['dang_thuc_hien', 'da_huy'], 'dang_thuc_hien' => ['da_hoan_tat']];
+            if (($status !== $oldStatus && (! $transition || ! in_array($status, $allowed[$oldStatus] ?? [], true)))
+                || (! $jobId && $status !== 'cho_thuc_hien')) {
+                throw ValidationException::withMessages(['viec' => 'Hãy dùng nút bắt đầu, hủy lịch hoặc xác nhận hoàn tất.']);
+            }
+            $today = CarbonImmutable::now('Asia/Ho_Chi_Minh')->toDateString();
+            if ($status === 'dang_thuc_hien' && $data['ngay_bat_dau'] > $today) {
+                throw ValidationException::withMessages(['viec' => 'Chưa đến ngày bắt đầu bảo trì.']);
+            }
+            if (in_array($status, ['cho_thuc_hien', 'dang_thuc_hien'], true)
+                && $data['ngay_bat_dau'] <= $today && app(NhanPhongTaiQuay::class)->coKhachDangO($roomId, 0)) {
+                throw ValidationException::withMessages(['cong_suat' => 'Phòng còn khách. Vui lòng chuyển hoặc trả phòng trước khi bảo trì.']);
+            }
+            $data['nguoi_duoc_giao_id'] = null;
             $values = [...$data, 'phong_id' => $roomId, 'loai' => 'bao_tri',
                 'thoi_diem_huy' => ($data['trang_thai'] ?? '') === 'da_huy' ? now('UTC') : null];
             if ($jobId) {
                 DB::table('cong_viec_phong')->where('id', $jobId)->update($values);
             } else {
                 $jobId = DB::table('cong_viec_phong')->insertGetId($values);
+            }
+            if ($status === 'da_hoan_tat') {
+                DB::table('cong_viec_phong')->where('id', $jobId)->update(['thoi_diem_hoan_tat' => now('UTC')]);
+                DB::table('phong')->where('id', $roomId)->update(['trang_thai_ve_sinh' => 'can_don']);
+                if (! DB::table('cong_viec_phong')->where('phong_id', $roomId)->where('loai', 'don_phong')
+                    ->whereIn('trang_thai', ['cho_thuc_hien', 'dang_thuc_hien'])->exists()) {
+                    DB::table('cong_viec_phong')->insert(['phong_id' => $roomId, 'loai' => 'don_phong',
+                        'trang_thai' => 'cho_thuc_hien', 'ghi_chu' => 'Dọn và kiểm tra sau bảo trì #'.$jobId]);
+                }
             }
             if ($incidentId) {
                 app(NhatKyThaoTac::class)->ghi('len_lich_bao_hong', 'bao_hong', $incidentId, $actor, [], ['cong_viec_id' => $jobId]);

@@ -42,15 +42,13 @@ a { text-underline-offset: .2em; }
     font: 500 1.3rem/1.2 var(--serif);
 }
 
-.brand-symbol {
-    display: inline-grid;
-    place-items: center;
-    width: 2.35rem;
-    height: 2.75rem;
+.brand-logo {
+    display: block;
+    width: 4.25rem;
+    height: 4.25rem;
     flex: none;
-    border: 1px solid currentColor;
-    border-radius: 48% 48% 4px 4px;
-    font: 1.65rem var(--serif);
+    border-radius: .55rem;
+    object-fit: contain;
 }
 
 .btn {

@@ -1,3 +1,4 @@
+import { useXacNhan } from '../../../components/XacNhanThaoTac';
 import { Link, useForm, usePage } from "@inertiajs/react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
 import { tien } from "../../../components/TomTatBaoGia";
@@ -7,14 +8,15 @@ const nhanGiaoDich = { dat_coc: "Đặt cọc", thanh_toan: "Thanh toán", hoan_
 const nhanPhuongThuc = { tien_mat: "Tiền mặt", chuyen_khoan: "Chuyển khoản", cong_thanh_toan: "Cổng thanh toán" };
 
 function XuLyPhong({ bookingId, room }) {
+    const confirmAction = useXacNhan();
     const form = useForm({ chi_tiet_id: room.id, hanh_dong: 'huy_theo_khach', ly_do: '' });
     const absent = form.data.hanh_dong === 'khong_den';
     const fee = absent ? room.dem.filter(n => n.trang_thai === 'da_giu_cho').reduce((sum, n) => sum + n.tong_tien, 0)
         : form.data.hanh_dong === 'huy_theo_khach' ? room.phi_huy : 0;
     return <details className="mb-3"><summary>Xử lý riêng phòng chưa nhận</summary>
-        <form className="mt-2" onSubmit={e => {
+        <form className="mt-2" onSubmit={async e => {
             e.preventDefault();
-            if (window.confirm('Xác nhận giải phóng riêng phòng này?')) form.post(`/le-tan/don-dat-phong/${bookingId}/${absent ? 'khong-den' : 'quyet-dinh'}`, { preserveScroll: true });
+            if (await confirmAction(absent ? 'Ghi nhận khách không đến?' : 'Hủy phòng đã chọn?', `Giải phóng phòng đặt #${room.id}. Phí dự kiến ${tien(fee)}.`, absent ? 'Đánh dấu không đến' : 'Hủy phòng', true)) form.post(`/le-tan/don-dat-phong/${bookingId}/${absent ? 'khong-den' : 'quyet-dinh'}`, { preserveScroll: true });
         }}>
             <label>Quyết định<select className="form-select" value={form.data.hanh_dong} onChange={e => form.setData('hanh_dong', e.target.value)}>
                 <option value="huy_theo_khach">Hủy theo yêu cầu khách</option><option value="huy_tu_khach_san">Khách sạn chủ động hủy</option>
@@ -28,6 +30,7 @@ function XuLyPhong({ bookingId, room }) {
 }
 
 export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = [], phiHuyTheoKhach = 0, danhGia = {}, coTheKhongDen = false, phiKhongDenDuKien = 0 }) {
+    const confirmAction = useXacNhan();
     const decision = useForm({ hanh_dong: "", ly_do: "" });
     const pending = ["cho_xac_nhan", "cho_xu_ly"].includes(p.trang_thai);
     const confirmed = p.trang_thai === "da_xac_nhan";
@@ -94,7 +97,7 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
                 {phiHuy.length > 0 && <p>Tiền phòng còn hiệu lực: <strong>{tien(p.tien_phong_con_hieu_luc)}</strong> · Phí đã chốt: <strong>{tien(p.phi_huy_da_chot)}</strong> · Tiền có thể cần hoàn: <strong>{tien(p.tien_can_hoan)}</strong></p>}
                 {phiHuy.map((item, index) => <p key={index}>{item.loai === "duyet_huy" ? "Phí hủy" : "Phí không đến"} chốt lúc {item.thoi_diem}: <strong>{tien(item.phi_da_chot)}</strong> · Cần hoàn lúc xử lý: {tien(item.can_hoan_luc_xu_ly)}</p>)}
                 <p className="text-muted small">Đã thu ròng chỉ tính giao dịch thành công, trừ tiền hoàn. Dịch vụ đã phục vụ được cộng vào tạm tính; số cuối cùng chốt khi lập hóa đơn.</p><Link className="btn btn-success" href={`/le-tan/so-thu/${p.id}`}>Mở sổ thu</Link></section>
-            {coTheKhongDen && <section className="work-panel mb-4"><h2 className="h5">Khách không đến</h2><p>Đã qua mốc chờ nhận phòng. Thao tác giải phóng các đêm đang giữ chỗ. Phí không đến theo quy định demo: <strong>{tien(phiKhongDenDuKien)}</strong>. Khoản hoàn được xử lý riêng.</p><button type="button" className="btn btn-outline-danger" disabled={noShow.processing} onClick={() => { if (window.confirm("Đánh dấu toàn bộ đơn không đến?")) noShow.post(`/le-tan/don-dat-phong/${p.id}/khong-den`); }}>Đánh dấu không đến</button>{noShow.errors.yeu_cau && <p className="text-danger" role="alert">{noShow.errors.yeu_cau}</p>}</section>}
+            {coTheKhongDen && <section className="work-panel mb-4"><h2 className="h5">Khách không đến</h2><p>Đã qua mốc chờ nhận phòng. Thao tác giải phóng các đêm đang giữ chỗ. Phí không đến theo quy định demo: <strong>{tien(phiKhongDenDuKien)}</strong>. Khoản hoàn được xử lý riêng.</p><button type="button" className="btn btn-outline-danger" disabled={noShow.processing} onClick={async () => { if (await confirmAction('Đánh dấu cả đơn không đến?', `Các đêm đang giữ của đơn ${p.ma} sẽ được giải phóng. Phí dự kiến ${tien(phiKhongDenDuKien)}.`, 'Đánh dấu không đến', true)) noShow.post(`/le-tan/don-dat-phong/${p.id}/khong-den`); }}>Đánh dấu không đến</button>{noShow.errors.yeu_cau && <p className="text-danger" role="alert">{noShow.errors.yeu_cau}</p>}</section>}
             <section className="work-panel mb-4"><h2 className="h5 mb-3">Chính sách khi đặt</h2><p><strong>{p.chinh_sach?.ten || "Chưa có"}</strong></p><p className="mb-0">{p.chinh_sach?.dieu_khoan || "—"}</p></section>
             {p.hoa_don ? <section className="work-panel"><h2 className="h5 mb-3">Hóa đơn {p.hoa_don.so_hoa_don}</h2><Link href={`/hoa-don/${p.id}`}>Xem / in hóa đơn</Link></section>
                 : ["da_hoan_tat", "da_huy", "khong_den"].includes(p.trang_thai) && <section className="work-panel"><h2 className="h5">Quyết toán</h2><p>Xem tiền phòng, dịch vụ và phí hủy trên hóa đơn. Thu hoặc hoàn tiền trong sổ thu.</p>

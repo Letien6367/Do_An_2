@@ -23,7 +23,7 @@ const groups = [
     {
         name: "Hệ thống",
         items: [
-            ["nhanVien", "/quan-tri/nhan-vien", "Nhân viên"],
+            ["nhanVien", "/quan-tri/tai-khoan", "Tài khoản"],
             ["nhatKy", "/quan-tri/nhat-ky", "Nhật ký"],
         ],
     },

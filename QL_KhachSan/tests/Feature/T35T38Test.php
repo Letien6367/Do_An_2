@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Mail\ThongBaoDatPhong;
+use App\Mail\ThongBaoLenHang;
 use App\Models\User;
 use App\Services\EmailDatPhong;
 use App\Services\NhatKyThaoTac;
@@ -15,6 +16,86 @@ use Tests\TestCase;
 class T35T38Test extends TestCase
 {
     use DatabaseTransactions;
+
+    public function test_booking_email_displays_action_and_correct_status(): void
+    {
+        $data = ['ten' => 'Khách thử', 'loai' => 'xac_nhan', 'ma' => 'DP123',
+            'ngay_nhan' => '2026-12-14', 'ngay_tra' => '2026-12-15',
+            'tong_tien_phong' => 900000, 'lien_ket' => 'https://hotel.example/don/DP123'];
+        $html = (new ThongBaoDatPhong($data))->render();
+        $this->assertStringContainsString('href="https://hotel.example/don/DP123"', $html);
+        $this->assertStringContainsString('Xem đơn đặt phòng', $html);
+        $this->assertStringContainsString('900.000', $html);
+        $data['loai'] = 'huy';
+        $data['lien_ket'] = 'https://hotel.example/ho-so/nhan-phieu-tai-quay';
+        $html = (new ThongBaoDatPhong($data))->render();
+        $this->assertStringContainsString('Đơn đặt phòng đã được hủy', $html);
+        $this->assertStringContainsString('Nhận phiếu đặt tại quầy', $html);
+    }
+
+    public function test_vip_upgrade_sends_once_to_account_email_after_threshold(): void
+    {
+        Mail::fake();
+        $owner = User::factory()->create(['email' => 'vip-account@example.test']);
+        $f = $this->booking(owner: $owner);
+        DB::table('khach_hang')->where('id', $f['customer'])->update(['email' => 'profile@example.test']);
+        DB::table('hang_thanh_vien')->where('ma', 'VIP')->update(['so_dem_toi_thieu' => 10, 'phan_tram_giam' => 7]);
+        foreach (range(1, 9) as $day) {
+            $this->night($f, sprintf('2026-11-%02d', $day));
+        }
+        $service = app(TichLuyThanhVien::class);
+        $service->capNhat($f['customer']);
+        $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_cho_gui')->where('loai_doi_tuong', 'khach_hang')->where('doi_tuong_id', $f['customer'])->count());
+        $this->night($f, '2026-11-10');
+        $service->capNhat($f['customer']);
+        $this->night($f, '2026-11-11');
+        $service->capNhat($f['customer']);
+        $event = DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_cho_gui')->where('loai_doi_tuong', 'khach_hang')->where('doi_tuong_id', $f['customer'])->sole();
+        Mail::assertSent(ThongBaoLenHang::class, 1);
+        app(EmailDatPhong::class)->guiDangCho($event->id);
+        app(EmailDatPhong::class)->guiDangCho($event->id);
+        Mail::assertSent(ThongBaoLenHang::class, 1);
+        Mail::assertSent(ThongBaoLenHang::class, function ($mail) {
+            $this->assertStringContainsString('7%', $mail->render());
+
+            return $mail->hasTo('vip-account@example.test') && $mail->thongTin['so_dem'] === 10;
+        });
+    }
+
+    public function test_guest_upgrade_uses_profile_email_and_failed_mail_can_retry(): void
+    {
+        Mail::shouldReceive('to')->once()->with('guest@example.test')->andThrow(new \RuntimeException('Test transport failure'));
+        Mail::shouldReceive('getDefaultDriver')->andReturn('array');
+        $f = $this->booking();
+        DB::table('khach_hang')->where('id', $f['customer'])->update(['email' => 'guest@example.test']);
+        DB::table('hang_thanh_vien')->where('ma', 'VIP')->update(['so_dem_toi_thieu' => 1]);
+        $this->night($f, '2026-11-01');
+        app(TichLuyThanhVien::class)->capNhat($f['customer']);
+        $event = DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_cho_gui')->where('loai_doi_tuong', 'khach_hang')->where('doi_tuong_id', $f['customer'])->sole();
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_gui_loi')->where('doi_tuong_id', $event->id)->count());
+        Mail::fake();
+        $this->assertSame(['da_gui' => 1, 'loi' => 0], app(EmailDatPhong::class)->guiDangCho($event->id));
+        Mail::assertSent(ThongBaoLenHang::class, fn ($mail) => $mail->hasTo('guest@example.test'));
+    }
+
+    public function test_upgrade_without_email_is_logged_and_rollback_removes_pending_mail(): void
+    {
+        Mail::fake();
+        $f = $this->booking();
+        DB::table('hang_thanh_vien')->where('ma', 'VIP')->update(['so_dem_toi_thieu' => 1]);
+        $this->night($f, '2026-11-01');
+        DB::table('khach_hang')->where('id', $f['customer'])->update(['email' => 'rollback@example.test']);
+        DB::beginTransaction();
+        app(TichLuyThanhVien::class)->capNhat($f['customer']);
+        DB::rollBack();
+        $this->assertSame('THUONG', DB::table('hang_thanh_vien')->where('id', DB::table('khach_hang')->find($f['customer'])->hang_thanh_vien_id)->value('ma'));
+        $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('loai_doi_tuong', 'khach_hang')->where('doi_tuong_id', $f['customer'])->count());
+        Mail::assertNothingSent();
+        DB::table('khach_hang')->where('id', $f['customer'])->update(['email' => null]);
+        app(TichLuyThanhVien::class)->capNhat($f['customer']);
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_bo_qua')->where('loai_doi_tuong', 'khach_hang')->where('doi_tuong_id', $f['customer'])->count());
+        Mail::assertNothingSent();
+    }
 
     private function booking(string $status = 'da_hoan_tat', ?User $owner = null): array
     {
@@ -186,9 +267,11 @@ class T35T38Test extends TestCase
             'tang' => '1', 'trang_thai_ve_sinh' => 'can_don']);
         $job = DB::table('cong_viec_phong')->insertGetId(['phong_id' => $room, 'loai' => 'don_phong', 'trang_thai' => 'cho_thuc_hien']);
         $this->actingAs($guest)->get('/le-tan/don-phong')->assertForbidden();
-        $this->actingAs($admin)->post("/le-tan/don-phong/$job/giao", ['nguoi_duoc_giao_id' => $staff->id])->assertRedirect();
+        $this->actingAs($admin)->post("/le-tan/don-phong/$job/giao", ['nguoi_duoc_giao_id' => $admin->id])->assertSessionHasErrors('nguoi_duoc_giao_id');
+        $this->post("/le-tan/don-phong/$job/giao", ['nguoi_duoc_giao_id' => $staff->id])->assertSessionHasNoErrors();
         $this->actingAs($other)->post("/le-tan/don-phong/$job/trang-thai", ['trang_thai' => 'da_hoan_tat'])->assertForbidden();
-        $this->actingAs($staff)->post("/le-tan/don-phong/$job/trang-thai", ['trang_thai' => 'da_hoan_tat'])->assertRedirect();
+        $this->actingAs($staff)->post("/le-tan/don-phong/$job/trang-thai", ['trang_thai' => 'dang_thuc_hien'])->assertSessionHasNoErrors();
+        $this->post("/le-tan/don-phong/$job/trang-thai", ['trang_thai' => 'da_hoan_tat'])->assertRedirect();
         $this->assertDatabaseHas('phong', ['id' => $room, 'trang_thai_ve_sinh' => 'sach']);
         $this->post('/le-tan/don-phong/bao-hong', ['phong_id' => $room, 'noi_dung' => 'Máy lạnh bị hỏng'])->assertRedirect();
         $this->assertDatabaseHas('cong_viec_phong', ['id' => $job, 'trang_thai' => 'da_hoan_tat']);
