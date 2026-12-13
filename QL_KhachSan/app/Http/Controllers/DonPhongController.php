@@ -63,8 +63,6 @@ class DonPhongController extends Controller
                 throw ValidationException::withMessages(['viec' => 'Công việc đã được tiếp nhận hoặc phân công.']);
             }
             DB::table('cong_viec_phong')->where('id', $viec)->update(['nguoi_duoc_giao_id' => $request->user()->id]);
-            app(NhatKyThaoTac::class)->ghi('giao_viec_don', 'cong_viec_phong', $viec, $request->user()->id,
-                ['nguoi_duoc_giao_id' => $job->nguoi_duoc_giao_id], ['nguoi_duoc_giao_id' => $request->user()->id]);
         });
         return back()->with('status', 'Đã tiếp nhận theo dõi. Khi bắt đầu dọn, hãy cập nhật tiến độ.');
     }
@@ -92,7 +90,7 @@ class DonPhongController extends Controller
     public function giao(Request $request, int $viec)
     {
         $data = $request->validate(['nguoi_duoc_giao_id' => ['required', 'integer']]);
-        DB::transaction(function () use ($viec, $data, $request) {
+        DB::transaction(function () use ($viec, $data) {
             $recipient = User::whereKey($data['nguoi_duoc_giao_id'])->where('vai_tro', 'le_tan')
                 ->where('dang_hoat_dong', true)->lockForUpdate()->first(['id']);
             if (! $recipient) {
@@ -103,8 +101,6 @@ class DonPhongController extends Controller
                 throw ValidationException::withMessages(['viec' => 'Việc đã đóng, không thể phân công lại.']);
             }
             DB::table('cong_viec_phong')->where('id', $viec)->update(['nguoi_duoc_giao_id' => $data['nguoi_duoc_giao_id']]);
-            app(NhatKyThaoTac::class)->ghi('giao_viec_don', 'cong_viec_phong', $viec, $request->user()->id,
-                ['nguoi_duoc_giao_id' => $job->nguoi_duoc_giao_id], $data);
         });
 
         return back()->with('status', 'Đã phân công dọn phòng.');
@@ -137,8 +133,6 @@ class DonPhongController extends Controller
             DB::table('cong_viec_phong')->where('id', $viec)->update(['trang_thai' => $data['trang_thai'],
                 'thoi_diem_hoan_tat' => $data['trang_thai'] === 'da_hoan_tat' ? now('UTC') : null]);
             DB::table('phong')->where('id', $job->phong_id)->update(['trang_thai_ve_sinh' => $data['trang_thai'] === 'da_hoan_tat' ? 'sach' : 'dang_don']);
-            app(NhatKyThaoTac::class)->ghi('cap_nhat_viec_don', 'cong_viec_phong', $viec, $request->user()->id,
-                ['trang_thai' => $job->trang_thai], $data);
         });
 
         return back()->with('status', 'Đã cập nhật việc dọn phòng.');

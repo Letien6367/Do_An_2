@@ -1,0 +1,68 @@
+.site-loading {
+    position: fixed;
+    z-index: 1085;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: #132c2560;
+    pointer-events: none;
+    animation: site-loading-in .18s ease-out both;
+}
+
+.site-loading-card {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    min-width: 10.75rem;
+    padding: 1.35rem 1.65rem;
+    border: 1px solid #d8c6a0;
+    border-radius: .8rem;
+    background: #fcf9f0;
+    box-shadow: 0 .75rem 3rem #102b2452;
+    color: #214736;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.site-loading-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    aspect-ratio: 1;
+}
+
+.site-loading-mark img {
+    width: 3.65rem;
+    height: 3.65rem;
+    object-fit: contain;
+    border-radius: .35rem;
+    mix-blend-mode: multiply;
+}
+
+.site-loading-mark::after {
+    position: absolute;
+    inset: 0;
+    border: 2px solid #e7dcc4;
+    border-top-color: #9b7636;
+    border-right-color: #9b7636;
+    border-radius: 50%;
+    content: "";
+    animation: site-loading-spin .95s linear infinite;
+}
+
+@keyframes site-loading-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes site-loading-spin {
+    to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-loading, .site-loading-mark::after {
+        animation: none;
+    }
+}

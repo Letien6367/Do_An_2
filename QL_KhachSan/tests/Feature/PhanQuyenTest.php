@@ -26,10 +26,11 @@ class PhanQuyenTest extends TestCase
             'gia_co_ban' => 700000, 'danh_sach_anh' => [], 'tien_nghi' => [], 'dang_hoat_dong' => false,
         ]);
         for ($index = 0; $index < 6; $index++) {
-            app(NhatKyThaoTac::class)->ghi('cap_nhat_ho_so', 'nguoi_dung', $admin->id,
+            app(NhatKyThaoTac::class)->ghi('cap_nhat_nhan_vien', 'nguoi_dung', $admin->id,
                 $admin->id, [], ['email' => 'private@example.com']);
         }
 
+        app(NhatKyThaoTac::class)->ghi('cap_nhat_ho_so', 'khach_hang', 1, $admin->id, [], []);
         $this->withoutVite()->actingAs($admin)->get('/quan-tri')->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('tongQuan.loai_phong', DB::table('loai_phong')->count())
@@ -38,7 +39,7 @@ class PhanQuyenTest extends TestCase
                 ->has('hoatDong', 5)
                 ->has('hoatDong.0', fn (Assert $log) => $log
                     ->has('id')->has('thoi_diem_tao')
-                    ->where('hanh_dong', 'cap_nhat_ho_so')->where('nguoi_thuc_hien', $admin->ten))
+                    ->where('hanh_dong', 'cap_nhat_nhan_vien')->where('nguoi_thuc_hien', $admin->ten))
                 ->missing('auth.user.password'));
     }
 

@@ -58,7 +58,7 @@ export default function LichSu({ phieu, nhom }) {
                 <div className="row g-3">
                     {phieu.data.map((item) => (
                         <article className="col-12" key={item.ma}>
-                            <div className="work-panel">
+                            <div className="work-panel booking-history-card">
                                 <div className="d-flex flex-wrap justify-content-between gap-2">
                                     <h2 className="h5 mb-0">Mã {item.ma}</h2>
                                     <span className="badge text-bg-light">

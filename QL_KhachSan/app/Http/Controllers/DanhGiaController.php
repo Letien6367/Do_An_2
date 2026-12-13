@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\NhatKyThaoTac;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,8 +23,6 @@ class DanhGiaController extends Controller
             }
             DB::table('phieu_dat_phong')->where('id', $booking->id)->update([...$data,
                 'thoi_diem_danh_gia' => now('UTC')]);
-            app(NhatKyThaoTac::class)->ghi('danh_gia_don', 'phieu_dat_phong', $booking->id,
-                $request->user()->id, [], $data, $booking->id);
         });
 
         return back()->with('status', 'Đã gửi đánh giá.');
@@ -41,8 +38,6 @@ class DanhGiaController extends Controller
             }
             DB::table('phieu_dat_phong')->where('id', $phieu)->update([...$data,
                 'nguoi_phan_hoi_id' => $request->user()->id]);
-            app(NhatKyThaoTac::class)->ghi('phan_hoi_danh_gia', 'phieu_dat_phong', $phieu,
-                $request->user()->id, ['noi_dung' => $booking->noi_dung_phan_hoi], $data, $phieu);
         });
 
         return back()->with('status', 'Đã lưu phản hồi.');

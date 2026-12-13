@@ -97,7 +97,9 @@ class KhoiPhucMatKhau
             $user->setRememberToken(Str::random(60));
             $user->save();
             $this->ma($email)->delete();
-            app(NhatKyThaoTac::class)->ghi('dat_lai_mat_khau', 'nguoi_dung', $user->id, $user->id, [], ['da_dat_lai' => true]);
+            if (in_array($user->vai_tro, ['le_tan', 'quan_tri_vien'], true)) {
+                app(NhatKyThaoTac::class)->ghi('dat_lai_mat_khau_nhan_vien', 'nguoi_dung', $user->id, $user->id, [], ['da_dat_lai' => true]);
+            }
 
             return $user;
         });

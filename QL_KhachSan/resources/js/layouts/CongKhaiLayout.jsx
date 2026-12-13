@@ -7,7 +7,7 @@ export default function CongKhaiLayout({ title, children }) {
         <>
             <Head title={title} />
             <DauTrang />
-            <main className="container py-4 py-lg-5">{children}</main>
+            <main className="guest-page container py-4 py-lg-5" data-page={title}>{children}</main>
             <ChanTrang />
         </>
     );

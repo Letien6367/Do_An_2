@@ -12,7 +12,7 @@ export default function HoSo({ hoSo, thanhVien }) {
 
     return (
         <NguoiDungLayout title="Hồ sơ của tôi">
-            <section className="work-panel mb-4"><h2 className="h5">Quyền lợi thành viên</h2>
+            <section className="member-perks mb-4"><h2 className="h5">Quyền lợi thành viên</h2>
                 <p className="mb-1">Hạng <strong>{thanhVien.hang}</strong> · Giảm {Number(thanhVien.phan_tram_giam)}% cho lần đặt mới</p>
                 <p className="mb-0">Đã tích lũy {thanhVien.so_dem} đêm thực ở.{thanhVien.hang_tiep ? ` Còn ${thanhVien.con_thieu} đêm để đạt ${thanhVien.hang_tiep}.` : ' Bạn đang ở hạng cao nhất.'}</p>
             </section>

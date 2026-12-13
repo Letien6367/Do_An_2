@@ -15,7 +15,7 @@ class NhatKyTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_profile_change_writes_one_event_and_noop_writes_none(): void
+    public function test_customer_profile_edits_do_not_create_operational_events(): void
     {
         $user = User::factory()->create()->refresh();
         $customer = KhachHang::create([
@@ -25,15 +25,9 @@ class NhatKyTest extends TestCase
         $beforeCount = DB::table('nhat_ky_thao_tac')->count();
         $data = ['ten' => 'Tên đã cập nhật', 'email' => $user->email, 'so_dien_thoai' => '0912345678'];
         $this->actingAs($user)->patch('/ho-so', $data)->assertRedirect('/ho-so');
-        $this->assertSame($beforeCount + 1, DB::table('nhat_ky_thao_tac')->count());
-        $row = DB::table('nhat_ky_thao_tac')->where('doi_tuong_id', $customer->id)->where('loai_doi_tuong', 'khach_hang')->sole();
-        $this->assertSame($user->id, (int) $row->nguoi_thuc_hien_id);
-        $this->assertSame('cap_nhat_ho_so', $row->hanh_dong);
-        $changes = json_decode($row->noi_dung_thay_doi, true);
-        $this->assertSame($user->ten, $changes['truoc']['ten']);
-        $this->assertSame($data['ten'], $changes['sau']['ten']);
+        $this->assertSame($data['ten'], $customer->fresh()->ten);
         $this->patch('/ho-so', $data)->assertRedirect('/ho-so');
-        $this->assertSame($beforeCount + 1, DB::table('nhat_ky_thao_tac')->count());
+        $this->assertSame($beforeCount, DB::table('nhat_ky_thao_tac')->count());
     }
 
     public function test_business_rollback_removes_the_event_and_change(): void
@@ -53,23 +47,18 @@ class NhatKyTest extends TestCase
         $this->assertSame($beforeCount, DB::table('nhat_ky_thao_tac')->count());
     }
 
-    public function test_log_failure_rolls_back_profile_change(): void
+    public function test_technical_and_personal_events_are_absent_from_results_and_filter_choices(): void
     {
-        $user = User::factory()->create()->refresh();
-        KhachHang::create([
-            'nguoi_dung_id' => $user->id, 'ten' => $user->ten, 'email' => $user->email,
-            'hang_thanh_vien_id' => DB::table('hang_thanh_vien')->where('ma', 'THUONG')->value('id'),
-        ]);
-        $this->mock(NhatKyThaoTac::class)->shouldReceive('ghi')->once()->andThrow(new RuntimeException('log failed'));
-        $this->withoutExceptionHandling();
-        try {
-            $this->actingAs($user)->patch('/ho-so', ['ten' => 'Changed', 'email' => $user->email]);
-            $this->fail('Expected write failure.');
-        } catch (RuntimeException $exception) {
-            $this->assertSame('log failed', $exception->getMessage());
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
+        $noise = ['email_gui_loi', 'dang_ky', 'cap_nhat_ho_so', 'tao_khach_vang_lai', 'su_kien_moi'];
+        foreach ($noise as $action) {
+            app(NhatKyThaoTac::class)->ghi($action, 'nguoi_dung', $admin->id, $admin->id, [], []);
         }
-        $this->assertSame($user->ten, $user->fresh()->ten);
-        $this->assertDatabaseHas('khach_hang', ['nguoi_dung_id' => $user->id, 'ten' => $user->ten]);
+        app(NhatKyThaoTac::class)->ghi('nhan_phong', 'chi_tiet_dat_phong', 1, $admin->id, [], []);
+        $this->actingAs($admin)->withoutVite()->get('/quan-tri/nhat-ky?nguoi_thuc_hien_id='.$admin->id)
+            ->assertInertia(fn (Assert $page) => $page->where('nhatKy.total', 1)
+                ->where('nhatKy.data.0.hanh_dong', 'nhan_phong')
+                ->where('hanhDong', fn ($actions) => $actions->intersect($noise)->isEmpty()));
     }
 
     public function test_receipt_code_filters_two_events_and_action_filters_one(): void
@@ -90,6 +79,7 @@ class NhatKyTest extends TestCase
         ]);
         $code = DB::table('phieu_dat_phong')->where('id', $booking)->value('ma');
         $service = app(NhatKyThaoTac::class);
+        $service->ghi('email_da_gui', 'email_cho_gui', 10, null, [], [], $booking);
         $service->ghi('doi_ngay', 'phieu_dat_phong', $booking, $admin->id,
             ['ngay_nhan' => '2026-12-20'], ['ngay_nhan' => '2026-12-21'], $booking);
         $service->ghi('hoan_tien', 'phieu_dat_phong', $booking, $admin->id, [], ['so_tien' => 100000], $booking);
@@ -109,7 +99,7 @@ class NhatKyTest extends TestCase
     public function test_secret_fields_are_removed_from_storage_and_old_logs_on_read(): void
     {
         $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien'])->refresh();
-        $id = app(NhatKyThaoTac::class)->ghi('test_secret', 'nguoi_dung', $admin->id, $admin->id,
+        $id = app(NhatKyThaoTac::class)->ghi('cap_nhat_nhan_vien', 'nguoi_dung', $admin->id, $admin->id,
             ['password' => 'plain-secret'], ['safe' => 'Visible', 'nested' => ['token' => 'reset-secret', 'vnp_HashSecret' => 'gateway-secret', 'API_KEY' => 'api-secret']]);
         $stored = DB::table('nhat_ky_thao_tac')->where('id', $id)->value('noi_dung_thay_doi');
         foreach (['plain-secret', 'reset-secret', 'gateway-secret', 'api-secret'] as $secret) {
@@ -118,7 +108,7 @@ class NhatKyTest extends TestCase
         DB::table('nhat_ky_thao_tac')->where('id', $id)->update([
             'noi_dung_thay_doi' => json_encode(['sau' => ['ten' => 'Visible', 'password' => 'legacy-secret']]),
         ]);
-        $this->actingAs($admin)->withoutVite()->get('/quan-tri/nhat-ky?hanh_dong=test_secret')
+        $this->actingAs($admin)->withoutVite()->get('/quan-tri/nhat-ky?hanh_dong=cap_nhat_nhan_vien&nguoi_thuc_hien_id='.$admin->id)
             ->assertInertia(fn (Assert $page) => $page->where('nhatKy.data.0.noi_dung_thay_doi.sau.ten', 'Visible')
                 ->missing('nhatKy.data.0.noi_dung_thay_doi.sau.password'));
     }
@@ -127,12 +117,12 @@ class NhatKyTest extends TestCase
     {
         $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien'])->refresh();
         foreach (range(1, 22) as $i) {
-            $id = app(NhatKyThaoTac::class)->ghi('t07_date', 'nguoi_dung', $admin->id, $admin->id, [], ['stt' => $i]);
+            $id = app(NhatKyThaoTac::class)->ghi('doi_trang_thai_tai_khoan', 'nguoi_dung', $admin->id, $admin->id, [], ['stt' => $i]);
             DB::table('nhat_ky_thao_tac')->where('id', $id)->update(['thoi_diem_tao' => '2026-12-02 17:00:00']);
         }
-        $id = app(NhatKyThaoTac::class)->ghi('t07_date', 'nguoi_dung', $admin->id, $admin->id, [], []);
+        $id = app(NhatKyThaoTac::class)->ghi('doi_trang_thai_tai_khoan', 'nguoi_dung', $admin->id, $admin->id, [], []);
         DB::table('nhat_ky_thao_tac')->where('id', $id)->update(['thoi_diem_tao' => '2026-12-03 17:00:00']);
-        $query = '/quan-tri/nhat-ky?hanh_dong=t07_date&tu_ngay=2026-12-03&den_ngay=2026-12-03';
+        $query = '/quan-tri/nhat-ky?hanh_dong=doi_trang_thai_tai_khoan&tu_ngay=2026-12-03&den_ngay=2026-12-03&nguoi_thuc_hien_id='.$admin->id;
         $this->actingAs($admin)->withoutVite()->get($query)->assertInertia(fn (Assert $page) => $page
             ->where('nhatKy.total', 22)->has('nhatKy.data', 20)
             ->where('nhatKy.data.0.thoi_diem_tao', '2026-12-02T17:00:00+00:00'));

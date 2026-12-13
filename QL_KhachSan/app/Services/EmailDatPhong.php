@@ -18,9 +18,6 @@ class EmailDatPhong
             ? DB::table('nguoi_dung')->where('id', $customer->nguoi_dung_id)->value('email')
             : $customer->email;
         if (! filter_var($email ?? '', FILTER_VALIDATE_EMAIL)) {
-            $this->audit->ghi('email_bo_qua', 'khach_hang', $customer->id, null, [],
-                ['loai' => 'len_hang_vip', 'ly_do' => 'Thiếu email hợp lệ']);
-
             return;
         }
         $eventId = $this->audit->ghi('email_cho_gui', 'khach_hang', $customer->id, null, [], [
@@ -56,31 +53,37 @@ class EmailDatPhong
     {
         $sent = 0;
         $failed = 0;
-        $pending = DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_cho_gui')
-            ->when($eventId !== null, fn ($query) => $query->where('id', $eventId))->orderBy('id')->get();
-        foreach ($pending as $event) {
-            $lock = 'hotel-email-'.$event->id;
+        // Các phiên bản cũ lưu dòng chờ kèm một dòng riêng để đánh dấu đã xử lý.
+        $pending = DB::table('nhat_ky_thao_tac as n')->where('n.hanh_dong', 'email_cho_gui')
+            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('nhat_ky_thao_tac as k')
+                ->whereColumn('k.doi_tuong_id', 'n.id')->where('k.loai_doi_tuong', 'email_cho_gui')
+                ->whereIn('k.hanh_dong', ['email_da_gui', 'email_bo_qua']))
+            ->when($eventId !== null, fn ($query) => $query->where('n.id', $eventId));
+        foreach ((clone $pending)->select('n.id')->lazyById(100, 'n.id', 'id') as $item) {
+            $lock = 'hotel-email-'.$item->id;
             $acquired = DB::selectOne('SELECT GET_LOCK(?, 0) as ok', [$lock]);
             if ((int) ($acquired->ok ?? 0) !== 1) {
                 continue;
             }
             try {
-                if (DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_da_gui')
-                    ->where('loai_doi_tuong', 'email_cho_gui')->where('doi_tuong_id', $event->id)->exists()) {
-                    continue;
-                }
-                if (DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_bo_qua')
-                    ->where('loai_doi_tuong', 'email_cho_gui')->where('doi_tuong_id', $event->id)->exists()) {
+                $event = (clone $pending)->where('n.id', $item->id)->first();
+                if (! $event) {
                     continue;
                 }
                 $data = json_decode($event->noi_dung_thay_doi, true)['sau'] ?? [];
                 if (! in_array($data['loai'] ?? null, ['xac_nhan', 'huy', 'len_hang_vip'], true)) {
-                    DB::transaction(fn () => $this->audit->ghi('email_bo_qua', 'email_cho_gui', $event->id, null,
-                        [], ['ly_do' => 'Loại email đã ngừng sử dụng'], $event->phieu_dat_phong_id));
+                    DB::table('nhat_ky_thao_tac')->where('id', $event->id)->update([
+                        'hanh_dong' => 'email_bo_qua',
+                        'noi_dung_thay_doi' => json_encode(['sau' => ['ly_do' => 'Loại email đã ngừng sử dụng']], JSON_THROW_ON_ERROR),
+                    ]);
 
                     continue;
                 }
                 if (! filter_var($data['email'] ?? '', FILTER_VALIDATE_EMAIL)) {
+                    DB::table('nhat_ky_thao_tac')->where('id', $event->id)->update([
+                        'hanh_dong' => 'email_gui_loi',
+                        'noi_dung_thay_doi' => json_encode(['sau' => ['loai' => $data['loai'], 'ly_do' => 'Địa chỉ email không hợp lệ']], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                    ]);
                     $failed++;
 
                     continue;
@@ -89,12 +92,14 @@ class EmailDatPhong
                     $mail = $data['loai'] === 'len_hang_vip'
                         ? new ThongBaoLenHang($data) : new ThongBaoDatPhong($data);
                     Mail::to($data['email'])->send($mail);
-                    DB::transaction(fn () => $this->audit->ghi('email_da_gui', 'email_cho_gui', $event->id, null,
-                        [], ['loai' => $data['loai'], 'ma' => $data['ma'] ?? null, 'email' => $data['email']], $event->phieu_dat_phong_id));
+                    DB::table('nhat_ky_thao_tac')->where('id', $event->id)->where('hanh_dong', 'email_cho_gui')->delete();
                     $sent++;
                 } catch (Throwable $exception) {
-                    DB::transaction(fn () => $this->audit->ghi('email_gui_loi', 'email_cho_gui', $event->id, null,
-                        [], ['ma' => $data['ma'] ?? null, 'loai_loi' => class_basename($exception)], $event->phieu_dat_phong_id));
+                    if (! DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_gui_loi')
+                        ->where('loai_doi_tuong', 'email_cho_gui')->where('doi_tuong_id', $event->id)->exists()) {
+                        DB::transaction(fn () => $this->audit->ghi('email_gui_loi', 'email_cho_gui', $event->id, null,
+                            [], ['loai' => $data['loai'], 'ma' => $data['ma'] ?? null, 'loai_loi' => class_basename($exception)], $event->phieu_dat_phong_id));
+                    }
                     $failed++;
                 }
             } finally {

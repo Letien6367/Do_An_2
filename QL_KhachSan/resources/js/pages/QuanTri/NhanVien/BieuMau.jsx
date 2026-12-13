@@ -1,3 +1,4 @@
+import Icon from '../../../components/BieuTuongTrangChu';
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongNhap from '../../../components/TruongNhap';
@@ -44,7 +45,7 @@ export default function BieuMau({ nhanVien }) {
                     </div>
                     <div className="form-actions">
                         <button className="btn btn-success" disabled={form.processing}>{form.processing ? 'Đang lưu…' : 'Lưu nhân viên'}</button>
-                        <Link href="/quan-tri/tai-khoan" className="subtle-link">Quay lại danh sách</Link>
+                        <Link href="/quan-tri/tai-khoan" className="btn btn-outline-secondary"><Icon name="left" size={15} />Quay lại danh sách</Link>
                     </div>
                 </fieldset>
             </form>

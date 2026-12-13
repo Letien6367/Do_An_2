@@ -1,4 +1,5 @@
 import ThaoTac from '../../../components/ThaoTac';
+import Icon from '../../../components/BieuTuongTrangChu';
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongNhap from '../../../components/TruongNhap';
@@ -10,7 +11,7 @@ export default function DanhSach({ phong, boLoc }) {
             title="Phòng khách sạn"
             action={
                 <Link href="/quan-tri/phong/them" className="btn btn-success">
-                    Thêm phòng
+                    <Icon name="plus" />Thêm phòng
                 </Link>
             }
         >
@@ -29,7 +30,7 @@ export default function DanhSach({ phong, boLoc }) {
                     error={form.errors.tang}
                 />
                 <button className="btn btn-outline-success" disabled={form.processing}>
-                    Lọc
+                    <Icon name="filter" size={16} />Lọc
                 </button>
             </form>
             {phong.data.length === 0 ? (
@@ -54,7 +55,7 @@ export default function DanhSach({ phong, boLoc }) {
                                     <td>
                                         <ThaoTac ten={`phòng ${room.so_phong}`} lienKet={[
                                             {href: `/quan-tri/phong/${room.id}/sua`, nhan: 'Chỉnh sửa và bảo trì'},
-                                            {href: `/quan-tri/phong/${room.id}/bao-tri/them`, nhan: 'Thêm lịch bảo trì', icon: '+'},
+                                            {href: `/quan-tri/phong/${room.id}/bao-tri/them`, nhan: 'Thêm lịch bảo trì', icon: 'calendar'},
                                         ]} xoa={{url: `/quan-tri/xoa/phong/${room.id}`, lyDo: room.xoa_ly_do,
                                             moTa: 'Chỉ xóa khi phòng chưa có lịch sử và số phòng còn lại đủ cho các đơn đã đặt.'}} />
                                     </td>

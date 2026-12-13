@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { createPortal } from 'react-dom';
+import Icon from './BieuTuongTrangChu';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import '../../css/thao-tac.css';
 
@@ -98,20 +99,24 @@ export default function ThaoTac({ ten, lienKet = [], hanhDong, xoa, trucTiep = f
                 aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
                 onClick={toggle} onKeyDown={(event) => {
                     if (['ArrowDown', 'ArrowUp'].includes(event.key)) { event.preventDefault(); if (!open) toggle(); }
-                }}><span aria-hidden="true">⋮</span></button>}
+                }}><Icon name="more" size={22} /></button>}
         {open && createPortal(<div ref={menu} id={id} role="menu" aria-label={`Thao tác ${ten}`}
             className="action-menu" style={position} onKeyDown={keys}
             onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) closeMenu(); }}>
             {lienKet.map((item) => <Link key={item.href} href={item.href} role="menuitem" tabIndex={-1}
                 className="action-menu-item" onClick={() => closeMenu()}>
-                <span aria-hidden="true" className="action-symbol">{item.icon || '✎'}</span>{item.nhan || 'Chỉnh sửa'}
+                <span className="action-symbol"><Icon name={item.icon || 'edit'} /></span>{item.nhan || 'Chỉnh sửa'}
             </Link>)}
-            {hanhDong && <button type="button" role="menuitem" tabIndex={-1} className="action-menu-item" onClick={() => { closeMenu(true); hanhDong.chon(); }}>{hanhDong.nhan}</button>}
+            {hanhDong && <button type="button" role="menuitem" tabIndex={-1}
+                className={hanhDong.canhBao ? 'action-menu-item action-danger' : 'action-menu-item'}
+                onClick={() => { closeMenu(true); hanhDong.chon(); }}>
+                <span className="action-symbol"><Icon name="key" /></span>{hanhDong.nhan}
+            </button>}
             {xoa && <>
                 {lienKet.length > 0 && <div className="action-divider" role="separator" />}
                 <button type="button" role="menuitem" tabIndex={-1} className="action-menu-item action-danger"
                     aria-disabled={Boolean(xoa.lyDo)} onClick={() => { if (!xoa.lyDo) askDelete(); }}>
-                    <span aria-hidden="true" className="action-symbol"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg></span>{xoa.nhan || 'Xóa'}
+                    <span className="action-symbol"><Icon name="trash" /></span>{xoa.nhan || 'Xóa'}
                 </button>
                 {xoa.lyDo && <p className="action-reason">{xoa.lyDo}</p>}
             </>}

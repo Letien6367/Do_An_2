@@ -1,6 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongNhap from '../../../components/TruongNhap';
+import Icon from '../../../components/BieuTuongTrangChu';
 
 import { tenHanhDong, tenDoiTuong } from '../../../nhatKy';
 
@@ -18,7 +19,7 @@ export default function DanhSach({ nhatKy, boLoc, hanhDong, loaiDoiTuong, tacNha
     }
 
     return (
-        <NhanVienLayout title="Nhật ký thao tác" description="Tra cứu người thực hiện và nội dung thay đổi theo thời gian Việt Nam.">
+        <NhanVienLayout title="Nhật ký thao tác" description="Tra cứu các thay đổi quan trọng về đặt phòng, thanh toán, vận hành và tài khoản theo giờ Việt Nam.">
             <form onSubmit={submit} noValidate className="filter-bar">
                 <div className="row gx-3">
                     <div className="col-md-4">
@@ -59,8 +60,10 @@ export default function DanhSach({ nhatKy, boLoc, hanhDong, loaiDoiTuong, tacNha
                     </div>
                 </div>
                 <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
-                    <button className="btn btn-success" disabled={form.processing}>Lọc nhật ký</button>
-                    <Link href="/quan-tri/nhat-ky" className="text-success">Xóa bộ lọc</Link>
+                    <button className="btn btn-success" disabled={form.processing}><Icon name="filter" size={16} />Lọc nhật ký</button>
+                    <Link href="/quan-tri/nhat-ky" preserveScroll className="btn btn-outline-success d-inline-flex align-items-center gap-2">
+                        <Icon name="reset" size={16} />Xóa bộ lọc
+                    </Link>
                     <span className="text-secondary">{nhatKy.total} sự kiện</span>
                 </div>
                 {form.errors.page && <p className="text-danger" role="alert">{form.errors.page}</p>}

@@ -221,6 +221,13 @@ return [
         'phong.*.ngay_nhan' => 'ngày nhận phòng',
         'phong.*.ngay_tra' => 'ngày trả phòng',
         'phong.*.so_khach' => 'số khách',
+        'phong.*.loai_phong_id' => 'loại phòng',
+        'phong.*.so_luong' => 'số lượng phòng',
+        'phong.*.danh_sach_khach' => 'danh sách người ở',
+        'phong.*.danh_sach_khach.*' => 'danh sách người ở',
+        'phong.*.danh_sach_khach.*.*' => 'họ tên khách lưu trú',
+        'phong.*.dich_vu.*.dich_vu_id' => 'dịch vụ',
+        'phong.*.dich_vu.*.so_luong' => 'số lượng dịch vụ',
         'phong.*.dich_vu' => 'danh sách dịch vụ',
     ],
 ];

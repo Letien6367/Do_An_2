@@ -50,10 +50,9 @@ class T35T38Test extends TestCase
         $service->capNhat($f['customer']);
         $this->night($f, '2026-11-11');
         $service->capNhat($f['customer']);
-        $event = DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_cho_gui')->where('loai_doi_tuong', 'khach_hang')->where('doi_tuong_id', $f['customer'])->sole();
+        $this->assertDatabaseMissing('nhat_ky_thao_tac', ['hanh_dong' => 'email_cho_gui', 'loai_doi_tuong' => 'khach_hang', 'doi_tuong_id' => $f['customer']]);
         Mail::assertSent(ThongBaoLenHang::class, 1);
-        app(EmailDatPhong::class)->guiDangCho($event->id);
-        app(EmailDatPhong::class)->guiDangCho($event->id);
+        app(EmailDatPhong::class)->guiDangCho();
         Mail::assertSent(ThongBaoLenHang::class, 1);
         Mail::assertSent(ThongBaoLenHang::class, function ($mail) {
             $this->assertStringContainsString('7%', $mail->render());
@@ -78,7 +77,7 @@ class T35T38Test extends TestCase
         Mail::assertSent(ThongBaoLenHang::class, fn ($mail) => $mail->hasTo('guest@example.test'));
     }
 
-    public function test_upgrade_without_email_is_logged_and_rollback_removes_pending_mail(): void
+    public function test_upgrade_without_email_is_not_queued_and_rollback_removes_pending_mail(): void
     {
         Mail::fake();
         $f = $this->booking();
@@ -93,7 +92,7 @@ class T35T38Test extends TestCase
         Mail::assertNothingSent();
         DB::table('khach_hang')->where('id', $f['customer'])->update(['email' => null]);
         app(TichLuyThanhVien::class)->capNhat($f['customer']);
-        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'email_bo_qua')->where('loai_doi_tuong', 'khach_hang')->where('doi_tuong_id', $f['customer'])->count());
+        $this->assertDatabaseMissing('nhat_ky_thao_tac', ['hanh_dong' => 'email_bo_qua', 'loai_doi_tuong' => 'khach_hang', 'doi_tuong_id' => $f['customer']]);
         Mail::assertNothingSent();
     }
 
@@ -334,5 +333,20 @@ class T35T38Test extends TestCase
         $this->artisan('dat-phong:gui-email')->assertExitCode(0);
         Mail::assertSent(ThongBaoDatPhong::class, 1);
         $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $f['booking'])->where('hanh_dong', 'email_bo_qua')->count());
+    }
+
+    public function test_retry_respects_completion_markers_from_older_versions(): void
+    {
+        Mail::fake();
+        $booking = $this->booking('da_xac_nhan')['booking'];
+        $audit = app(NhatKyThaoTac::class);
+        foreach (['email_da_gui', 'email_bo_qua'] as $marker) {
+            $id = $audit->ghi('email_cho_gui', 'phieu_dat_phong', $booking, null, [],
+                ['loai' => 'xac_nhan', 'email' => 'legacy@example.test'], $booking);
+            $audit->ghi($marker, 'email_cho_gui', $id, null, [], [], $booking);
+            $this->assertSame(['da_gui' => 0, 'loi' => 0], app(EmailDatPhong::class)->guiDangCho($id));
+            $this->assertDatabaseHas('nhat_ky_thao_tac', ['id' => $id, 'hanh_dong' => 'email_cho_gui']);
+        }
+        Mail::assertNothingSent();
     }
 }

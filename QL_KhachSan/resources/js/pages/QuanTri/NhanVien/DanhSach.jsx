@@ -1,3 +1,4 @@
+import Icon from '../../../components/BieuTuongTrangChu';
 import { useState } from 'react';
 import { useXacNhan } from '../../../components/XacNhanThaoTac';
 import ThaoTac from '../../../components/ThaoTac';
@@ -13,7 +14,7 @@ export default function DanhSach({ nhanVien, boLoc }) {
     function submit(e) { e.preventDefault(); form.get('/quan-tri/tai-khoan'); }
     return (
         <NhanVienLayout title="Quản lý tài khoản" description="Tra cứu tài khoản khách hàng, lễ tân và quản trị viên." action={
-            <Link href="/quan-tri/tai-khoan/them" className="btn btn-success">Thêm nhân viên</Link>
+            <Link href="/quan-tri/tai-khoan/them" className="btn btn-success"><Icon name="plus" />Thêm nhân viên</Link>
         }>
             {statusError && <p className="alert alert-danger" role="alert">{statusError}</p>}
             <form onSubmit={submit} className="filter-bar">
@@ -27,10 +28,10 @@ export default function DanhSach({ nhanVien, boLoc }) {
                         onChange={e => form.setData('trang_thai', e.target.value)} error={form.errors.trang_thai}>
                         <option value="">Tất cả trạng thái</option><option value="1">Đang hoạt động</option><option value="0">Đã khóa</option>
                     </TruongChon></div>
-                    <div className="col-md-2 d-flex align-items-end"><button disabled={form.processing} className="btn btn-outline-success mb-3">Lọc</button></div>
+                    <div className="col-md-2 d-flex align-items-end"><button disabled={form.processing} className="btn btn-outline-success mb-3"><Icon name="filter" size={16} />Lọc</button></div>
                 </div>
             </form>
-            <div className="section-heading"><span className="text-secondary small">{nhanVien.total} tài khoản</span><Link href="/quan-tri/tai-khoan" className="subtle-link">Xóa bộ lọc</Link></div>
+            <div className="section-heading"><span className="text-secondary small">{nhanVien.total} tài khoản</span><Link href="/quan-tri/tai-khoan" className="btn btn-outline-secondary btn-sm"><Icon name="reset" size={15} />Xóa bộ lọc</Link></div>
             {nhanVien.data.length === 0 ? <p role="status">Không có tài khoản phù hợp.</p> : (
                 <div className="table-responsive"><table className="table align-middle staff-table">
                     <thead><tr><th scope="col">Tài khoản</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
@@ -39,8 +40,8 @@ export default function DanhSach({ nhanVien, boLoc }) {
                             <div><strong>{user.ten}</strong><small className="text-break">{user.email}</small></div></div></td>
                         <td data-label="Vai trò">{user.vai_tro === 'quan_tri_vien' ? 'Quản trị viên' : user.vai_tro === 'le_tan' ? 'Lễ tân' : 'Khách hàng'}</td>
                         <td data-label="Trạng thái"><span className={user.dang_hoat_dong ? 'status-pill' : 'status-pill inactive'}>{user.dang_hoat_dong ? 'Đang hoạt động' : 'Đã khóa'}</span></td>
-                        <td><ThaoTac ten={user.ten} lienKet={user.vai_tro !== 'khach_hang' ? [{href: `/quan-tri/tai-khoan/${user.id}/sua`}] : user.khach_hang_id ? [{href: `/le-tan/khach-hang/${user.khach_hang_id}`, nhan: 'Xem hồ sơ khách'}] : []}
-                            hanhDong={{ nhan: user.dang_hoat_dong ? 'Khóa tài khoản' : 'Mở khóa tài khoản', chon: async () => {
+                        <td><ThaoTac ten={user.ten} lienKet={user.vai_tro !== 'khach_hang' ? [{href: `/quan-tri/tai-khoan/${user.id}/sua`}] : user.khach_hang_id ? [{href: `/le-tan/khach-hang/${user.khach_hang_id}`, nhan: 'Xem hồ sơ khách', icon: 'user'}] : []}
+                            hanhDong={{ canhBao: user.dang_hoat_dong, nhan: user.dang_hoat_dong ? 'Khóa tài khoản' : 'Mở khóa tài khoản', chon: async () => {
                                 setStatusError('');
                                 const action = user.dang_hoat_dong ? 'Khóa' : 'Mở khóa';
                                 if (await confirmAction(`${action} tài khoản?`, `${user.ten} (${user.email}) ${user.dang_hoat_dong ? 'sẽ bị tạm dừng quyền truy cập.' : 'sẽ có thể đăng nhập trở lại.'}`, `${action} tài khoản`, user.dang_hoat_dong)) {

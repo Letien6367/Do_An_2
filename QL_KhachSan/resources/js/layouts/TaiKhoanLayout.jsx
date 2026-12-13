@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
-import ThuongHieu from '../components/ThuongHieu';
-import gardenImage from '../../images/san-vuon.jpg';
+import { Head } from '@inertiajs/react';
+import DauTrang from '../components/DauTrang';
+import ChanTrang from '../components/ChanTrang';
+import veranda from '../../images/veranda.webp';
 
 const descriptions = {
     'Đăng nhập': 'Chào mừng bạn trở lại. Đăng nhập để tiếp tục.',
@@ -14,20 +15,21 @@ export default function TaiKhoanLayout({ title, children }) {
     return (
         <>
             <Head title={title} />
-            <header className="guest-header"><ThuongHieu /><Link href="/" className="subtle-link">Về trang chủ</Link></header>
+            <DauTrang />
             <main className="account-shell">
                 <div className="account-photo">
-                    <img src={gardenImage} alt="Sân vườn khách sạn minh họa" />
-                    <div><p>Một kỳ nghỉ, nhiều kỷ niệm.</p><span>Bình yên bắt đầu<br />từ những điều nhỏ.</span></div>
+                    <img src={veranda} alt="Hiên nghỉ nhìn ra sân vườn An Nhiên" />
                 </div>
                 <section className="account-body">
                     <div className="auth-form">
+                        <p className="guest-eyebrow">Khách sạn An Nhiên</p>
                         <h1>{title}</h1>
                         <p className="text-secondary mb-4">{descriptions[title]}</p>
                         {children}
                     </div>
                 </section>
             </main>
+            <ChanTrang />
         </>
     );
 }

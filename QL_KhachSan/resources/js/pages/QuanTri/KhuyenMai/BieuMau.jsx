@@ -1,3 +1,4 @@
+import Icon from '../../../components/BieuTuongTrangChu';
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
 import TruongNhap from '../../../components/TruongNhap';
@@ -36,7 +37,7 @@ export default function BieuMau({ khuyenMai }) {
                     </div>
                     <p className="text-secondary small">Tỷ lệ thay đổi áp dụng khi báo giá cho lượt đặt mới. Mã đã bật được xét cùng thời hạn và giới hạn sử dụng.</p>
                     <div className="form-actions"><button className="btn btn-success" disabled={form.processing}>{form.processing ? 'Đang lưu…' : 'Lưu mã giảm giá'}</button>
-                        <Link href="/quan-tri/khuyen-mai">Quay lại danh sách</Link></div>
+                        <Link href="/quan-tri/khuyen-mai" className="btn btn-outline-secondary"><Icon name="left" size={15} />Quay lại danh sách</Link></div>
                 </fieldset>
             </form>
         </NhanVienLayout>

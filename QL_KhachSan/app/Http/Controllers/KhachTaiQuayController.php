@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\KhachHang;
-use App\Services\NhatKyThaoTac;
 use App\Services\XoaDanhMuc;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,12 +40,7 @@ class KhachTaiQuayController extends Controller
     {
         $data = $request->validate(['ten' => ['required', 'string', 'max:150'],
             'email' => ['nullable', 'email', 'max:254'], 'so_dien_thoai' => ['required', 'string', 'max:32']]);
-        $customer = DB::transaction(function () use ($data, $request) {
-            $customer = KhachHang::create([...$data, 'hang_thanh_vien_id' => DB::table('hang_thanh_vien')->where('ma', 'THUONG')->value('id')]);
-            app(NhatKyThaoTac::class)->ghi('tao_khach_vang_lai', 'khach_hang', $customer->id, $request->user()->id, [], $customer->only('ten', 'email', 'so_dien_thoai'));
-
-            return $customer;
-        });
+        $customer = KhachHang::create([...$data, 'hang_thanh_vien_id' => DB::table('hang_thanh_vien')->where('ma', 'THUONG')->value('id')]);
 
         if ($request->boolean('chon_khach')) {
             return to_route('reception.bookings.create', ['khach_hang_id' => $customer->id]);

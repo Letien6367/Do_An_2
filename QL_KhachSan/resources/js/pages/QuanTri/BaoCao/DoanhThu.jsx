@@ -70,7 +70,13 @@ export default function DoanhThu({ boLoc, doanhThu, dongTien, chiTiet, soHoaDon,
     const form = useForm({ tu_ngay: boLoc.tu_ngay, den_ngay: boLoc.den_ngay, nhom: boLoc.nhom });
     const submit = event => {
         event.preventDefault();
-        form.get('/quan-tri/bao-cao/doanh-thu', { preserveState: false });
+        const start = form.data.tu_ngay;
+        const end = form.data.den_ngay;
+        if (start && end && (end < start || Date.parse(end) - Date.parse(start) > 366 * 86_400_000)) {
+            form.setError('den_ngay', 'Khoảng ngày phải tăng dần và không quá 366 ngày.');
+            return;
+        }
+        form.get('/quan-tri/bao-cao/doanh-thu', { preserveState: 'errors' });
     };
     const quickLink = key => `/quan-tri/bao-cao/doanh-thu?${new URLSearchParams({ ...locNhanh[key], nhom: form.data.nhom })}`;
     return <NhanVienLayout title="Báo cáo doanh thu và dòng tiền" panel={false}>

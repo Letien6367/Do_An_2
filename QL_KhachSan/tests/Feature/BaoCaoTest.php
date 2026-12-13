@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -83,10 +84,43 @@ class BaoCaoTest extends TestCase
         $this->get('/quan-tri/bao-cao/doanh-thu?tu_ngay=2026-12-02&den_ngay=2026-12-01')
             ->assertSessionHasErrors('den_ngay');
         $this->get('/quan-tri/bao-cao/doanh-thu?nhom=sai')->assertSessionHasErrors('nhom');
+        $this->travelTo(CarbonImmutable::parse('2026-11-30 18:00:00', 'UTC'));
+        $this->get('/quan-tri')->assertInertia(fn ($page) => $page
+            ->where('ngayBaoCao', '2026-12-01')->where('tongQuan.thuc_thu_hom_nay', 150000));
         $staff = User::factory()->create(['vai_tro' => 'le_tan']);
         $guest = User::factory()->create(['vai_tro' => 'khach_hang']);
         $this->actingAs($staff)->get('/quan-tri/bao-cao/doanh-thu')->assertForbidden();
         $this->actingAs($guest)->get('/quan-tri/bao-cao/doanh-thu')->assertForbidden();
+    }
+
+    public function test_dashboard_metrics_follow_hotel_day_and_exclude_inactive_inventory(): void
+    {
+        $this->withoutVite();
+        $this->travelTo(CarbonImmutable::parse('2026-12-07 17:10:00', 'UTC'));
+        $f = $this->fixture();
+        $activeRooms = DB::table('phong')->where('dang_hoat_dong', true)->count();
+        foreach ([true, false] as $active) {
+            DB::table('phong')->insert(['loai_phong_id' => $f['type'],
+                'so_phong' => 'BC-D-'.bin2hex(random_bytes(3)), 'tang' => '1', 'dang_hoat_dong' => $active]);
+        }
+        foreach ([
+            ['da_xac_nhan', '2026-12-07 17:00:00', ['da_giu_cho', 'da_giu_cho', 'da_tra_cho']],
+            ['da_xac_nhan', '2026-12-07 16:59:59', ['da_giu_cho']],
+            ['da_xac_nhan', '2026-12-08 17:00:00', ['da_giu_cho']],
+            ['cho_xac_nhan', '2026-12-07 17:05:00', ['da_giu_cho']],
+        ] as [$status, $time, $nights]) {
+            $booking = $this->booking($f, $status, $time);
+            $detail = DB::table('chi_tiet_dat_phong')->insertGetId(['phieu_dat_phong_id' => $booking,
+                'loai_phong_id' => $f['type'], 'ngay_nhan_phong' => '2026-12-09', 'ngay_tra_phong' => '2026-12-12', 'so_khach' => 1]);
+            foreach ($nights as $i => $night) {
+                DB::table('dem_luu_tru')->insert(['chi_tiet_dat_phong_id' => $detail, 'loai_phong_id' => $f['type'],
+                    'ngay_luu_tru' => '2026-12-'.(9 + $i), 'trang_thai' => $night, 'gia_goc' => 900000]);
+            }
+        }
+        $this->actingAs($f['admin'])->get('/quan-tri')->assertInertia(fn ($page) => $page
+            ->where('ngayBaoCao', '2026-12-08')
+            ->where('tongQuan.phong_dang_mo', $activeRooms + 1)
+            ->where('tongQuan.dem_phong_hom_nay', 2));
     }
 
     public function test_capacity_uses_room_nights_minus_maintenance_and_counts_each_order_once(): void

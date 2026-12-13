@@ -29,7 +29,7 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                 <p className="text-success fw-semibold mb-2">
                     {labels[phieu.trang_thai] || phieu.trang_thai}
                 </p>
-                <h1 className="h2">Mã đặt phòng {phieu.ma}</h1>
+                <h1 className="booking-code-title"><span>Mã đặt phòng</span><strong>{phieu.ma}</strong></h1>
                 <p>
                     {phieu.kenh_dat === "tai_quay"
                         ? "Đặt tại quầy"
@@ -127,7 +127,7 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                     {phieu.dich_vu.map((item, index) => (
                         <p key={index}>
                             {item.ten_dich_vu} · {item.so_luong} ×{" "}
-                            {tien(item.don_gia)} · {item.trang_thai}
+                            {tien(item.don_gia)} · {({ da_yeu_cau: "Chờ phục vụ", da_phuc_vu: "Đã phục vụ", da_huy: "Đã hủy" })[item.trang_thai] ?? item.trang_thai}
                         </p>
                     ))}
                 </section>

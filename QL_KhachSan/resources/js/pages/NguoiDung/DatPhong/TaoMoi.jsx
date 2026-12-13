@@ -25,7 +25,7 @@ export default function TaoMoi({
     const [changingType, setChangingType] = useState(null);
     const taiQuay = kenh === "tai_quay";
     const Layout = taiQuay ? NhanVienLayout : CongKhaiLayout;
-    const { data, setData, post, processing, errors } = useForm(duLieu);
+    const { data, setData, post, processing, errors, clearErrors } = useForm(duLieu);
     function doiPhong(index, key, value) {
         const rows = data.phong.map((row, position) => {
             if (position !== index) return row;
@@ -40,6 +40,7 @@ export default function TaoMoi({
         setData("phong", rows);
     }
     function doiTen(index, guest, value) {
+        clearErrors(`phong.${index}.danh_sach_khach.0.${guest}`);
         const rows = data.phong.map((row, position) =>
             position === index
                 ? {

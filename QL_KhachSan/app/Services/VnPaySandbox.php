@@ -61,8 +61,6 @@ class VnPaySandbox
                 'loai' => 'dat_coc', 'phuong_thuc' => 'cong_thanh_toan', 'nha_cung_cap' => 'VNPAY',
                 'so_tien' => $amount, 'trang_thai' => 'cho_xu_ly',
             ]);
-            $this->audit->ghi('tao_yeu_cau_coc_online', 'giao_dich_thanh_toan', $id, $ownerId, [],
-                ['ma_yeu_cau_giao_dich' => $code, 'so_tien' => $amount], $bookingId);
 
             return [$booking, DB::table('giao_dich_thanh_toan')->find($id)];
         });

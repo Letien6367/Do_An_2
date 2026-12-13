@@ -89,6 +89,14 @@ class DatPhongOnlineTest extends TestCase
             ]];
     }
 
+    public function test_missing_guest_name_has_readable_validation_message(): void
+    {
+        $input = $this->input();
+        $input['phong'][0]['danh_sach_khach'][0][0] = '';
+        $response = $this->actingAs($this->user)->post('/dat-phong/xem-truoc', $input);
+        $response->assertSessionHasErrors(['phong.0.danh_sach_khach.0.0' => 'Vui lòng nhập họ tên khách lưu trú.']);
+    }
+
     public function test_customer_request_for_one_room_does_not_change_booking_and_rejects_conflicts(): void
     {
         $this->actingAs($this->user)->get('/dat-phong')->assertOk();

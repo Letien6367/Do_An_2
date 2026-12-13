@@ -1,0 +1,197 @@
+.theme-switch {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+}
+.theme-switch:hover, .theme-switch:focus-visible {
+    background: var(--line);
+}
+
+/* The same palette is inherited by Bootstrap, the guest site and both staff roles. */
+html[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --paper: #101211;
+    --surface: #1c201e;
+    --raised: #272e29;
+    --ink: #f3f0e8;
+    --muted: #b5c0b8;
+    --line: #435048;
+    --brass: #e4c38a;
+    --forest: #adcfb8;
+    --pine: #152e24;
+    --bs-body-bg: var(--surface);
+    --bs-body-color: var(--ink);
+    --bs-body-color-rgb: 243, 240, 232;
+    --bs-secondary-color: var(--muted);
+    --bs-tertiary-bg: var(--raised);
+    --bs-border-color: var(--line);
+    --bs-link-color-rgb: 219, 199, 156;
+    --bs-link-hover-color-rgb: 246, 224, 180;
+
+    & .an-home {
+        --ink: #f3f0e8;
+        --muted: #b5c0b8;
+        --line: #435048;
+        --sand: var(--raised);
+        background: var(--paper);
+    }
+    & .an-home .guesthead {
+        --mast-paper: var(--surface);
+        --mast-ink: var(--ink);
+        --mast-line: var(--line);
+        --mast-gold: var(--brass);
+    }
+    & .an-home .headinner > .brand img,
+    & .an-home .guestfoot .brand img,
+    & .sidebar-header .brand-wordmark,
+    & .site-loading-mark img {
+        /* Nền kem thành đen để hòa vào nền; nét logo giữ tông ngà ấm. */
+        filter: grayscale(1) brightness(1.1) invert(1) brightness(1.35) sepia(.28);
+        mix-blend-mode: screen;
+        background-color: transparent;
+    }
+    & .an-home :is(.searchbar, .popover, .roomcard, .story, .step) {
+        background: var(--surface);
+        border-color: var(--line);
+        color: var(--ink);
+    }
+    & .an-home :is(.searchfield small, .capacity, .story p) { color: var(--muted); }
+    & .an-home :is(.searchfield strong, .price) { color: var(--ink); }
+    & .an-home :is(.overline, .story em, .textlink, .room-cta .ico, .searchfield > svg),
+    & .an-home .mast-tab[aria-current], & .an-home .mast-account:hover,
+    & .an-home .mast-menu-toggle:hover { color: var(--brass); }
+    & .an-home :is(.roomprice, .roomcard .roomprice) { border-color: var(--line); }
+    & .an-home :is(.primary, .room-cta-all) {
+        background: var(--brass);
+        color: #211c14;
+        border-color: var(--brass);
+    }
+    & .an-home .room-cta-all .ico { color: inherit; }
+    & .an-home :is(.primary, .room-cta-all):hover { background: #f2d7a8; }
+    & .an-home .mast-reserve {
+        background: #302c22;
+        border-color: #806e49;
+        color: var(--brass);
+    }
+    & .an-home .mast-reserve:hover {
+        background: #413926;
+        border-color: var(--brass);
+    }
+    & .an-home :is(.room-cta-detail, .ghost), & .guest-page .home-room-card .btn {
+        background: var(--raised);
+        border-color: #897750;
+        color: var(--brass);
+    }
+    & .an-home .account-dropdown :is(a, button):hover,
+    & .an-home .step:hover { background: var(--raised); }
+    & .an-home .searchbar > .form-error:not([hidden]) {
+        color: #ffbabd;
+        background: #422729;
+        border-color: #a65e64;
+    }
+
+    & :is(.account-shell, .profile-shell, .account-body, .gallery-dialog, .work-topbar,
+        .stay-search, .work-panel, .booking-history-card, .summary-card, .action-menu,
+        .action-dialog, .action-trigger, .site-loading-card, .revenue-donut > div) {
+        background-color: var(--surface);
+        color: var(--ink);
+        border-color: var(--line);
+    }
+    & :is(.member-perks, .photo-editor, .room-tile, .empty-state, .log-detail pre,
+        .room-detail-content > ul li, .work-panel p[role="status"]:not(.alert), .image-fallback) {
+        background-color: var(--raised);
+        color: var(--ink);
+        border-color: var(--line);
+    }
+    & :is(.guest-page > h1, .booking-history-card .h5.mt-2, .admin-metric strong,
+        .form-label) { color: var(--ink); }
+    & .action-menu-item { color: var(--ink); }
+    & :is(.room-detail-content > p, .action-reason) { color: var(--muted); }
+    & .guest-eyebrow { color: var(--brass); }
+    & .btn-success {
+        --bs-btn-color: #211c14;
+        --bs-btn-bg: var(--brass);
+        --bs-btn-border-color: var(--brass);
+        --bs-btn-hover-color: #211c14;
+        --bs-btn-hover-bg: #f2d7a8;
+        --bs-btn-hover-border-color: #f2d7a8;
+        --bs-btn-active-color: #211c14;
+        --bs-btn-active-bg: #d7b777;
+        --bs-btn-active-border-color: #d7b777;
+        --bs-btn-disabled-color: #211c14;
+    }
+    & .btn-outline-success {
+        --bs-btn-color: var(--forest);
+        --bs-btn-hover-color: #17271e;
+        --bs-btn-active-color: #17271e;
+        --bs-btn-active-bg: var(--forest);
+    }
+    & :is(.guest-page, .profile-body, .auth-form, .work-shell) :is(.form-control, .form-select) {
+        color: var(--ink);
+        background-color: var(--surface);
+    }
+    & :is(.form-control, .form-select):not(.is-invalid),
+    & .work-shell-admin :is(.form-control, .form-select):not(.is-invalid) { border-color: #65766a; }
+    & .form-control::placeholder { color: #a3afa6; }
+    & :is(.form-control, .form-select):focus, & .work-shell-admin :is(.form-control, .form-select):focus {
+        border-color: var(--brass);
+        box-shadow: 0 0 0 .2rem #e4c38a30;
+    }
+    & :focus-visible { outline-color: var(--brass); }
+    & .form-check-input:checked { background-color: #375e49; }
+    & :is(.weekday-choice input:checked + span, .reception-welcome) { background: var(--pine); }
+    & .work-shell {
+        --admin-sidebar: #13271e;
+        --admin-paper: var(--paper);
+        --admin-surface: var(--surface);
+        --admin-line: var(--line);
+        background: var(--paper);
+    }
+    & .work-shell .work-panel :is(th, td) { border-color: var(--line); }
+    & .work-shell .work-panel th { background: var(--raised); color: var(--ink); }
+    & .work-shell .work-panel tbody tr:hover td,
+    & :is(.summary-card, .shortcut-card, .password-toggle, .action-trigger, .action-menu-item):hover,
+    & .action-menu-item:focus, & .action-trigger[aria-expanded="true"] {
+        background: var(--raised);
+        color: var(--ink);
+    }
+    & .room-tile[data-stay="dang_o"] { background: #21382a; }
+    & .room-tile[data-stay="da_xep"] { background: #20323b; }
+    & :is(.avatar, .admin-identity span, .admin-metric-icon, .admin-shortcut-icon, .admin-log-icon, .status-pill) {
+        background: #294132;
+        color: #cae6cb;
+    }
+    & .admin-metric-icon[data-tone="gold"] { background: #413726; color: var(--brass); }
+    & .admin-metric-icon[data-tone="blue"] { background: #243a44; color: #c3dfec; }
+    & .status-pill.inactive { background: var(--raised); color: var(--muted); }
+    & .text-bg-light, & .booking-history-card .badge {
+        color: var(--ink) !important;
+        background-color: var(--raised) !important;
+    }
+    & .action-danger, & .action-direct, & .action-warning { color: #ffb0b6; background: #422729; }
+    & .action-danger:hover, & .action-danger:focus { color: #ffced1; background: #532c31; }
+    & .revenue-bar-track {
+        background-image: repeating-linear-gradient(to top, transparent 0, transparent calc(50% - 1px), var(--line) 50%);
+    }
+    & .revenue-bar { background: var(--brass); }
+    & .revenue-bar:is(:hover, [aria-pressed="true"]) { background: #f6dcac; }
+}
+
+@media screen {
+    html[data-bs-theme="dark"] article.bg-white { background-color: var(--surface) !important; }
+}
+@media print {
+    html[data-bs-theme="dark"] body, html[data-bs-theme="dark"] article.bg-white {
+        color: #111;
+        background: white;
+        --bs-table-color: #111;
+    }
+    html[data-bs-theme="dark"] .table { --bs-table-bg: white; --bs-table-color: #111; }
+}

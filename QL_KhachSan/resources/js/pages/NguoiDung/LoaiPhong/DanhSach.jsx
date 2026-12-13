@@ -31,7 +31,7 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
             <form
                 method="get"
                 action="/phong"
-                className="work-panel mb-4"
+                className="work-panel room-search-panel mb-4"
                 aria-label="Tìm phòng"
             >
                 <div className="row g-3">
@@ -181,7 +181,7 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                                 className="col-md-6 col-xl-4"
                                 key={room.id}
                             >
-                                <div className="card h-100 border-0 shadow-sm">
+                                <div className="card home-room-card h-100 border-0 shadow-sm">
                                     <AnhPhong
                                         src={room.danh_sach_anh[0]}
                                         alt={room.ten}

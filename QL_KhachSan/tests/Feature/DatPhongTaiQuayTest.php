@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Mail\ThongBaoDatPhong;
 use App\Models\KhachHang;
 use App\Models\LoaiPhong;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class DatPhongTaiQuayTest extends TestCase
@@ -70,6 +72,7 @@ class DatPhongTaiQuayTest extends TestCase
 
     public function test_walkin_create_find_by_code_and_book_with_server_selected_customer(): void
     {
+        Mail::fake();
         $this->actingAs($this->staff)->post('/le-tan/khach-hang', ['ten' => 'Khách quầy',
             'email' => 'guest@example.test', 'so_dien_thoai' => '0900111222'])->assertRedirect();
         $customer = KhachHang::where('email', 'guest@example.test')->orderByDesc('id')->firstOrFail();
@@ -88,8 +91,7 @@ class DatPhongTaiQuayTest extends TestCase
         $this->assertSame('tai_quay', $booking->kenh_dat);
         $this->assertSame($this->staff->id, (int) $booking->nguoi_tao_id);
         $this->assertSame('da_xac_nhan', $booking->trang_thai);
-        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking->id)
-            ->where('hanh_dong', 'email_cho_gui')->count());
+        Mail::assertSent(ThongBaoDatPhong::class, fn ($mail) => $mail->hasTo('guest@example.test') && $mail->thongTin['loai'] === 'xac_nhan');
         $this->post('/le-tan/dat-phong/xac-nhan')->assertRedirect('/le-tan/khach-hang/'.$customer->id);
         $this->assertSame(1, DB::table('phieu_dat_phong')->where('khach_hang_id', $customer->id)->count());
         $this->get('/le-tan/khach-hang?tim='.$booking->ma)->assertOk()->assertInertia(fn ($page) => $page

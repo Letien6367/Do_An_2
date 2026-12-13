@@ -1,3 +1,4 @@
+import Icon from '../../../components/BieuTuongTrangChu';
 import ThaoTac from '../../../components/ThaoTac';
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
@@ -10,7 +11,7 @@ export default function DanhSach({ khuyenMai, boLoc }) {
     function submit(event) { event.preventDefault(); form.get('/quan-tri/khuyen-mai'); }
     return (
         <NhanVienLayout title="Mã giảm giá" description="Cấu hình tỷ lệ giảm, thời hạn và giới hạn sử dụng cho mã ưu đãi."
-            action={<Link href="/quan-tri/khuyen-mai/them" className="btn btn-success">Thêm mã giảm giá</Link>}>
+            action={<Link href="/quan-tri/khuyen-mai/them" className="btn btn-success"><Icon name="plus" />Thêm mã giảm giá</Link>}>
             <form onSubmit={submit} className="filter-bar">
                 <div className="row gx-3">
                     <div className="col-md-5"><TruongNhap name="tu_khoa" label="Mã khuyến mãi" value={form.data.tu_khoa}
@@ -19,10 +20,10 @@ export default function DanhSach({ khuyenMai, boLoc }) {
                         onChange={e => form.setData('trang_thai', e.target.value)} error={form.errors.trang_thai}>
                         <option value="">Tất cả</option><option value="1">Đã bật</option><option value="0">Đã tắt</option>
                     </TruongChon></div>
-                    <div className="col-md-2 d-flex align-items-end"><button className="btn btn-outline-success mb-3" disabled={form.processing}>Tìm</button></div>
+                    <div className="col-md-2 d-flex align-items-end"><button className="btn btn-outline-success mb-3" disabled={form.processing}><Icon name="search" size={16} />Tìm</button></div>
                 </div>
             </form>
-            <div className="section-heading"><span>{khuyenMai.total} mã giảm giá</span><Link href="/quan-tri/khuyen-mai">Xóa bộ lọc</Link></div>
+            <div className="section-heading"><span>{khuyenMai.total} mã giảm giá</span><Link href="/quan-tri/khuyen-mai" className="btn btn-outline-secondary btn-sm"><Icon name="reset" size={15} />Xóa bộ lọc</Link></div>
             {khuyenMai.data.length === 0 ? <p role="status" className="empty-state">Không có mã giảm giá phù hợp.</p> :
                 <div className="table-responsive"><table className="table align-middle room-table">
                     <thead><tr>{['Mã', 'Thời hạn áp dụng', 'Tỷ lệ giảm', 'Lượt tối đa', 'Kích hoạt', 'Thao tác'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>

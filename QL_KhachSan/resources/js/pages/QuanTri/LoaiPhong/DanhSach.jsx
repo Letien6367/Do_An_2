@@ -1,3 +1,4 @@
+import Icon from '../../../components/BieuTuongTrangChu';
 import ThaoTac from '../../../components/ThaoTac';
 import { Link, useForm } from '@inertiajs/react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
@@ -11,7 +12,7 @@ export default function DanhSach({ loaiPhong, boLoc }) {
     function submit(e) { e.preventDefault(); form.get('/quan-tri/loai-phong'); }
     return (
         <NhanVienLayout title="Quản lý loại phòng" description="Thông tin phòng nghỉ, sức chứa và giá cơ bản." action={
-            <Link href="/quan-tri/loai-phong/them" className="btn btn-success">Thêm loại phòng</Link>
+            <Link href="/quan-tri/loai-phong/them" className="btn btn-success"><Icon name="plus" />Thêm loại phòng</Link>
         }>
             <form onSubmit={submit} className="filter-bar">
                 <div className="row gx-3">
@@ -21,10 +22,10 @@ export default function DanhSach({ loaiPhong, boLoc }) {
                         onChange={e => form.setData('trang_thai', e.target.value)} error={form.errors.trang_thai}>
                         <option value="">Tất cả</option><option value="1">Đang mở bán</option><option value="0">Ngừng bán</option>
                     </TruongChon></div>
-                    <div className="col-md-2 d-flex align-items-end"><button className="btn btn-outline-success mb-3" disabled={form.processing}>{form.processing ? 'Đang tìm…' : 'Tìm'}</button></div>
+                    <div className="col-md-2 d-flex align-items-end"><button className="btn btn-outline-success mb-3" disabled={form.processing}><Icon name="search" size={16} />{form.processing ? 'Đang tìm…' : 'Tìm'}</button></div>
                 </div>
             </form>
-            <div className="section-heading"><span className="text-secondary small">{loaiPhong.total} loại phòng</span><Link href="/quan-tri/loai-phong" className="subtle-link">Xóa bộ lọc</Link></div>
+            <div className="section-heading"><span className="text-secondary small">{loaiPhong.total} loại phòng</span><Link href="/quan-tri/loai-phong" className="btn btn-outline-secondary btn-sm"><Icon name="reset" size={15} />Xóa bộ lọc</Link></div>
             {loaiPhong.data.length === 0 ? <p role="status">Không có loại phòng phù hợp.</p> : (
                 <div className="table-responsive"><table className="table align-middle room-table">
                     <thead><tr><th scope="col">Loại phòng</th><th>Sức chứa</th><th className="price-cell">Giá cơ bản</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>

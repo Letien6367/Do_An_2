@@ -37,8 +37,8 @@ export default function ChiTiet({
             <Link href={back} className="d-inline-block mb-4">
                 Về danh sách phòng
             </Link>
-            <div className="row g-4 g-lg-5">
-                <section className="col-lg-7">
+            <div className="row g-4 g-lg-5 room-detail">
+                <section className="col-lg-7 room-detail-content">
                     <AnhPhong
                         src={room.danh_sach_anh[selected]}
                         alt={room.ten}
@@ -69,8 +69,8 @@ export default function ChiTiet({
                         <p>Tiện nghi đang được cập nhật.</p>
                     )}
                 </section>
-                <section className="col-lg-5">
-                    <div className="work-panel">
+                <section className="col-lg-5 room-detail-sidebar">
+                    <div className="work-panel stay-panel">
                         <h1>{room.ten}</h1>
                         <p>Tối đa {room.so_khach_toi_da} khách / phòng</p>
                         <p className="h4 mt-4">

@@ -43,7 +43,7 @@ class QuanLyNhanVien
                 }
                 $user->save();
                 $after = $user->fresh()->only($fields);
-                if ($before !== $after || ! empty($data['password'])) {
+                if ($id === null || $user->wasChanged(['email', 'vai_tro', 'dang_hoat_dong', 'password'])) {
                     app(NhatKyThaoTac::class)->ghi($id === null ? 'tao_nhan_vien' : ($statusOnly ? 'doi_trang_thai_tai_khoan' : 'cap_nhat_nhan_vien'),
                         'nguoi_dung', $user->id, $actorId, $before, $after);
                 }

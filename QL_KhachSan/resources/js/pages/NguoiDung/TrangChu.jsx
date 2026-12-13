@@ -1,84 +1,82 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import AnhPhong from '../../components/AnhPhong';
+import Icon from '../../components/BieuTuongTrangChu';
+import TimPhongTrangChu from '../../components/TimPhongTrangChu';
 import DauTrang from '../../components/DauTrang';
 import ChanTrang from '../../components/ChanTrang';
-import AnhPhong from '../../components/AnhPhong';
-import roomImage from '../../../images/phong-nghi.jpg';
-import gardenImage from '../../../images/san-vuon.jpg';
+import courtyard from '../../../images/courtyard.webp';
+import deluxe from '../../../images/deluxe.webp';
+import veranda from '../../../images/veranda.webp';
+import '../../../css/trang-chu-mau.css';
 
-const photos = [
-    { src: roomImage, title: 'Ấm áp trong từng góc nhỏ', alt: 'Phòng ngủ với nội thất gỗ và ánh sáng tự nhiên' },
-    { src: gardenImage, title: 'Bình yên giữa màu xanh', alt: 'Sân vườn với cây xanh, hồ nước và ghế thư giãn' },
+const slides = [
+    { src: courtyard, alt: 'Khoảng sân vườn', title: 'Một khoảng lặng', sub: 'giữa miền xanh.', text: 'Gác lại nhịp sống thường ngày. Tìm một căn phòng ấm, một góc vườn xanh và thời gian cho riêng mình.' },
+    { src: deluxe, alt: 'Không gian nghỉ', title: 'Thức dậy chậm rãi', sub: 'trong nắng sớm.', text: 'Một khung cửa nhìn ra vườn, sắc gỗ trầm và chiếc giường êm cho những ngày thảnh thơi.' },
+    { src: veranda, alt: 'Hiên nhà An Nhiên', title: 'Ngồi bên hiên nhà', sub: 'đón ngày sang.', text: 'Ánh sáng xuyên qua tán lá, bóng nắng trên mặt nước và một chỗ ngồi yên tĩnh bên hiên.' },
 ];
 
 export default function TrangChu({ appName, loaiPhong = [] }) {
-    const { auth, quyen } = usePage().props;
-    const [photo, setPhoto] = useState(photos[0]);
+    const { errors } = usePage().props;
+    const [index, setIndex] = useState(0);
+    const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const gallery = useRef(null);
-    const destination = auth.user ? (quyen.xemHoSo ? '/ho-so' : quyen.quanTri ? '/quan-tri' : '/le-tan') : '/dang-ky';
-    return (
-        <>
-            <Head title={appName}><meta name="description" content={`Khám phá không gian nghỉ ngơi tại ${appName}.`} /></Head>
-            <DauTrang />
-            <main>
-                <section className="home-hero" aria-labelledby="welcome-title">
-                    <img src={roomImage} alt="Phòng nghỉ với cửa sổ nhìn ra cây xanh" width="1640" height="1093" fetchPriority="high" />
-                    <div className="hero-copy">
-                        <h1 id="welcome-title">Một khoảng lặng<br /><em>cho kỳ nghỉ của bạn.</em></h1>
-                        <p>Tạm gác nhịp sống thường ngày. Tìm về một không gian ấm áp, nơi bạn có thể chậm lại và tận hưởng.</p>
-                        <a href="#phong-nghi" className="btn btn-light">Khám phá phòng nghỉ</a>
-                    </div>
-                </section>
-                <section id="phong-nghi" className="home-rooms" aria-labelledby="rooms-title">
-                    <div className="section-heading">
-                        <div><p className="text-uppercase small text-secondary mb-2">Nghỉ ngơi tại An Nhiên</p>
-                            <h2 id="rooms-title">Không gian dành cho bạn</h2></div>
-                        <Link href="/phong" className="btn btn-outline-success">Xem tất cả & tìm phòng</Link>
-                    </div>
-                    <p className="text-secondary mb-4">Chọn loại phòng bạn yêu thích. Giá cơ bản mỗi đêm, giá kỳ nghỉ và ưu đãi được tính khi chọn ngày.</p>
-                    {loaiPhong.length === 0 ? <p className="work-panel" role="status">Hiện chưa có loại phòng mở bán.</p> :
-                        <div className="row g-4">
-                            {loaiPhong.map(room => <article className="col-md-6 col-xl-4" key={room.id}>
-                                <div className="card home-room-card h-100 border-0 shadow-sm">
-                                    <AnhPhong src={room.danh_sach_anh?.[0]} alt={room.ten} className="catalog-photo" loading="lazy" />
-                                    <div className="card-body p-4 d-flex flex-column">
-                                        <h3 className="h4">{room.ten}</h3>
-                                        <p className="mb-2">Tối đa {room.so_khach_toi_da} khách / phòng</p>
-                                        <p className="small text-secondary">{room.tien_nghi?.slice(0, 4).join(' · ') || 'Tiện nghi đang cập nhật'}</p>
-                                        <p className="mt-auto"><strong className="fs-5">{Number(room.gia_co_ban).toLocaleString('vi-VN')} ₫</strong> / đêm</p>
-                                        <Link href={`/phong/${room.id}`} className="btn btn-outline-success" aria-label={`Xem chi tiết phòng ${room.ten}`}>Xem chi tiết</Link>
-                                    </div>
-                                </div>
-                            </article>)}
-                        </div>}
-                </section>
-                <section id="khong-gian" className="home-space" aria-labelledby="space-title">
-                    <div className="space-heading">
-                        <h2 id="space-title">Cảm giác thân quen.<br /><em>Một nơi để trở về.</em></h2>
-                        <p>Ánh sáng dịu qua khung cửa, sắc gỗ ấm và một góc xanh yên tĩnh. Những điều giản dị tạo nên cảm hứng cho không gian An Nhiên.</p>
-                    </div>
-                    <div className="space-gallery">
-                        {photos.map(item => <button key={item.src} className="space-photo" onClick={() => { setPhoto(item); gallery.current.showModal(); }}
-                            aria-label={'Xem ảnh ' + item.title.toLowerCase()}>
-                            <img src={item.src} alt={item.alt} width="1536" height="1024" loading="lazy" />
-                            <span>{item.title}<small>Xem ảnh</small></span>
-                        </button>)}
-                    </div>
-                </section>
-                <section className="home-invitation">
-                    <div><h2>Hẹn gặp bạn<br /><em>tại An Nhiên.</em></h2>
-                        <p>Tạo tài khoản để quản lý thông tin cá nhân cho những kỳ nghỉ sắp tới.</p></div>
-                    <Link href={destination} className="btn btn-light">{auth.user ? (quyen.xemHoSo ? 'Hồ sơ của tôi' : 'Khu vực làm việc') : 'Tạo tài khoản'}</Link>
-                </section>
-            </main>
-            <ChanTrang />
-            <dialog ref={gallery} className="gallery-dialog" aria-labelledby="gallery-title" onClick={e => { if (e.target === e.currentTarget) gallery.current.close(); }}>
-                <div className="gallery-content">
-                    <button type="button" className="btn btn-light gallery-close" onClick={() => gallery.current.close()}>Đóng ảnh</button>
-                    <img src={photo.src} alt={photo.alt} />
-                    <h2 id="gallery-title" className="h5">{photo.title}</h2>
-                </div>
-            </dialog>
-        </>
-    );
+
+    useEffect(() => {
+        if (!playing) return;
+        const timer = window.setTimeout(() => {
+            if (!document.hidden) setIndex(current => (current + 1) % slides.length);
+        }, 6000);
+        return () => window.clearTimeout(timer);
+    }, [index, playing]);
+
+    useEffect(() => {
+        const resumeWhenVisible = () => {
+            if (!document.hidden && playing) setIndex(current => (current + 1) % slides.length);
+        };
+        document.addEventListener('visibilitychange', resumeWhenVisible);
+        return () => document.removeEventListener('visibilitychange', resumeWhenVisible);
+    }, [playing]);
+    const slide = slides[index];
+    return <div className="an-home">
+        <Head title={appName}><meta name="description" content={'Khám phá phòng nghỉ tại ' + appName} /></Head>
+        <DauTrang />
+        <main><section className="hero" aria-labelledby="welcome-title">
+            <img className="heroimg" src={slide.src} alt={slide.alt} fetchPriority="high" /><div className="hero-grad" />
+            <div className="hero-inner"><div className="herocopy">
+                <div className="hero-k"><span />KHÁCH SẠN AN NHIÊN</div>
+                <h1 id="welcome-title">{slide.title}<br /><em>{slide.sub}</em></h1><p>{slide.text}</p>
+                <a className="hero-link" href="#khong-gian"><Icon name="pic" size={17} />Khám phá không gian</a>
+            </div><div className="slidecontrol"><span><b>0{index + 1}</b> / 03</span>
+                <button type="button" className="circle" aria-label={playing ? "Dừng tự chuyển ảnh" : "Bật tự chuyển ảnh"} onClick={() => setPlaying(!playing)}>{playing ? "Ⅱ" : "▶"}</button><button type="button" className="circle" aria-label="Ảnh trước" onClick={() => setIndex((index + 2) % slides.length)}><Icon name="left" size={16} /></button>
+                <button type="button" className="circle" aria-label="Ảnh tiếp theo" onClick={() => setIndex((index + 1) % slides.length)}><Icon name="right" size={16} /></button>
+            </div></div>
+        </section>
+        <TimPhongTrangChu errors={errors} />
+        <section className="wrap rooms-home" id="phong-nghi"><div className="sectiontitle">
+            <div><div className="overline"><i />BỘ SƯU TẬP PHÒNG</div><h2>Không gian nghỉ dưỡng</h2></div>
+            <Link className="room-cta room-cta-all" href="/phong"><Icon name="grid" size={17} />Xem tất cả phòng</Link>
+        </div>{loaiPhong.length === 0 ? <p role="status">Hiện chưa có loại phòng mở bán.</p> :
+            <div className="roomgrid">{loaiPhong.slice(0, 3).map(room => {
+                const href = '/phong/' + room.id;
+                return <article className="roomcard" key={room.id}>
+                    <Link className="roompic" href={href}><AnhPhong src={room.danh_sach_anh?.[0] || (room.ten.toLowerCase() === 'deluxe' ? deluxe : undefined)} alt={room.ten} loading="lazy" /></Link>
+                    <div className="roomcopy"><div className="roomline"><h3><Link className="roomname" href={href}>{room.ten}</Link></h3><span className="capacity"><Icon name="users" size={16} /> {room.so_khach_toi_da} khách</span></div>
+                        <p>{room.tien_nghi?.join(' · ')}</p><div className="roomprice"><div><span className="price">{Number(room.gia_co_ban).toLocaleString('vi-VN')} ₫</span><small> / đêm</small></div>
+                        <Link className="room-cta room-cta-detail" href={href} aria-label={'Xem chi tiết phòng ' + room.ten}><Icon name="key" size={17} />Xem chi tiết</Link>
+                    </div></div>
+                </article>;
+            })}</div>}
+        </section>
+        <section id="khong-gian" className="story wrap"><img src={veranda} alt="Hàng hiên mở ra khoảng sân xanh" loading="lazy" /><div>
+            <div className="overline"><i />TRẢI NGHIỆM AN NHIÊN</div><h2>Một chốn thân quen<br /><em>để trở về.</em></h2>
+            <p>Dưới mái hiên, nhìn khoảng sân xanh thay màu theo từng giờ trong ngày. Những góc nhỏ ấy làm nên nhịp sống ở An Nhiên.</p>
+            <button className="btn ghost" onClick={() => gallery.current.showModal()}>Ghé thăm không gian</button>
+        </div></section></main>
+        <ChanTrang />
+        <dialog ref={gallery} className="gallery-dialog" aria-label="Không gian An Nhiên"><div className="gallery-content">
+            <button className="btn ghost gallery-close" onClick={() => gallery.current.close()}>Đóng ảnh</button>
+            {slides.map(item => <figure key={item.src}><img src={item.src} alt={item.alt} loading="lazy" /><figcaption>{item.alt}</figcaption></figure>)}
+        </div></dialog>
+    </div>;
 }

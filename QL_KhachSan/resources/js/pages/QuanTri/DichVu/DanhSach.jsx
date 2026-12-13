@@ -1,3 +1,4 @@
+import Icon from '../../../components/BieuTuongTrangChu';
 import { useForm } from "@inertiajs/react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
 
@@ -9,7 +10,7 @@ function BieuMau({ item }) {
         <div className="col-md-2"><label className="form-label">Đơn vị tính<input className="form-control" value={form.data.don_vi_tinh} onChange={e => form.setData("don_vi_tinh", e.target.value)} /></label></div>
         <div className="col-md-2"><label className="form-label">Giá (đ)<input type="number" min="0" className="form-control" value={form.data.don_gia} onChange={e => form.setData("don_gia", e.target.value)} /></label></div>
         <div className="col-md-2"><label className="form-label">Trạng thái<select className="form-select" value={form.data.dang_hoat_dong ? "1" : "0"} onChange={e => form.setData("dang_hoat_dong", e.target.value === "1")}><option value="1">Đang bán</option><option value="0">Ngừng bán</option></select></label></div>
-        <div className="col-md-2"><button className="btn btn-success" disabled={form.processing}>{item ? "Lưu sửa" : "Thêm"}</button></div>
+        <div className="col-md-2"><button className="btn btn-success" disabled={form.processing}><Icon name={item ? "edit" : "plus"} size={16} />{item ? "Lưu thay đổi" : "Thêm dịch vụ"}</button></div>
         {Object.values(form.errors).map((error, i) => <p className="text-danger mb-0" key={i}>{error}</p>)}
     </form>;
 }

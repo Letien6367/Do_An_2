@@ -179,12 +179,12 @@ class XuLyYeuCauTest extends TestCase
                 && $mail->thongTin['tong_tien_phong'] === 600000
                 && str_contains($mail->render(), $code);
         });
-        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
-            ->where('hanh_dong', 'email_da_gui')->count());
+        $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
+            ->whereIn('hanh_dong', ['email_cho_gui', 'email_da_gui'])->count());
         $email->guiDangCho();
         Mail::assertSentCount(1);
-        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
-            ->where('hanh_dong', 'email_da_gui')->count());
+        $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
+            ->whereIn('hanh_dong', ['email_cho_gui', 'email_da_gui'])->count());
     }
 
     public function test_failed_email_is_logged_and_retry_sends_without_new_booking(): void
@@ -192,8 +192,10 @@ class XuLyYeuCauTest extends TestCase
         [$booking] = $this->booking();
         DB::table('phieu_dat_phong')->where('id', $booking)->update(['email_lien_he' => 'retry@example.test']);
         $email = app(EmailDatPhong::class);
-        Mail::shouldReceive('to')->once()->andThrow(new \RuntimeException('Transport unavailable'));
+        Mail::shouldReceive('to')->twice()->andThrow(new \RuntimeException('Transport unavailable'));
         DB::transaction(fn () => $email->ghiChoGui($booking, 'huy'));
+        $id = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)->where('hanh_dong', 'email_cho_gui')->sole()->id;
+        $this->assertSame(1, $email->guiDangCho($id)['loi']);
         $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
             ->where('hanh_dong', 'email_gui_loi')->count());
         app()->forgetInstance('mail.manager');
@@ -202,8 +204,8 @@ class XuLyYeuCauTest extends TestCase
         $email->guiDangCho();
         Mail::assertSent(ThongBaoDatPhong::class, fn ($mail) => $mail->hasTo('retry@example.test')
             && $mail->thongTin['loai'] === 'huy');
-        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
-            ->where('hanh_dong', 'email_da_gui')->count());
+        $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
+            ->whereIn('hanh_dong', ['email_cho_gui', 'email_da_gui'])->count());
         $this->assertSame(1, DB::table('phieu_dat_phong')->where('id', $booking)->count());
     }
 
@@ -542,6 +544,7 @@ class XuLyYeuCauTest extends TestCase
 
     public function test_cancellation_uses_request_time_on_both_sides_of_free_cutoff(): void
     {
+        Mail::fake();
         $service = app(GuiYeuCauDoiHuy::class);
         $this->travelTo(CarbonImmutable::parse('2026-12-09 13:59:00', 'Asia/Ho_Chi_Minh'));
         [$early] = $this->booking();
@@ -566,8 +569,7 @@ class XuLyYeuCauTest extends TestCase
         $this->assertSame(200000, $lateAudit['sau']['can_hoan']);
         $this->assertSame(1, DB::table('giao_dich_thanh_toan')->where('phieu_dat_phong_id', $late)->count());
         $this->assertSame('da_huy', DB::table('phieu_dat_phong')->find($early)->trang_thai);
-        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $early)
-            ->where('hanh_dong', 'email_cho_gui')->count());
+        Mail::assertSent(ThongBaoDatPhong::class, fn ($mail) => $mail->hasTo('cancel@example.test') && $mail->thongTin['loai'] === 'huy');
     }
 
     public function test_change_preserves_shared_night_price_and_reprices_only_new_night(): void

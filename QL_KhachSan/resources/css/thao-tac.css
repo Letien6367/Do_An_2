@@ -7,7 +7,7 @@
 .action-danger { color: #b3333c; }
 .action-danger:hover, .action-danger:focus { color: #9c2029; background: #fff0f1; }
 .action-menu-item[aria-disabled="true"] { color: #727b76; cursor: default; }
-.action-symbol { font-size: 20px; width: 22px; text-align: center; }
+.action-symbol { display: inline-grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, currentColor 8%, transparent); }
 .action-divider { margin: 5px 7px; border-top: 1px solid #e9eeeb; }
 .action-reason { margin: 2px 12px 9px; color: #68736c; font-size: .78rem; line-height: 1.5; }
 .action-direct { min-height: 44px; padding: 8px 12px; border: 1px solid #eed5d7; border-radius: 9px; background: #fff; color: #ad303b; font-size: .85rem; }
