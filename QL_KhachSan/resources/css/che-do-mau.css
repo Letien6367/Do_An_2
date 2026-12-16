@@ -154,9 +154,10 @@ html[data-bs-theme="dark"] {
         --admin-line: var(--line);
         background: var(--paper);
     }
-    & .work-shell .work-panel :is(th, td) { border-color: var(--line); }
-    & .work-shell .work-panel th { background: var(--raised); color: var(--ink); }
-    & .work-shell .work-panel tbody tr:hover td,
+    & .guest-page .work-panel .table { --bs-table-bg: var(--surface); }
+    & :is(.work-shell, .guest-page) .work-panel :is(th, td) { border-color: var(--line); }
+    & :is(.work-shell, .guest-page) .work-panel th { background: var(--raised); color: var(--ink); }
+    & :is(.work-shell, .guest-page) .work-panel tbody tr:hover td,
     & :is(.summary-card, .shortcut-card, .password-toggle, .action-trigger, .action-menu-item):hover,
     & .action-menu-item:focus, & .action-trigger[aria-expanded="true"] {
         background: var(--raised);

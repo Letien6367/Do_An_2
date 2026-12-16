@@ -457,3 +457,238 @@ Theo yêu cầu, đặt lại mật khẩu cho đúng năm email `thuong`, `vip`
 ### Sửa thông báo validation tiếng Việt dùng chung (06/12/2026)
 
 Ứng dụng đã đặt `APP_LOCALE=vi` nhưng thiếu `lang/vi/validation.php`, nên các form dùng `$request->validate()` không có thông báo riêng hiển thị khóa như `validation.required`. Bổ sung bản dịch quy tắc kiểm tra dữ liệu và tên trường thông dụng tại một chỗ; các thông báo nghiệp vụ đã viết riêng vẫn được ưu tiên. Kiểm thử HTTP đường tạo đơn tại quầy thiếu khách và bộ lọc Đơn đặt phòng sai kiểu/ngày đều trả câu tiếng Việt, cùng các quy tắc `required`, `min`, `between`, `email`. File thêm: `lang/vi/validation.php`, `tests/Feature/ThongBaoLoiTiengVietTest.php`; file sửa: `docs/PROGRESS.md`. `php artisan test --compact` đạt **125 test / 2134 assertions**, Pint và `php -l` đạt. Chưa kiểm tra trực quan toàn bộ form trên trình duyệt; cần mở lại trang để thấy thông báo mới.
+
+### T28 sửa khách đi sau trả phòng · 07/12/2026
+
+Bảng lễ tân trước đây lọc mất đơn hoàn tất và chỉ lấy ngày trả dự kiến, nên khách đã xác nhận trả không xuất hiện. Đã lấy thêm phòng trả thực tế trong ngày Việt Nam, kể cả trả sớm và đơn đã hoàn tất. Phòng chưa trả vẫn hiện theo ngày dự kiến. Danh sách có nhãn Đã trả phòng/Dự kiến trả. Sơ đồ phòng loại lượt đã trả trước cuối ngày được chọn để không hiện Đang ở từ dữ liệu đêm lịch sử.
+
+File sửa: app/Http/Controllers/BangLeTanController.php, resources/js/pages/LeTan/BangPhong.jsx, tests/Feature/T35T38Test.php, docs/PROGRESS.md. Chạy T35T38Test và XuLyYeuCauTest đạt 30 test / 364 assertions. Ca mới kiểm tra đơn hoàn tất trả sớm, biên ngày Việt Nam, không lặp ngày dự kiến và bỏ nhãn Đang ở sau trả. Vite build và Pint theo file đạt. Chưa kiểm tra trực quan trên trình duyệt desktop/mobile, nên phần nghiệm thu giao diện bổ sung còn mở.
+### T24A bổ sung · Nhóm đơn theo ngày đặt và chọn ngày xem (07/12/2026)
+
+Danh sách mặc định hiển thị tất cả ngày, mới nhất trước, chia nhóm theo ngày tạo đơn tại Asia/Ho_Chi_Minh. Mỗi nhóm mở sẵn, có thể thu gọn bằng chuột hoặc bàn phím, hiển thị số đơn trên trang. Có ô Ngày đặt đơn và nút xem ngày đã chọn, Hôm nay, Tất cả ngày. Các lối chọn nhanh giữ bộ lọc đã áp dụng và bắt đầu từ trang đầu. Giữ phân trang 20 đơn, ghi rõ số lượng trên trang khi nhóm bị chia qua nhiều trang. Giờ tạo đơn hiển thị theo Việt Nam. Trạng thái trống có thông báo theo ngày đã chọn.
+
+File sửa: app/Http/Controllers/QuanLyDonDatPhongController.php, resources/js/pages/LeTan/DonDatPhong/DanhSach.jsx, lang/vi/validation.php, tests/Feature/QuanLyDonDatPhongTest.php, docs/PROGRESS.md. Test kiểm tra ngày đặt sát nửa đêm UTC/VN, lọc kết hợp tên và kênh, đúng mốc đầu ngày hôm sau, danh sách rỗng và ngày sai định dạng. Toàn bộ php artisan test --compact đạt 126 test / 2210 assertions. npm.cmd run build và Pint theo file đạt. Chưa kiểm tra trực quan desktop/mobile trên trình duyệt, phần nghiệm thu giao diện bổ sung còn mở.
+### T24A điều chỉnh · Chỉ xem một ngày đặt đơn (07/12/2026)
+
+Theo làm rõ của người dùng, thay bố cục nhiều nhóm ngày bằng một bảng duy nhất cho ngày đang chọn. Mặc định hôm nay theo Asia/Ho_Chi_Minh, ngày trống cũng về hôm nay. Bỏ nút Tất cả ngày và khối thu gọn. Chọn ngày rồi bấm Xem ngày đã chọn để thay danh sách. Xóa bộ lọc giữ ngày đang xem. Bộ lọc và phân trang vẫn kết hợp với ngày tạo đơn.
+
+File sửa: app/Http/Controllers/QuanLyDonDatPhongController.php, resources/js/pages/LeTan/DonDatPhong/DanhSach.jsx, tests/Feature/QuanLyDonDatPhongTest.php, docs/PROGRESS.md. Toàn bộ test đạt 126 test / 2224 assertions, build Vite đạt. Pint đã chuẩn hóa import của test. Chưa kiểm tra trực quan desktop/mobile trên trình duyệt.
+### Rà soát UX/UI và mô tả · 09/12/2026
+
+Đã kiểm kê phạm vi 46 file trang React và đối chiếu các luồng chính của khách, lễ tân, quản trị với layout, CSS, controller và đặc tả. Bổ sung kết quả vào docs/ACCEPTANCE_T42.md với 20 mục cần xử lý, mức ưu tiên, vị trí, tác động và điều kiện kiểm tra, cùng đề xuất câu chữ và thứ tự thực hiện. Phát hiện chính gồm điểm vào tạo đơn tại quầy thiếu khách, khoản cần hoàn bỏ sót dịch vụ đã phục vụ, trạng thái/form sau trả phòng, số phòng sau chuyển, lỗi ngày không có vùng hiển thị, textarea người ở tự xóa dòng trống, enum kỹ thuật và ngày giờ chưa đồng nhất.
+
+Đây là lượt rà soát mã nguồn và mô tả; chưa triển khai sửa ứng dụng. Website cổng 8000 không kết nối được, browser access host không khả dụng và native pipe computer-use báo os error 2, nên chưa kiểm tra tương tác desktop/mobile thực tế. Không chạy lại bộ test ứng dụng cho thay đổi tài liệu. File thay đổi: docs/ACCEPTANCE_T42.md và docs/PROGRESS.md. Các cổng UI của T42 tiếp tục mở. Có thể đọc phần Rà soát UX, UI và mô tả trong biên bản để xem từng phát hiện và tiêu chí kiểm tra.
+### Tài liệu UX/UI riêng theo yêu cầu · 09/12/2026
+
+Tạo docs/RA_SOAT_UX_UI.md làm báo cáo riêng, liệt kê đủ 46 file trang React, component/layout/CSS, 26 vấn đề hiện trạng và thứ tự xử lý. Tạo docs/MO_TA_UX_UI.md mô tả giao diện mục tiêu theo hành trình khách, lễ tân, quản trị, quy tắc chung, một bảng đơn theo ngày chọn, dịch vụ/thanh toán, câu chữ, responsive, truy cập và checklist nghiệm thu. Các đề xuất được ghi rõ là mục tiêu chưa triển khai, tách khỏi kết quả chạy ứng dụng.
+
+Đã đọc bổ sung các trang danh mục, hồ sơ khách, giá và form tại quầy để đối chiếu phạm vi. Kiểm tra mới nhất trang chủ cổng 8000 trả HTTP 200. Công cụ trình duyệt vẫn báo browser access host unavailable, native pipe báo os error 2, chưa nghiệm thu trực quan desktop/mobile. Chỉ thêm hai tài liệu và cập nhật PROGRESS.md. Kiểm tra danh mục file, liên kết tài liệu và git diff --check, không chạy lại test/build ứng dụng cho lượt viết tài liệu.
+
+Đọc [báo cáo rà soát UX/UI](RA_SOAT_UX_UI.md) và [mô tả UX/UI riêng](MO_TA_UX_UI.md).
+
+### T40 bổ sung · Biểu đồ báo cáo doanh thu (09/12/2026)
+
+Đã bổ sung bốn thẻ tổng doanh thu, thu ròng, tiền hoàn và số hóa đơn; biểu đồ cột doanh thu theo ngày/tháng có thể chọn cột xem chi tiết; biểu đồ tròn cơ cấu tiền phòng, dịch vụ, phí hủy/không đến; bảng chi tiết và dòng tổng đối chiếu. Bộ lọc dùng chung khoảng ngày, cách nhóm và các nút Hôm nay, 7 ngày qua, Tháng này. Kỳ không phát sinh hiển thị 0; biểu đồ có thông báo khi chưa có doanh thu. Bảng và biểu đồ cuộn ngang trong khối trên màn hình hẹp. Không thêm thư viện hoặc thay đổi database.
+
+Doanh thu nhóm theo ngày lập hóa đơn; dòng tiền nhóm theo ngày giao dịch thành công, thu ròng trừ tiền hoàn. Các mốc nhóm dùng giờ Việt Nam, tháng đầu/cuối chỉ tính ngày trong khoảng lọc. Số hóa đơn được đếm riêng để tránh nhân số khi có nhiều dòng hóa đơn. Kiểm thử bổ sung kiểm tra biên UTC/Việt Nam, kỳ rỗng, nhóm ngày/tháng, tiền cọc khác tháng hóa đơn, hoàn tiền và bộ lọc sai.
+
+File thay đổi trong task: `app/Http/Controllers/BaoCaoDoanhThuController.php`, `resources/js/pages/QuanTri/BaoCao/DoanhThu.jsx`, `resources/css/bao-cao.css` (mới), `tests/Feature/BaoCaoTest.php`, `docs/PROGRESS.md`. Mở bằng tài khoản quản trị tại `/quan-tri/bao-cao/doanh-thu` qua mục Báo cáo. Toàn bộ `php artisan test --compact` đạt **126 test / 2290 assertions**; test riêng BaoCaoTest đạt **4 test / 169 assertions**; `npm.cmd run build`, Pint theo file và `git diff --check` đạt.
+
+Trạng thái: đã triển khai và kiểm thử dữ liệu/build; nghiệm thu trực quan desktop/mobile còn mở. Lần thử công cụ trình duyệt hiện tại vẫn báo browser access host unavailable và native pipe os error 2, nên chưa xác nhận tương tác/bố cục trên trình duyệt thực tế.
+
+### T24A điều chỉnh · Danh sách theo công việc và lọc ngày tùy chọn (09/12/2026)
+
+Theo yêu cầu mới, bỏ giới hạn mặc định vào ngày tạo hôm nay. Mặc định Đang xử lý lấy đơn chờ xử lý, đã xác nhận và đang lưu trú của mọi ngày. Thêm Tất cả, Đến hôm nay và Yêu cầu đổi/hủy; chuyển lựa chọn sẽ đặt lại bộ lọc. Đến hôm nay chỉ lấy đơn đã xác nhận/đang lưu trú có phòng đến hôm nay theo Việt Nam, chưa nhận và còn đêm giữ chỗ. Yêu cầu đổi/hủy lấy đơn có yêu cầu đang chờ, kể cả đơn đã kết thúc. Chọn trạng thái cụ thể từ Đang xử lý chuyển sang Tất cả rồi áp dụng trạng thái đã chọn.
+
+Bộ lọc ngày tùy chọn gồm loại Ngày đặt đơn/Ngày nhận phòng, Từ ngày và Đến ngày. Chỉ nhập Từ ngày lọc đúng một ngày, thêm Đến ngày lọc khoảng; bỏ trống không giới hạn ngày. Ngày tạo dùng ranh giới UTC tương ứng ngày Việt Nam. Tra đúng toàn bộ mã đơn bỏ qua điều kiện khác, về trang đầu và có thông báo phạm vi. Tìm tên/số/một phần mã vẫn kết hợp bộ lọc. Xóa bộ lọc xem Tất cả. Giữ một bảng, mới nhất trước, phân trang 20; bổ sung ngày tạo cạnh giờ tạo, mô tả điều kiện áp dụng và lối xóa bộ lọc khi rỗng. Giữ URL ngày cũ hoạt động, không sửa database hoặc trạng thái đơn.
+
+File thay đổi trong lượt này: `app/Http/Controllers/QuanLyDonDatPhongController.php`, `resources/js/pages/LeTan/DonDatPhong/DanhSach.jsx`, `tests/Feature/QuanLyDonDatPhongTest.php`, `docs/MO_TA_UX_UI.md` (mục 4.3), `docs/tasks/T24A.md`, `docs/PROGRESS.md`. Mở `/le-tan/don-dat-phong` bằng tài khoản lễ tân hoặc quản trị; chọn Đang xử lý để bỏ điều kiện ngày của URL cũ.
+
+Kiểm tra: test riêng đạt **3 test / 317 assertions**, toàn bộ `php artisan test --compact` đạt **128 test / 2452 assertions**; `npm.cmd run build`, Pint theo hai file PHP và `git diff --check` đạt. Ca kiểm tra gồm đơn cũ đang xử lý, các trạng thái kết thúc, phòng đã nhận/phòng đã hủy, đơn nhiều phòng không lặp, yêu cầu chờ trên đơn kết thúc, tra mã bất chấp bộ lọc, biên ngày Việt Nam, một ngày/khoảng ngày, phân trang và dữ liệu sai. Không thay đổi dữ liệu làm việc.
+
+Trạng thái nghiệm thu UI: **Đang làm**. Đã thử lại công cụ nhưng browser access host unavailable và native pipe os error 2; chưa kiểm tra trực quan desktop/mobile cho các trạng thái có dữ liệu, rỗng và lỗi. Logic HTTP và build đã kiểm thử như trên.
+
+### T29 bổ sung · Nhận phòng sớm trong ngày, miễn phí (09/12/2026)
+
+Theo yêu cầu, lễ tân/quản trị được xác nhận nhận sớm trước giờ chuẩn trong đúng ngày nhận. Phòng phải được xếp đủ toàn kỳ, sạch, hoạt động, không có lịch bảo trì/trùng khách và khách trước đã trả hoặc chuyển sang phòng khác. Dùng chung điều kiện cho màn hình và thao tác máy chủ; POST kiểm tra lại trong giao dịch khóa loại/đơn/chi tiết/phòng. Kiểm tra khách trước đang ở cả khi hai lịch đêm không trùng nhau, dùng phòng của đêm gần nhất đến hôm nay để không chặn nhầm phòng đã chuyển đi.
+
+Giao diện hiển thị giờ chuẩn, giờ kiểm tra theo Việt Nam, lý do cụ thể nếu bị chặn và nút Cho nhận phòng sớm khi đủ điều kiện. Xác nhận nêu rõ miễn phí 0 đ, giữ nguyên giá và ngày trả. Trước ngày đặt hoặc từ giờ trả dự kiến trở đi vẫn bị chặn; đến giờ chuẩn dùng nhận phòng bình thường. Giờ nhận thực tế lưu UTC và hiển thị Việt Nam. Nhật ký nhận phòng giữ người xác nhận, thêm cờ nhận sớm, phí 0 đ và giờ chuẩn. Gửi lặp không thay giờ hoặc thêm nhật ký. Không thêm bảng/cột, giao dịch thu hay phí phát sinh.
+
+File sửa: `app/Services/NhanPhongTaiQuay.php`, `app/Http/Controllers/NhanPhongController.php`, `resources/js/pages/LeTan/DonDatPhong/NhanPhong.jsx`, `tests/Feature/XuLyYeuCauTest.php`, `docs/tasks/T29.md`, `docs/MO_TA_UX_UI.md` (mục 4.6), `docs/PROGRESS.md`. Vào Đơn đặt phòng → Xem đơn → Xếp/nhận phòng. Trong đúng ngày nhận, trước giờ chuẩn, phòng đủ điều kiện sẽ hiện nút Cho nhận phòng sớm.
+
+Kiểm tra: toàn bộ `php artisan test --compact` đạt **130 test / 2594 assertions**, `npm.cmd run build`, Pint theo ba file PHP và `git diff --check` đạt. Test mới qua HTTP gồm cả hai vai trò, khách bị chặn, cần xác nhận riêng, miễn phí/giữ nguyên giá, giờ UTC/hiển thị Việt Nam, người xác nhận, gửi lặp, trước ngày/hết kỳ, khách trước chưa trả/đã chuyển, bẩn/bảo trì/ngừng hoạt động, đơn đã hủy và nhận bình thường tại 14:00. Không chỉnh dữ liệu làm việc.
+
+Trạng thái phần bổ sung: đã triển khai, kiểm thử HTTP và build; nghiệm thu UI **Đang làm**. Đã thử lại công cụ nhưng browser access host unavailable và native pipe os error 2, nên chưa kiểm tra trực quan các trạng thái trên desktop/mobile.
+
+### T29 sửa nút xác nhận nhận phòng (09/12/2026)
+
+Sau khi người dùng bấm OK, nút không gửi yêu cầu do gọi nối tiếp `.post()` từ `useForm.transform()`, trong khi phiên bản Inertia đang dùng trả về `undefined` từ transform. Sửa hai nút nhận sớm và nhận bình thường thành hai lệnh transform rồi post riêng. File sửa: `resources/js/pages/LeTan/DonDatPhong/NhanPhong.jsx` và `docs/PROGRESS.md`. `npm.cmd run build` đạt; `php artisan test --filter=early_ --compact` đạt 4 test / 189 assertions (kiểm tra HTTP, không thay thế kiểm thử nhấp chuột). Chưa kiểm tra trực quan/nhấp chuột vì browser access host unavailable và native pipe os error 2; nghiệm thu UI vẫn mở.
+
+### Báo hỏng · Đang làm (09/12/2026)
+
+Đã sửa danh sách báo hỏng của quản trị hiển thị số phòng thực tế thay vì ID, tại `app/Http/Controllers/DonPhongController.php` và `resources/js/pages/LeTan/DonPhong/DanhSach.jsx`. Build Vite và Pint theo controller đạt. Các phần liên kết báo hỏng với lịch bảo trì, trạng thái xử lý, danh sách của lễ tân, số lượng cần xử lý và kiểm thử tương ứng chưa hoàn thành.
+
+### T05 · Khôi phục mật khẩu bằng OTP (10/12/2026)
+
+Đã triển khai nhập email, xác minh OTP và đổi mật khẩu trong phiên đã xác minh. Mã sáu chữ số dùng một lần, hết hạn sau 10 phút, khóa sau năm lần sai và gửi lại sau 60 giây. Dùng lại bảng ma_dat_lai_mat_khau. Đã cập nhật controller, service, notification, request, route, cấu hình mail, form React, README và kiểm thử HoSoMatKhauTest. Bốn test/85 assertions đạt, build Vite đạt và Mailpit nhận đúng thư thử qua SMTP local. Chưa kiểm tra gửi ra Gmail vì máy chưa có thông tin SMTP của tài khoản gửi.
+
+Gửi OTP qua Gmail thật · Đã xác thực với `smtp.gmail.com:587` qua STARTTLS bằng cấu hình trong `.env` cục bộ. Khi gọi `KhoiPhucMatKhau::gui()`, Laravel nhận sự kiện `MessageSent` cho đúng địa chỉ nhận sau khi Gmail tiếp nhận thư OTP. Chờ người dùng xác nhận thư xuất hiện trong hộp thư và nhập mã trên web.
+
+### Duyệt và hủy đơn tại quầy
+
+Đơn online chờ nhân viên xác nhận sau khi chọn trả tại khách sạn hoặc khi cổng ghi nhận cọc đúng hạn. Đơn tại quầy xác nhận khi lập. Lễ tân và quản trị viên mở chi tiết đơn để xác nhận, từ chối hoặc hủy trước khi nhận phòng. Thao tác hủy lưu lý do, người xử lý, trả tồn theo đêm và xác định phí theo bên đề nghị. Khoản hoàn từ cọc qua cổng được ghi chờ đối soát.
+
+Đã bổ sung giá trị ENUM bằng `database/bo_sung_cho_xac_nhan.sql` trên MySQL làm việc và kiểm thử, đồng bộ SQL khởi tạo. Thay đổi liên quan đến dịch vụ tạo phiếu, giữ chỗ, cọc VNPAY, hủy, sổ thu, controller và trang đơn của nhân viên/khách. Chạy `php artisan test --compact` đạt 132 test với 2.642 kiểm chứng. Build Vite đạt. Chrome mở form hủy đơn, đổi bên đề nghị và hiển thị trường lý do ở chiều rộng 1440 và 390 px. Thanh toán và hoàn tiền qua cổng được kiểm thử bằng dữ liệu thử nghiệm.
+
+### Tạo đơn tại quầy từ danh sách đơn
+
+Khi vào trang tạo đơn chưa chọn khách, DatPhongTaiQuayController chuyển đến danh sách chọn khách. KhachTaiQuayController và hai trang LeTan/KhachHang/DanhSach, TaoMoi giữ ngữ cảnh chọn khách khi tìm kiếm và tạo hồ sơ. Chọn khách hoặc tạo khách vãng lai từ luồng này sẽ mở form đặt phòng cho đúng hồ sơ. Đã build Vite và chạy DatPhongTaiQuayTest (2 test, 98 assertions). Chrome ở 1440 px và 390 px đã kiểm tra bấm nút từ danh sách đơn, tìm kiếm trống kết quả, lỗi form tạo khách và chọn khách để mở form đặt phòng.
+
+### Hoàn thiện sau rà soát nghiệp vụ và giao diện · 11/12/2026
+
+- **Đặt phòng và lưu trú.** Khách rút được đơn online chờ xác nhận khi chưa từng thu tiền. Danh sách nhắc lễ tân khi đơn chờ quá 30 phút. Với đơn nhiều phòng, có thể xử lý hủy hoặc không đến riêng phòng đủ điều kiện, giữ đúng đêm và phí của các phòng khác. Khách và nhân viên thấy đúng phạm vi được gửi hoặc duyệt. Xếp phòng giữ nguyên tên khách nhiều dòng. Chuyển phòng kiểm tra cả khách trước chưa trả phòng. Trang chi tiết và bảng khách đi lấy đúng số phòng sau khi chuyển.
+- **Sổ thu và hoàn tiền.** Hóa đơn đã lập chỉ cho thu phần còn thiếu. Sổ thu đề xuất số tiền, kiểm tra lại ở máy chủ và chặn ghi trùng. Khi xử lý hủy hoặc không đến, tiền dư từ cọc qua cổng được liên kết với giao dịch gốc và chờ đối soát. Có thể lập bổ sung đề nghị cho quyết định cũ hoặc lần đối soát thất bại. Chỉ quyết định có xác nhận và chứng từ thực hoàn mới ghi nhận tiền hoàn thành công.
+- **Các trang vận hành.** Tổng quan lễ tân dẫn tới đơn chờ duyệt, phòng chờ nhận và chờ trả. Trang báo hỏng hiện số phòng, tiến độ xử lý và lịch bảo trì liên quan. Quản trị lập một lịch cho mỗi báo hỏng. Lễ tân theo dõi sự cố mình gửi và cập nhật phần việc dọn phòng được giao. Màn hình OTP đếm ngược theo thời gian phía máy chủ. Đã làm rõ cách tính công suất, giảm nội dung và liên kết sổ thu trùng.
+- **File chính.** Các dịch vụ XuLyHuyDon, GuiYeuCauDoiHuy, NhanPhongTaiQuay, ChuyenPhongLuuTru, SoThuTaiQuay, QuanLyPhong cùng các controller và trang React tương ứng trong LeTan, NguoiDung, TaiKhoan và QuanTri. Route trong routes/web.php, thời gian nhắc trong config/khach_san.php. Quy tắc xác nhận đơn đã cập nhật tại PROJECT_SPEC.md.
+- **Kiểm tra.** `php artisan test --compact --colors=never` trên MySQL thử nghiệm đạt 139 test, 2.765 kiểm chứng. `npm.cmd run build` thành công. Chrome kiểm tra 8 trang nhân viên ở 1440 px và 390 px, thao tác xếp phòng với tên khách nhiều dòng và thời gian chờ gửi lại OTP. Các ca cọc và hoàn tiền dùng dữ liệu thử nghiệm. Chưa thực hiện giao dịch VNPAY hoặc gửi thư Gmail thật trong lượt này.
+
+### Căn hàng giá và nút xem chi tiết trên trang phòng nghỉ
+
+Đã chỉnh `resources/js/pages/NguoiDung/LoaiPhong/DanhSach.jsx` để hàng giá và nút Xem chi tiết nằm ở cuối từng thẻ, kể cả loại phòng thiếu tiện nghi. Build Vite đạt. Hai kiểm thử PhongCongKhaiTest và TimPhongTest đạt với 133 kiểm chứng. Đã đo vị trí trên Chrome ở 1440, 820 và 390 px cho cả danh mục và kết quả lọc ngày, kiểm tra liên kết mở đúng phòng và giữ bộ lọc.
+
+### Chân trang khách hàng
+
+Đã gỡ chú thích ảnh minh họa trong ChanTrang.jsx và CSS tương ứng trong trang-chu.css. Build Vite đạt. Chrome đã kiểm tra trang chủ và danh mục phòng ở 1440 px và 390 px.
+
+### Gửi email ngay sau khi xác nhận đơn
+EmailDatPhong.php gửi riêng thông báo vừa ghi sau khi giao dịch MySQL hoàn tất. Lệnh dat-phong:gui-email tiếp tục xử lý thư tồn và thử lại thư lỗi. Hai ca email trong XuLyYeuCauTest đạt với 11 kiểm chứng, gồm giao dịch bị hủy, gửi sau khi lưu, tránh gửi trùng và thử lại khi lỗi. Đơn 11 đang chờ gửi tại thời điểm kiểm tra. Kiểm thử dùng mail giả lập.
+
+### Quản lý tài khoản · 13/12/2026
+
+Trang /quan-tri/tai-khoan cho quản trị viên tìm theo tên/email, lọc ba vai trò và trạng thái, mở hồ sơ khách, tạo/sửa nhân sự, khóa và mở khóa có xác nhận và nhật ký. Đường dẫn danh sách cũ chuyển tới trang mới. Cập nhật routes/web.php, NhanVienController, KhuVucController, QuanLyNhanVien, NhanVienLayout, ThaoTac, nhatKy.js, các trang QuanTri/TrangChu, QuanTri/NhanVien và NhanVienTest. Kiểm thử NhanVien đạt 5 ca với 75 kiểm chứng. Build Vite đạt. Chrome trên MySQL thử nghiệm ở 1440 và 390 px đã kiểm tra tìm khách, hủy hộp xác nhận, khóa và mở khóa qua menu ba chấm.
+
+### Hộp xác nhận thao tác dùng chung
+XacNhanThaoTac.jsx dùng giao diện dialog của hệ thống tại các trang tài khoản, rút đơn, xử lý hủy/không đến và nhận/trả phòng. Các nút dùng tên hành động và hỗ trợ quay lại bằng Escape. Build Vite đạt. Chrome đã thử quay lại và xác nhận khóa/mở tài khoản trên dữ liệu thử ở 1440 và 390 px.
+
+### Luồng dọn phòng, báo hỏng và bảo trì · 13/12/2026
+
+Đã triển khai theo ví dụ phòng 201. Lễ tân tiếp nhận việc chưa giao, theo dõi vệ sinh và xác nhận phòng sạch. Quản trị phân công lễ tân, xử lý báo hỏng nhẹ có kết quả hoặc lập lịch sửa chữa. Báo hỏng có mức độ, sự cố ảnh hưởng sử dụng chưa xử lý chặn nhận khách và xác nhận sạch. Quản trị dùng nút bắt đầu, hủy lịch chờ và xác nhận hoàn tất. Lịch đang sửa chỉ được gia hạn/cập nhật hoặc hoàn tất. Hoàn tất lưu thời điểm thực tế, người xử lý trong nhật ký, chuyển phòng cần dọn và tạo hoặc dùng lại việc dọn đang mở.
+
+Các file liên quan gồm DonPhongController, PhongController, BaoTriRequest, QuanLyPhong, LichBaoTri, SuCoPhong, TonPhong, NhanPhongTaiQuay, GiaHanLuuTru, BaoCaoCongSuat, BangLeTanController, routes/web.php, các trang LeTan/DonPhong/DanhSach và QuanTri/Phong/BaoTri, BieuMau cùng nhatKy.js. PROJECT_SPEC và DATABASE_DESIGN đã đồng bộ quy tắc. Dùng bảng hiện có và nhật ký, không cần đổi cấu trúc MySQL.
+
+Ngày kết thúc dự kiến vẫn dùng để tính lịch tương lai. Khi lịch mở đã đến hạn mà chưa hoàn tất, hệ thống tiếp tục khóa bán cả phần tương lai, hiển thị quá hạn và yêu cầu quản trị xử lý. Các đêm đã xếp phòng và khách đang ở được kiểm tra trước khi lưu lịch. Lịch đã đóng chỉ để xem, sự cố mới lập lịch mới. Dữ liệu hoàn tất cũ thiếu thời điểm thực tế dùng khoảng ngày đã lưu.
+
+Đã chạy php artisan test --compact trên MySQL thử nghiệm, đạt 141 ca với 2.812 kiểm chứng. npm.cmd run build đạt. Chrome thử ở 1440 và 390 px, quay lại hộp xác nhận và chạy luồng lập lịch, bắt đầu, hoàn tất, lễ tân tiếp nhận, bắt đầu theo dõi và xác nhận sạch. Các ca tự động kiểm tra quyền, lịch quá hạn, sự cố chưa xử lý, chặn hoàn tất sai trình tự và lịch ảnh hưởng đơn.
+
+### Giữ ngữ cảnh khi đặt từ chi tiết loại phòng
+Trang NguoiDung/LoaiPhong/ChiTiet.jsx cho chọn ngày, số phòng và khách mỗi phòng, kiểm tra giá/tồn trước khi tiếp tục đặt đúng loại đang xem. Sửa điều kiện sau khi báo giá sẽ ẩn nút tiếp tục cho đến khi khớp kết quả kiểm tra. NguoiDung/DatPhong/TaoMoi.jsx hiển thị loại đã chọn dưới dạng thông tin với nút Đổi loại phòng, giữ tính năng nhiều phòng và giao diện chọn loại của quầy. Build Vite đạt. 14 ca PhongCongKhaiTest, TimPhongTest, DatPhongOnlineTest và DatPhongTaiQuayTest đạt với 555 kiểm chứng. Chrome trên dữ liệu thử ở 1440 và 390 px đã thử chọn ngày/khách tại chi tiết, xem giá, giữ ngày và loại khi chuyển sang đặt phòng, ẩn báo giá cũ khi sửa điều kiện và đổi loại phòng rõ ràng.
+
+### Áp dụng biểu trưng An Nhiên
+
+Dùng ảnh biểu trưng do người dùng cung cấp trong ThuongHieu.jsx, chỉnh kích thước bằng trang-chu.css. Thành phần được dùng ở trang khách, đăng nhập và khu vực nhân viên. Build Vite thành công. Chrome kiểm tra trang chủ, phòng và đăng nhập ở 1440 và 390 px, ảnh tải thành công và không tràn ngang. Khu vực nhân viên dùng cùng thành phần, chưa kiểm tra trực tiếp sau thay đổi.
+
+### Email chúc mừng nâng hạng VIP
+
+Đạt kiểm thử tự động. TichLuyThanhVien cập nhật hạng trong transaction, khóa hồ sơ khách và ghi yêu cầu email khi chuyển THUONG sang VIP. EmailDatPhong dùng chung cơ chế lưu thư chờ, gửi sau commit, khóa gửi và thử lại qua lệnh dat-phong:gui-email. Ưu tiên email tài khoản, khách vãng lai dùng email hồ sơ, thiếu email hợp lệ được ghi nhật ký bỏ qua. ThongBaoLenHang.php và emails/len-hang.blade.php chứa tên, số đêm, hạng và phần trăm giảm tại thời điểm nâng hạng.
+
+File thay đổi gồm app/Services/TichLuyThanhVien.php, app/Services/EmailDatPhong.php, app/Mail/ThongBaoLenHang.php, resources/views/emails/len-hang.blade.php, tests/Feature/T35T38Test.php và docs/PROGRESS.md. Chạy php artisan test --compact đạt 144 ca với 2.825 kiểm chứng. Sau khi tăng kiểm chứng rollback, nhóm T35T38Test đạt 12 ca với 195 kiểm chứng. Pint đã định dạng file test. Các ca mới kiểm tra dưới ngưỡng, vừa đủ ngưỡng, không gửi trùng khi tính lại, email tài khoản và hồ sơ, mức giảm cấu hình, lỗi gửi rồi thử lại, rollback và thiếu email. Dùng Mail fake/mock và mailer array trong cơ sở dữ liệu thử riêng. Chưa xác minh thư VIP tới hộp Gmail thật. SMTP có thể tiếp nhận thư trước khi kết nối báo lỗi hoặc trước khi ứng dụng ghi dấu đã gửi, nên trường hợp gián đoạn này vẫn có khả năng gửi lặp khi thử lại.
+
+### Giao diện email khách hàng
+
+Thêm mẫu HTML cho email xác nhận/hủy đặt phòng và email nâng hạng VIP, giữ bản văn bản cho ứng dụng email hỗ trợ văn bản. Thư đặt phòng có nút đến chi tiết đơn hoặc nhận phiếu tại quầy theo đường dẫn hiện có. File thay đổi gồm app/Mail/ThongBaoDatPhong.php, app/Mail/ThongBaoLenHang.php, resources/views/emails/dat-phong-html.blade.php, resources/views/emails/len-hang-html.blade.php, tests/Feature/T35T38Test.php và docs/PROGRESS.md. Kiểm tra php artisan test --compact --filter=T35T38Test đạt 13 ca, 200 kiểm chứng, gồm trạng thái xác nhận/hủy, nút và giá. Chưa kiểm tra giao diện trong Gmail thực tế.
+
+### Sửa thông báo họ tên khách đặt phòng
+
+Bổ sung tên tiếng Việt cho các trường lồng nhau trong lang/vi/validation.php, xóa lỗi họ tên tương ứng khi nhập lại trong resources/js/pages/NguoiDung/DatPhong/TaoMoi.jsx. Bổ sung kiểm tra thông báo qua luồng đặt phòng trong tests/Feature/DatPhongOnlineTest.php. npm.cmd run build thành công, php artisan test --compact --filter=DatPhongOnlineTest đạt 11 ca và 326 kiểm chứng. Chưa kiểm tra trực tiếp trên trình duyệt.
+
+### Giao diện theo mẫu An Nhiên
+
+Cập nhật trang chủ, danh sách và chi tiết loại phòng, đầu hiệu và chân trang, các layout công khai, tài khoản và nhân viên, bảng lễ tân và stylesheet trang-chu.css. Ảnh courtyard.webp, veranda.webp và an-nhien-brand.webp lấy từ bộ mẫu. Thanh tìm kiếm dùng GET /phong với các tham số hiện có. Danh sách khách đến và khách đi trình bày theo từng phòng, giữ liên kết đến đơn và thao tác xem phòng.
+
+Đã chạy npm.cmd run build và php artisan test --compact (146 ca, 2.833 kiểm chứng). Trên Edge đã thử đổi ảnh, gửi tìm kiếm từ trang chủ, mở chi tiết phòng, đăng nhập, mở menu di động và bảng phòng. Đã mở 15 trang từ menu quản trị ở chiều rộng 390 và 1440 px, không ghi nhận lỗi JavaScript hoặc tràn ngang toàn trang. Chưa thao tác trực tiếp mọi biểu mẫu nghiệp vụ.
+
+### Đối chiếu trang chủ với mẫu An Nhiên
+
+Đã đối chiếu bản mẫu và trang Laravel trên Edge ở 390 px và 1440 px. Cập nhật TrangChu.jsx, TimPhongTrangChu.jsx, BieuTuongTrangChu.jsx và trang-chu-mau.css cùng hai ảnh deluxe.webp và an-nhien-logo.webp. Menu, ba ảnh bìa, thanh tìm phòng, thẻ loại phòng và mục trải nghiệm dùng bố cục của mẫu. Tra cứu đơn dẫn vào chức năng hiện có theo quyền. Trang chủ giới thiệu tối đa ba loại phòng và dùng ảnh Deluxe của mẫu khi danh mục Deluxe thiếu ảnh.
+
+Build Vite thành công. ExampleTest đạt 4 ca với 56 kiểm chứng. Đã thử menu trên điện thoại, chuyển slide, mở và đóng thư viện ảnh, chọn hai phòng và kiểm tra số phòng trong URL kết quả ở cả hai kích thước.
+
+### Điều chỉnh font chữ
+
+Thống nhất font chữ trang chủ với hệ chữ dùng chung, tăng khoảng cách dòng tiêu đề và bỏ khoảng cách chữ âm ở tiêu đề lớn để hiển thị dấu tiếng Việt rõ hơn. Font dự phòng cho tiêu đề dùng Times New Roman. Build Vite thành công, đã xem trang chủ ở 390 px và 1440 px, mở 15 trang nội bộ để kiểm tra tràn ngang và lỗi JavaScript. Chưa kiểm tra riêng từng trạng thái dữ liệu của mọi trang.
+
+### Đồng bộ điều hướng giao diện khách
+
+Đang làm. Dùng chung đầu trang và chân trang theo mẫu cho trang chủ, các trang công khai, hồ sơ và đăng nhập. Thêm điều hướng hồ sơ, lịch sử đặt phòng và đăng xuất trong hồ sơ. Chỉnh kiểu chữ và khung nội dung trang công khai. Đã chạy npm.cmd run build, ExampleTest đạt 4 ca. Trên Edge đã mở sáu trang công khai ở 390 và 1440 px, thử menu và không thấy lỗi JavaScript hay tràn ngang. Đã mở 15 trang từ menu quản trị. Chưa xác minh từng trạng thái tài khoản khách và chưa thiết kế lại toàn bộ nội dung từng trang nội bộ theo mẫu.
+
+### Đồng bộ giao diện khách hàng
+
+Cập nhật trang-chu.css, CongKhaiLayout, TaiKhoanLayout và các trang hồ sơ, loại phòng, lịch sử đặt phòng. Giao diện dùng cùng kiểu khung, nút, biểu mẫu và màu của An Nhiên. Trang chi tiết có khu vực chọn phòng cố định trên màn hình lớn, tiện nghi được trình bày thành nhãn. Lịch sử hiển thị hai cột trên màn hình lớn và một cột trên điện thoại. Đã giữ các biểu mẫu và route nghiệp vụ.
+
+npm.cmd run build thành công. DatPhongOnlineTest đạt 11 ca với 326 kiểm chứng. Kiểm tra trình duyệt trên màn hình 390 px và 1440 px cho trang công khai, đăng nhập, hồ sơ, lịch sử và trang nhập đặt phòng, không phát hiện lỗi JavaScript hoặc tràn ngang toàn trang. Đã thử tìm phòng, đổi ảnh và lựa chọn số phòng. Chưa kiểm tra trực quan từng trạng thái đổi hủy, OTP và thanh toán thực tế.
+
+### Đưa đăng xuất lên đầu trang
+
+Thêm menu tài khoản trên đầu trang với liên kết hồ sơ hoặc khu vực làm việc, lịch sử đặt phòng của khách và thao tác đăng xuất. Bỏ nút đăng xuất ở chân trang. Đã chạy npm.cmd run build và thử mở menu, đóng bằng Escape, đăng xuất bằng tài khoản khách trên Edge ở 390 px và 1440 px.
+
+### Thông tin liên hệ ở chân trang
+
+Cập nhật ChanTrang.jsx, thay các liên kết điều hướng ở chân trang bằng email, điện thoại, Facebook và Zalo do người dùng cung cấp. Đã build Vite thành công, kiểm tra địa chỉ liên kết và tràn ngang ở kích thước 390 px và 1440 px.
+
+### Tinh chỉnh đầu trang An Nhiên
+
+Tham khảo cách Aman và Four Seasons làm nổi bật thao tác đặt phòng. Đầu trang dùng nền ngà, điều hướng chữ và gạch vàng ở mục hiện tại. Nút Tìm phòng chuyển đến biểu mẫu chọn ngày trên trang chủ. Trên điện thoại, menu và tài khoản dùng nút biểu tượng có tên truy cập. Tệp sửa gồm DauTrang.jsx, TimPhongTrangChu.jsx, trang-chu-mau.css và PROGRESS.md.
+
+Vite build thành công. ExampleTest và PhongCongKhaiTest đạt 5 ca với 95 kiểm chứng. Kiểm tra trên Edge từ 320 đến 1440 px, gồm menu thu gọn, đóng bằng Escape, mục Phòng nghỉ, liên kết Trải nghiệm và nút Tìm phòng. Đã kiểm tra menu tài khoản khách và quản trị viên sau khi đăng nhập.
+
+### Thiết kế lại khu vực quản trị
+
+Áp dụng bố cục theo mẫu với sidebar xanh, menu theo nhóm, mục đang mở nổi bật và nút đăng xuất trên thanh đầu trang. Trang tổng quan hiển thị phòng vật lý đang hoạt động, đêm phòng từ đơn tạo hôm nay đã xác nhận, thực thu sau hoàn tiền, liên kết thao tác nhanh và hoạt động gần đây. Ngày báo cáo tính theo giờ Việt Nam. Các trang quản trị dùng chung kiểu bảng, biểu mẫu và vùng thông báo. Bộ lọc doanh thu hiển thị lỗi cạnh trường ngày khi chọn khoảng ngày không hợp lệ.
+
+Tệp thay đổi gồm NhanVienLayout.jsx, QuanTri/TrangChu.jsx, QuanTri/BaoCao/DoanhThu.jsx, quan-tri.css, BieuTuongTrangChu.jsx, nhatKy.js, KhuVucController.php, BaoCaoTest.php và PROGRESS.md. Build Vite, Pint theo tệp và toàn bộ 147 ca kiểm thử Laravel đạt với 2.859 kiểm chứng. Đã mở 16 trang từ sidebar trên Edge ở 390 và 1440 px, kiểm tra tổng quan ở 320 px, bộ lọc tài khoản không có kết quả, khoảng ngày sai, liên kết báo cáo, đăng xuất và quyền lễ tân. Chưa thao tác qua mọi biểu mẫu quản trị trong trình duyệt.
+
+### Hiệu ứng tải An Nhiên
+
+Thay thanh tiến trình mặc định của Inertia bằng thẻ giữa màn hình có biểu trưng, vòng xoay màu vàng và chữ Đang tải. Thẻ xuất hiện sau 180 ms với tác vụ có báo tiến trình, tự ẩn khi hoàn tất hoặc hủy và hỗ trợ chế độ giảm chuyển động. Tệp sửa gồm app.jsx, DangTai.jsx, dang-tai.css và PROGRESS.md.
+
+Build Vite thành công. ExampleTest, PhongCongKhaiTest và PhanQuyenTest đạt 11 ca với 246 kiểm chứng. Edge ở 390 px và 1440 px đã kiểm tra chuyển trang chậm và nhanh, đổi trang khi đang tải, gửi biểu mẫu trả lỗi và chế độ giảm chuyển động.
+
+### Chỉnh chữ chi tiết đặt phòng
+
+Thống nhất font tiêu đề, tách mã đặt phòng cho dễ đọc và hiển thị trạng thái dịch vụ bằng tiếng Việt. Cần kiểm tra build và trình duyệt.
+
+### Tự chuyển ảnh trang chủ
+
+Trang chủ tự chuyển giữa ba ảnh mỗi 6 giây, có nút dừng/bật và giữ nút chuyển thủ công. Người dùng bật giảm chuyển động có thể chủ động bật tự chuyển. Đã build Vite và kiểm tra trên Edge ở 390 và 1440 px, gồm tự chuyển, tạm dừng, chuyển tay và chế độ giảm chuyển động.
+
+### Chế độ sáng và tối
+
+Thêm nút đổi màu trong đầu trang khách, thanh công cụ nội bộ và màn hình hóa đơn. Lần đầu dùng giao diện sáng. Trang đọc lựa chọn của trình duyệt trước khi nạp giao diện và đồng bộ khi đổi màu ở tab khác.
+
+Các file giao diện gồm `DoiCheDoMau.jsx`, `BieuTuongTrangChu.jsx`, `DauTrang.jsx`, `NhanVienLayout.jsx`, `HoaDon/ChiTiet.jsx`, `app.jsx`, `app.blade.php` và `che-do-mau.css`.
+
+Đã chạy `npm run build` và `php artisan test --filter="ExampleTest|PhongCongKhaiTest|PhanQuyenTest"` (11 ca, 246 kiểm chứng). Đã kiểm tra bằng Edge việc đổi màu bằng bàn phím, giữ lựa chọn qua Inertia và tải lại, đồng bộ hai tab, trang chủ ở 320/390/1440 px, bảng quản trị ở 390/1440 px, biểu mẫu đăng nhập báo lỗi, danh sách đơn, biểu đồ doanh thu, menu thao tác và danh sách tài khoản trống. Các màn hình nội bộ trong lượt kiểm tra trình duyệt dùng tài khoản quản trị.
+
+### Nút Tìm phòng trên thanh điều hướng
+
+Cập nhật `DauTrang.jsx`, `trang-chu-mau.css` và `che-do-mau.css`. Nút có biểu tượng tìm kiếm, dáng bo tròn và màu riêng cho giao diện sáng/tối. Đã build Vite và kiểm tra trên Edge từ 320 đến 1440 px, gồm trạng thái rê chuột và dùng Enter từ danh sách phòng về khung tìm phòng.
+
+### Tinh gọn nhật ký quản trị
+
+Trang nhật ký, bộ lọc và hoạt động gần đây dùng chung truy vấn trong NhatKyThaoTac, NhatKyController và KhuVucController. DonPhongController và DanhGiaController lưu trạng thái dọn phòng, đánh giá và phản hồi ở bản ghi nghiệp vụ. EmailDatPhong giữ dòng chờ để gửi lại, giải phóng dòng chờ sau khi gửi thành công và ghi tối đa một lỗi vận chuyển cho mỗi thư. Các dấu đã xử lý của phiên bản cũ vẫn có hiệu lực. Lịch sử hiện có không được dọn hàng loạt.
+
+Đổi nút Xóa bộ lọc trong QuanTri/NhatKy/DanhSach.jsx, thêm biểu tượng trong BieuTuongTrangChu.jsx, bổ sung nhãn nghiệp vụ trong nhatKy.js và cập nhật EMAIL_DEMO.md. Bổ sung hoặc cập nhật ca kiểm thử trong NhatKyTest, DatPhongTaiQuayTest, T35T38Test và XuLyYeuCauTest. Build Vite đạt. Chạy toàn bộ php artisan test trên MySQL test đạt 148 ca, 2866 kiểm chứng. Kiểm tra Edge ở 1440 px sáng và 390 px tối với dữ liệu thật, kết quả tìm kiếm trống và đặt lại bộ lọc bằng bàn phím.
+
+Danh sách, bộ lọc và tổng quan quản trị dùng danh mục sự kiện vận hành trong NhatKyThaoTac. Danh mục bao gồm quyết định về đơn, nhận trả phòng, thu và hoàn tiền, phòng có thể bán, chính sách giá và quyền truy cập. TaiKhoanController, HoSoController, KhachTaiQuayController, KhoiPhucMatKhau, QuanLyNhanVien và VnPaySandbox đã bỏ các lần ghi nhật ký cho thao tác cá nhân hoặc bước khởi tạo giao dịch. Dữ liệu phục vụ gửi lại email và chốt phí vẫn được lưu cho nghiệp vụ. Nhãn tiếng Việt được bổ sung trong nhatKy.js. Không xóa lịch sử cũ.
+
+NhatKyTest và PhanQuyenTest kiểm tra cả việc ngừng ghi hồ sơ cá nhân và lọc sự kiện khỏi nhật ký, lựa chọn bộ lọc và tổng quan. Chạy php artisan test trên MySQL test đạt 148 ca với 2872 kiểm chứng. Build Vite thành công. Đã thử danh sách có dữ liệu trên Edge ở 1440 px, trạng thái trống, xóa bộ lọc và lỗi khoảng ngày ở 390 px.
+
+### Nút thao tác quản trị
+
+Quan-tri.css định dạng nút chính, nút phụ, tiêu điểm bàn phím và vùng chạm trên thiết bị cảm ứng. ThaoTac.jsx, thao-tac.css và BieuTuongTrangChu.jsx dùng biểu tượng nét cho menu thao tác. Các trang tài khoản, phòng, loại phòng, khuyến mãi, dịch vụ và nhật ký bổ sung biểu tượng hoặc nút phụ theo thao tác hiện có.
+
+Đã chạy npm run build và php artisan test (148 ca đạt). Kiểm tra trang tài khoản trên Edge ở 1440 và 390 px với hai chế độ sáng, tối. Menu ba chấm mở bằng Enter, đóng bằng Escape và trả tiêu điểm về nút. Đã thử lọc về danh sách trống, xóa bộ lọc và gửi khoảng ngày sai ở trang nhật ký.
+
+Trang tài khoản truyền trạng thái cảnh báo vào ThaoTac.jsx cho thao tác khóa. Điều chỉnh che-do-mau.css để màu chữ cảnh báo hiển thị đúng trên nền tối. Đã build Vite, chạy NhanVienTest (4 ca đạt), kiểm tra màu trước và khi rê chuột rồi mở và đóng hộp xác nhận trên Edge ở 1440 px sáng và 390 px tối.
+
+Trong che-do-mau.css, logo dùng tông ngà ở chế độ tối cho đầu trang, chân trang, thanh bên nội bộ và thẻ tải. Đã build Vite và xem ảnh chụp trên Edge của đầu trang, chân trang và thanh bên quản trị, gồm kích thước máy tính và điện thoại.
