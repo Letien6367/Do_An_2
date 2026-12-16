@@ -4,6 +4,9 @@ import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import { tien } from "../../../components/TomTatBaoGia";
 import YeuCauDoiHuy from "./YeuCauDoiHuy";
 
+const loaiGiaoDich = { dat_coc: "Đặt cọc", thanh_toan: "Thanh toán", hoan_tien: "Hoàn tiền" };
+const trangThaiGiaoDich = { cho_xu_ly: "Chờ xử lý", thanh_cong: "Thành công", that_bai: "Thất bại" };
+
 const labels = {
     cho_xu_ly: "Chờ cọc",
     cho_xac_nhan: "Chờ xác nhận", da_xac_nhan: "Đã xác nhận",
@@ -115,7 +118,7 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                     <h2 className="h5">Giao dịch thanh toán</h2>
                     {phieu.thanh_toan.map((item, index) => (
                         <p key={index}>
-                            {item.loai} · {item.trang_thai} ·{" "}
+                            {loaiGiaoDich[item.loai] ?? item.loai} · {trangThaiGiaoDich[item.trang_thai] ?? item.trang_thai} ·{" "}
                             {tien(item.so_tien)}
                         </p>
                     ))}
