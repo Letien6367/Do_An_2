@@ -2,7 +2,7 @@ import { Link } from "@inertiajs/react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import AnhPhong from "../../../components/AnhPhong";
 import PhanTrang from "../../../components/PhanTrang";
-import TomTatBaoGia from "../../../components/TomTatBaoGia";
+import TomTatBaoGia, { tien } from "../../../components/TomTatBaoGia";
 
 export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
     const params = boLoc
@@ -173,24 +173,21 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                         : "Hiện chưa có loại phòng mở bán."}
                 </p>
             ) : (
-                <div className="row g-4">
+                <div className={`row row-cols-1 row-cols-md-2 g-4${loaiPhong.data.length > 4 || loaiPhong.data.length === 3 ? " row-cols-xl-3" : ""}`}>
                     {loaiPhong.data.map((item) => {
                         const room = boLoc ? item.loai_phong : item;
                         return (
-                            <article
-                                className="col-md-6 col-xl-4"
-                                key={room.id}
-                            >
-                                <div className="card home-room-card h-100 border-0 shadow-sm">
+                            <article className="col" key={room.id}>
+                                <div className="card home-room-card h-100">
                                     <AnhPhong
                                         src={room.danh_sach_anh[0]}
                                         alt={room.ten}
                                         className="catalog-photo"
                                         loading="lazy"
                                     />
-                                    <div className="card-body p-4 d-flex flex-column">
+                                    <div className="card-body d-flex flex-column">
                                         <h2 className="h4">{room.ten}</h2>
-                                        <p>
+                                        <p className="mb-2">
                                             Tối đa {room.so_khach_toi_da} khách
                                             / phòng
                                         </p>
@@ -199,25 +196,25 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                                                 {room.tien_nghi.join(" · ")}
                                             </p>
                                         )}
-                                        <p className="mt-auto">
-                                            <strong>
-                                                {Number(
-                                                    room.gia_co_ban,
-                                                ).toLocaleString("vi-VN")}{" "}
-                                                ₫
-                                            </strong>{" "}
-                                            / đêm
-                                        </p>
-                                        {boLoc && (
-                                            <TomTatBaoGia ketQua={item} gon />
-                                        )}
-                                        <Link
-                                            href={`/phong/${room.id}${params ? `?${params}` : ""}`}
-                                            className="btn btn-outline-success align-self-start"
-                                            aria-label={"Xem phòng " + room.ten}
-                                        >
-                                            Xem chi tiết
-                                        </Link>
+                                        <div className="room-card-footer mt-auto">
+                                            {boLoc && (
+                                                <TomTatBaoGia ketQua={item} gon />
+                                            )}
+                                            <div className="room-card-actions">
+                                                <p className="mb-0">
+                                                    {boLoc && <span className="text-secondary small d-block">Giá cơ bản</span>}
+                                                    <strong>{tien(room.gia_co_ban)}</strong>{" "}
+                                                    <span className="text-secondary small">/ đêm</span>
+                                                </p>
+                                                <Link
+                                                    href={`/phong/${room.id}${params ? `?${params}` : ""}`}
+                                                    className="btn btn-outline-success"
+                                                    aria-label={"Xem phòng " + room.ten}
+                                                >
+                                                    Xem chi tiết <span aria-hidden="true">→</span>
+                                                </Link>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </article>

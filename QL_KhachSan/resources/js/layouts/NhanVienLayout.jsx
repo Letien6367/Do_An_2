@@ -57,7 +57,7 @@ export default function NhanVienLayout({ title, description, action, panel = tru
         .find(([, href]) => isCurrent(path, href, home));
 
     useEffect(() => {
-        if (!admin || !window.matchMedia('(min-width: 901px)').matches) return;
+        if (!window.matchMedia('(min-width: 901px)').matches) return;
         const menu = navigation.current;
         const active = menu.querySelector('[aria-current="page"]');
         if (!active) return;
@@ -65,10 +65,10 @@ export default function NhanVienLayout({ title, description, action, panel = tru
         const linkBox = active.getBoundingClientRect();
         if (linkBox.bottom > menuBox.bottom) menu.scrollTop += linkBox.bottom - menuBox.bottom + 12;
         if (linkBox.top < menuBox.top) menu.scrollTop -= menuBox.top - linkBox.top + 12;
-    }, [admin, path]);
+    }, [path]);
 
     return (
-        <div className={admin ? 'work-shell work-shell-admin' : 'work-shell'}>
+        <div className="work-shell work-shell-admin">
             <Head title={title} />
             <aside className="work-sidebar" onKeyDown={event => {
                 if (event.key === 'Escape' && open) {
@@ -80,7 +80,7 @@ export default function NhanVienLayout({ title, description, action, panel = tru
                     <ThuongHieu />
                     <button ref={toggle} className="menu-toggle" type="button" aria-controls="work-menu"
                         aria-expanded={open} onClick={() => setOpen(!open)}>
-                        {admin && <Icon name={open ? 'close' : 'menu'} size={18} />}
+                        <Icon name={open ? 'close' : 'menu'} size={18} />
                         {open ? 'Đóng menu' : 'Menu'}
                     </button>
                 </div>
@@ -88,33 +88,23 @@ export default function NhanVienLayout({ title, description, action, panel = tru
                     <nav aria-label="Điều hướng nội bộ" className="work-nav" ref={navigation}>
                         {visibleGroups.map(([label, links]) => (
                             <div key={label} className="nav-group">
-                                {(admin || label !== 'Điều hành') && <p>{label}</p>}
+                                <p>{label}</p>
                                 {links.map(([, href, text, icon]) => (
                                     <Link key={href} href={href} onClick={() => setOpen(false)}
                                         aria-current={isCurrent(path, href, home) ? 'page' : undefined}>
-                                        {admin && <Icon name={icon} size={18} />}
+                                        <Icon name={icon} size={18} />
                                         {text}
                                     </Link>
                                 ))}
                             </div>
                         ))}
                     </nav>
-                    {!admin && (
-                        <div className="sidebar-account">
-                            <div className="account-identity">
-                                <span className="avatar" aria-hidden="true">{name.slice(0, 1)}</span>
-                                <div><strong>{name}</strong><small>{role}</small></div>
-                            </div>
-                            <Link method="post" as="button" href="/dang-xuat">Đăng xuất</Link>
-                        </div>
-                    )}
                 </div>
             </aside>
             <div className="work-content">
                 <div className="work-topbar">
-                    {admin ? <>
                         <nav className="admin-breadcrumb" aria-label="Vị trí hiện tại">
-                            <Link href={home}>Quản trị</Link>
+                            <Link href={home}>{admin ? 'Quản trị' : 'Lễ tân'}</Link>
                             {path !== home && <><Icon name="right" size={13} /><span>{activePage?.[2] ?? title}</span></>}
                         </nav>
                         <div className="admin-toolbar">
@@ -128,7 +118,6 @@ export default function NhanVienLayout({ title, description, action, panel = tru
                                 <Icon name="logout" size={16} />Đăng xuất
                             </Link>
                         </div>
-                    </> : <><span>Khu vực làm việc · {role}</span><div className="admin-toolbar"><time>{date}</time><DoiCheDoMau /></div></>}
                 </div>
                 <main className="work-main">
                     <header className={overview ? 'page-heading admin-overview-heading' : 'page-heading'}>

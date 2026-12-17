@@ -187,8 +187,11 @@ a { text-underline-offset: .2em; }
 .section-link { font-weight: 600; color: var(--forest); }
 .guest-page h1, .page-heading h1, .home-room-card .h4, .summary-card strong { font-family: var(--serif); }
 .home-room-card .h4 { font-size: 1.7rem; }
-.home-room-card .catalog-photo { height: auto; aspect-ratio: 1.72; }
-.home-room-card .card-body > .mt-auto { border-top: 1px solid var(--line); padding-top: .9rem; }
+.home-room-card .catalog-photo { height: auto; aspect-ratio: 2; }
+.room-card-footer { border-top: 1px solid var(--line); padding-top: .9rem; }
+.room-card-actions { display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center; justify-content: space-between; }
+.room-card-actions strong { color: var(--forest); font-size: 1.18rem; font-variant-numeric: tabular-nums; }
+.room-card-actions .btn { display: inline-flex; align-items: center; gap: .55rem; }
 
 .home-space { width: min(1240px, 88%); margin: 6rem auto; scroll-margin-top: 2rem; }
 .home-rooms { width: min(1240px, 88%); margin: clamp(3rem, 6vw, 6rem) auto; scroll-margin-top: 2rem; }
@@ -490,8 +493,8 @@ a { text-underline-offset: .2em; }
     border-color: #bacabc; border-radius: .4rem; background-color: #fff;
 }
 .guest-page .form-label, .profile-body .form-label, .auth-form .form-label { color: #314a3d; font-weight: 600; }
-.guest-page .home-room-card { border: 1px solid #e1e0d6 !important; border-radius: .55rem; box-shadow: none !important; }
-.guest-page .home-room-card .card-body { padding: 1.2rem !important; }
+.guest-page .home-room-card { border: 1px solid var(--line); border-radius: .8rem; }
+.guest-page .home-room-card .card-body { padding: 1.2rem; overflow-wrap: anywhere; }
 .guest-page .home-room-card .btn { border-color: #cdbb91; color: #304a3b; background: #fcf6e9; }
 .guest-page .home-room-card .btn:hover { background: #f5ebd4; }
 .room-search-panel { background: #fffefb; box-shadow: 0 6px 24px #1b3a2c09 !important; }
