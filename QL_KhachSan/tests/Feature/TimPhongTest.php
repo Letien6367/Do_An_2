@@ -44,5 +44,7 @@ class TimPhongTest extends TestCase
             ->assertInertia(fn ($page) => $page->where('loaiPhong.total', 0));
         $this->get('/phong?'.http_build_query([...$filter, 'ngay_tra' => '2026-12-10']))
             ->assertRedirect()->assertSessionHasErrors('ngay_tra');
+        $this->get('/phong?'.http_build_query([...$filter, 'gia_den' => 1000000]))
+            ->assertRedirect()->assertSessionHasErrors(['gia_den' => 'Giá tối đa phải bằng hoặc lớn hơn giá tối thiểu.']);
     }
 }

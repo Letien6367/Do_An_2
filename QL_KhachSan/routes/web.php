@@ -41,6 +41,8 @@ use App\Models\LoaiPhong;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+Route::post('/tu-van', \App\Http\Controllers\TuVanController::class)->middleware('throttle:30,1');
+
 Route::get('/', function () {
     return Inertia::render('NguoiDung/TrangChu', [
         'appName' => config('app.name'),

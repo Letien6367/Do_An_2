@@ -15,6 +15,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'appName' => config('app.name'),
+            'hotline' => config('khach_san.hotline'),
             'auth' => ['user' => $request->user()?->only('id', 'ten', 'vai_tro')],
             'quyen' => [
                 'xoaDanhMuc' => Gate::allows('xoa_danh_muc'),

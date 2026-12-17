@@ -1,4 +1,5 @@
 const paths = {
+    chat: 'M4 4h16v12H10l-5 4v-4H4zM8 8h8M8 12h5',
     plus: 'M12 5v14M5 12h14',
     filter: 'M3 5h18l-7 8v5l-4 2v-7z',
     edit: 'm15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z',

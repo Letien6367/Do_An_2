@@ -5,6 +5,7 @@ import Icon from '../../components/BieuTuongTrangChu';
 import TimPhongTrangChu from '../../components/TimPhongTrangChu';
 import DauTrang from '../../components/DauTrang';
 import ChanTrang from '../../components/ChanTrang';
+import TroLyKhachSan from '../../components/TroLyKhachSan';
 import courtyard from '../../../images/courtyard.webp';
 import deluxe from '../../../images/deluxe.webp';
 import veranda from '../../../images/veranda.webp';
@@ -74,6 +75,7 @@ export default function TrangChu({ appName, loaiPhong = [] }) {
             <button className="btn ghost" onClick={() => gallery.current.showModal()}>Ghé thăm không gian</button>
         </div></section></main>
         <ChanTrang />
+        <TroLyKhachSan />
         <dialog ref={gallery} className="gallery-dialog" aria-label="Không gian An Nhiên"><div className="gallery-content">
             <button className="btn ghost gallery-close" onClick={() => gallery.current.close()}>Đóng ảnh</button>
             {slides.map(item => <figure key={item.src}><img src={item.src} alt={item.alt} loading="lazy" /><figcaption>{item.alt}</figcaption></figure>)}

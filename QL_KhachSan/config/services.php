@@ -2,6 +2,12 @@
 
 return [
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+        'daily_limit' => (int) env('GEMINI_DAILY_LIMIT', 100),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
