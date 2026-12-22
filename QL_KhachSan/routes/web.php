@@ -33,6 +33,7 @@ use App\Http\Controllers\QuanLyDonDatPhongController;
 use App\Http\Controllers\SoThuTaiQuayController;
 use App\Http\Controllers\TaiKhoanController;
 use App\Http\Controllers\TraPhongController;
+use App\Http\Controllers\TuVanController;
 use App\Http\Controllers\VanHanhLuuTruController;
 use App\Http\Controllers\XoaDanhMucController;
 use App\Http\Controllers\XuLyYeuCauController;
@@ -41,7 +42,8 @@ use App\Models\LoaiPhong;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::post('/tu-van', \App\Http\Controllers\TuVanController::class)->middleware('throttle:30,1');
+Route::get('/tu-van/lich-su', [TuVanController::class, 'lichSu'])->block(35, 35);
+Route::post('/tu-van', TuVanController::class)->middleware('throttle:30,1')->block(35, 35);
 
 Route::get('/', function () {
     return Inertia::render('NguoiDung/TrangChu', [

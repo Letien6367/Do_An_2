@@ -16,6 +16,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'appName' => config('app.name'),
             'hotline' => config('khach_san.hotline'),
+            'coHoiThoai' => fn () => $request->session()->get('tu_van.owner') === ($request->user()?->id ?? 'guest')
+                && $request->session()->hasAny(['tu_van.turns', 'tu_van.exchanges']),
             'auth' => ['user' => $request->user()?->only('id', 'ten', 'vai_tro')],
             'quyen' => [
                 'xoaDanhMuc' => Gate::allows('xoa_danh_muc'),
