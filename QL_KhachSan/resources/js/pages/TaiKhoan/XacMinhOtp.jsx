@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useForm, usePage } from '@inertiajs/react';
-import TaiKhoanLayout from '../../layouts/TaiKhoanLayout';
+import MatKhauLayout from '../../layouts/MatKhauLayout';
 
 export default function XacMinhOtp({ email, giayCho = 0 }) {
-    const { status } = usePage().props;
+    const { auth } = usePage().props;
     const form = useForm({ otp: '' });
-    const resend = useForm({ email });
+    const resend = useForm(auth.user ? {} : { email });
 
     const [remaining, setRemaining] = useState(giayCho);
     const [deadline, setDeadline] = useState(() => Date.now() + giayCho * 1000);
@@ -21,9 +21,16 @@ export default function XacMinhOtp({ email, giayCho = 0 }) {
         form.post('/xac-minh-otp', { onFinish: () => form.reset('otp') });
     }
 
-    return <TaiKhoanLayout title="Xác minh mã OTP">
-        {status && <p className="alert alert-info" role="status">{status}</p>}
-        <p className="text-break">Nhập mã 6 chữ số gửi đến <strong>{email}</strong>. Mã có hiệu lực 10 phút.</p>
+    function sendAgain() {
+        resend.post(auth.user ? '/doi-mat-khau/gui-ma' : '/quen-mat-khau', {
+            onSuccess: page => setDeadline(Date.now() + page.props.giayCho * 1000),
+            onError: () => setDeadline(Date.now() + 60000),
+            onFinish: () => { form.reset(); form.clearErrors(); },
+        });
+    }
+
+    return <MatKhauLayout title="Xác minh mã OTP">
+        <p className="text-break">Nhập mã 6 chữ số trong email mới nhất gửi đến <strong>{email}</strong>. Mã có hiệu lực 10 phút.</p>
         <form onSubmit={submit}>
             <label className="form-label" htmlFor="otp">Mã OTP</label>
             <input className="form-control" id="otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code"
@@ -33,10 +40,10 @@ export default function XacMinhOtp({ email, giayCho = 0 }) {
             <button className="btn btn-success w-100 mt-3" disabled={form.processing || resend.processing}>Xác minh mã</button>
         </form>
         <p className="small mt-3">{remaining > 0 ? `Có thể gửi lại mã sau ${remaining} giây.` : 'Bạn có thể yêu cầu mã mới.'}</p>
-        <div className="d-flex gap-3 align-items-center">
+        <div className="d-flex flex-wrap gap-3 align-items-center">
             <button className="btn btn-outline-success" type="button" disabled={remaining > 0 || resend.processing || form.processing}
-                onClick={() => resend.post('/quen-mat-khau', { onSuccess: page => { setDeadline(Date.now() + page.props.giayCho * 1000); form.reset(); form.clearErrors(); } })}>Gửi lại mã</button>
-            <Link href="/quen-mat-khau">Đổi email</Link>
+                onClick={sendAgain}>{resend.processing ? 'Đang gửi…' : 'Gửi lại mã'}</button>
+            {auth.user ? <Link href="/doi-mat-khau">Quay lại đổi mật khẩu</Link> : <Link href="/quen-mat-khau">Đổi email</Link>}
         </div>
-    </TaiKhoanLayout>;
+    </MatKhauLayout>;
 }

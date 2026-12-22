@@ -11,7 +11,7 @@ function XuLyPhong({ bookingId, room }) {
     const confirmAction = useXacNhan();
     const form = useForm({ chi_tiet_id: room.id, hanh_dong: 'huy_theo_khach', ly_do: '' });
     const absent = form.data.hanh_dong === 'khong_den';
-    const fee = absent ? room.dem.filter(n => n.trang_thai === 'da_giu_cho').reduce((sum, n) => sum + n.tong_tien, 0)
+    const fee = absent ? room.phi_khong_den
         : form.data.hanh_dong === 'huy_theo_khach' ? room.phi_huy : 0;
     return <details className="mb-3"><summary>Xử lý riêng phòng chưa nhận</summary>
         <form className="mt-2" onSubmit={async e => {
@@ -23,9 +23,9 @@ function XuLyPhong({ bookingId, room }) {
                 {room.co_the_khong_den && <option value="khong_den">Khách không đến</option>}
             </select></label>
             {!absent && <label className="d-block my-2">Lý do<textarea className="form-control" required maxLength={1000} value={form.data.ly_do} onChange={e => form.setData('ly_do', e.target.value)} /></label>}
-            <p>Phí dự kiến cho phòng này: <strong>{tien(fee)}</strong></p>
+            <p>{absent ? 'Tiền cọc giữ lại cho phòng này' : 'Phí dự kiến cho phòng này'} <strong>{tien(fee)}</strong></p>
             <button disabled={form.processing} className="btn btn-sm btn-outline-danger">Xác nhận xử lý phòng</button>
-            {Object.values(form.errors).map(error => <p key={error} role="alert">{error}</p>)}
+            {Object.entries(form.errors).map(([field, error]) => field !== 'yeu_cau' && <p key={field} role="alert">{error}</p>)}
         </form></details>;
 }
 
@@ -42,9 +42,11 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
     const noShow = useForm({});
     const invoiceForm = useForm({});
     const reply = useForm({ noi_dung_phan_hoi: danhGia.noi_dung_phan_hoi || '' });
-    const canReply = usePage().props.quyen?.quanTri;
+    const { quyen, errors } = usePage().props;
+    const canReply = quyen?.quanTri;
     return <NhanVienLayout title={`Đơn ${p.ma}`} description={`${p.kenh_dat === "tai_quay" ? "Đặt tại quầy" : "Đặt online"} · ${p.trang_thai === "cho_xu_ly" ? "Chờ cọc" : nhanTrangThai[p.trang_thai] || p.trang_thai}`} panel={false}>
         <Link href="/le-tan/don-dat-phong" className="d-inline-block mb-3">← Danh sách đơn</Link>
+        {errors.yeu_cau && <div className="alert alert-danger" role="alert">{errors.yeu_cau}</div>}
         {(pending || confirmed) && !hasRequest && <section className="work-panel mb-4">
             <h2 className="h5">Xử lý đơn</h2>
             {p.trang_thai === "cho_xu_ly" && <p>Đang chờ khách thanh toán cọc. Sau khi nhận cọc, nhân viên có thể xác nhận đơn.</p>}
@@ -67,7 +69,7 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
                     <textarea id="booking-reason" required maxLength={1000} className="form-control mb-2" value={decision.data.ly_do} onChange={e => decision.setData("ly_do", e.target.value)} />
                     <p>{decision.data.hanh_dong === "huy_theo_khach" ? `Phí hủy dự kiến theo chính sách: ${tien(phiHuyTheoKhach)}.` : "Khách sạn chịu trách nhiệm, phí hủy bằng 0."} Kiểm tra khoản hoàn trong sổ thu.</p>
                 </>}
-                {Object.values(decision.errors).map(error => <p key={error} role="alert" className="text-danger">{error}</p>)}
+                {Object.entries(decision.errors).map(([field, error]) => field !== 'yeu_cau' && <p key={field} role="alert" className="text-danger">{error}</p>)}
                 {decision.data.hanh_dong && <button className="btn btn-danger" disabled={decision.processing}>{pending ? "Xác nhận từ chối" : "Xác nhận hủy đơn"}</button>}
             </form>
         </section>}
@@ -97,7 +99,16 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
                 {phiHuy.length > 0 && <p>Tiền phòng còn hiệu lực: <strong>{tien(p.tien_phong_con_hieu_luc)}</strong> · Phí đã chốt: <strong>{tien(p.phi_huy_da_chot)}</strong> · Tiền có thể cần hoàn: <strong>{tien(p.tien_can_hoan)}</strong></p>}
                 {phiHuy.map((item, index) => <p key={index}>{item.loai === "duyet_huy" ? "Phí hủy" : "Phí không đến"} chốt lúc {item.thoi_diem}: <strong>{tien(item.phi_da_chot)}</strong> · Cần hoàn lúc xử lý: {tien(item.can_hoan_luc_xu_ly)}</p>)}
                 <p className="text-muted small">Đã thu ròng chỉ tính giao dịch thành công, trừ tiền hoàn. Dịch vụ đã phục vụ được cộng vào tạm tính; số cuối cùng chốt khi lập hóa đơn.</p><Link className="btn btn-success" href={`/le-tan/so-thu/${p.id}`}>Mở sổ thu</Link></section>
-            {coTheKhongDen && <section className="work-panel mb-4"><h2 className="h5">Khách không đến</h2><p>Đã qua mốc chờ nhận phòng. Thao tác giải phóng các đêm đang giữ chỗ. Phí không đến theo quy định demo: <strong>{tien(phiKhongDenDuKien)}</strong>. Khoản hoàn được xử lý riêng.</p><button type="button" className="btn btn-outline-danger" disabled={noShow.processing} onClick={async () => { if (await confirmAction('Đánh dấu cả đơn không đến?', `Các đêm đang giữ của đơn ${p.ma} sẽ được giải phóng. Phí dự kiến ${tien(phiKhongDenDuKien)}.`, 'Đánh dấu không đến', true)) noShow.post(`/le-tan/don-dat-phong/${p.id}/khong-den`); }}>Đánh dấu không đến</button>{noShow.errors.yeu_cau && <p className="text-danger" role="alert">{noShow.errors.yeu_cau}</p>}</section>}
+            {coTheKhongDen && <section className="work-panel mb-4">
+                <h2 className="h5">Khách không đến</h2>
+                <p>Đã hết thời gian chờ nhận phòng. Khách sạn sẽ giải phóng các đêm đang giữ và chỉ giữ lại <strong>{tien(phiKhongDenDuKien)}</strong> tiền cọc.</p>
+                <button type="button" className="btn btn-outline-danger" disabled={noShow.processing} onClick={async () => {
+                    const message = `Giải phóng các đêm đang giữ của đơn ${p.ma}. Tiền cọc giữ lại ${tien(phiKhongDenDuKien)}.`;
+                    if (await confirmAction('Đánh dấu cả đơn không đến?', message, 'Đánh dấu không đến', true)) {
+                        noShow.post(`/le-tan/don-dat-phong/${p.id}/khong-den`);
+                    }
+                }}>Đánh dấu không đến</button>
+            </section>}
             <section className="work-panel mb-4"><h2 className="h5 mb-3">Chính sách khi đặt</h2><p><strong>{p.chinh_sach?.ten || "Chưa có"}</strong></p><p className="mb-0">{p.chinh_sach?.dieu_khoan || "—"}</p></section>
             {p.hoa_don ? <section className="work-panel"><h2 className="h5 mb-3">Hóa đơn {p.hoa_don.so_hoa_don}</h2><Link href={`/hoa-don/${p.id}`}>Xem / in hóa đơn</Link></section>
                 : ["da_hoan_tat", "da_huy", "khong_den"].includes(p.trang_thai) && <section className="work-panel"><h2 className="h5">Quyết toán</h2><p>Xem tiền phòng, dịch vụ và phí hủy trên hóa đơn. Thu hoặc hoàn tiền trong sổ thu.</p>

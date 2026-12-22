@@ -11,12 +11,14 @@ export const tenHanhDong = {
     sua_dich_vu: 'Cập nhật dịch vụ',
     xu_ly_dich_vu: 'Cập nhật dịch vụ của phòng',
     dat_lai_mat_khau_nhan_vien: 'Đặt lại mật khẩu tài khoản làm việc',
+    doi_mat_khau_nhan_vien: 'Nhân viên tự đổi mật khẩu',
     xep_phong: 'Xếp phòng',
     nhan_phong: 'Nhận phòng',
     tra_phong: 'Trả phòng',
     chuyen_phong: 'Chuyển phòng',
     gia_han_phong: 'Gia hạn lưu trú',
     danh_dau_khong_den: 'Đánh dấu khách không đến',
+    dieu_chinh_phi_khong_den: 'Điều chỉnh phí không đến',
     lap_hoa_don: 'Lập hóa đơn',
     thu_tien_tai_quay: 'Thu tiền tại quầy',
     gui_yeu_cau_doi_huy: 'Gửi yêu cầu đổi hoặc hủy',
@@ -58,6 +60,7 @@ export const tenHanhDong = {
 };
 
 export const tenDoiTuong = {
+    nhat_ky_thao_tac: 'Sự kiện',
     dich_vu: 'Dịch vụ', phieu_dich_vu: 'Phiếu dịch vụ', hoa_don: 'Hóa đơn',
     phieu_dat_phong: 'Đơn đặt phòng', chi_tiet_dat_phong: 'Phòng đã đặt', yeu_cau_doi_huy: 'Yêu cầu đổi/hủy',
     giao_dich_thanh_toan: 'Giao dịch thanh toán', email_cho_gui: 'Thông báo email',

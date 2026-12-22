@@ -38,12 +38,14 @@ class QuyetToanHoaDon
                 $lines[] = ['loai' => 'dich_vu', 'mo_ta' => "{$service->ten_dich_vu} #{$service->id}",
                     'so_luong' => $service->so_luong, 'don_gia' => $service->don_gia, 'tien_giam' => 0];
             }
-            $fees = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $bookingId)
-                ->whereIn('hanh_dong', ['duyet_huy', 'danh_dau_khong_den'])->orderBy('id')->get();
-            foreach ($fees as $event) {
-                $amount = (int) (json_decode($event->noi_dung_thay_doi, true)['sau']['phi_da_chot'] ?? 0);
+            foreach (PhiHuyVaKhongDen::daChot($bookingId) as $event) {
+                $amount = $event['phi_da_chot'];
+                if (isset($event['phi_ban_dau']) && $event['phi_ban_dau'] !== $amount) {
+                    $this->audit->ghi('dieu_chinh_phi_khong_den', 'nhat_ky_thao_tac', $event['id'], $actorId,
+                        ['phi_da_chot' => $event['phi_ban_dau']], ['phi_da_chot' => $amount], $bookingId);
+                }
                 if ($amount > 0) {
-                    $lines[] = ['loai' => 'phi_huy', 'mo_ta' => 'Phí '.($event->hanh_dong === 'duyet_huy' ? 'hủy' : 'không đến')." · sự kiện #{$event->id}",
+                    $lines[] = ['loai' => 'phi_huy', 'mo_ta' => 'Phí '.($event['loai'] === 'duyet_huy' ? 'hủy' : 'không đến')." · sự kiện #{$event['id']}",
                         'so_luong' => 1, 'don_gia' => $amount, 'tien_giam' => 0];
                 }
             }

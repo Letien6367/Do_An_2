@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PhiHuyVaKhongDen;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -134,7 +135,11 @@ class QuanLyDonDatPhongController extends Controller
                 'n.tien_giam_khuyen_mai', 'n.trang_thai', 'p.so_phong'])->groupBy('chi_tiet_dat_phong_id');
         $total = 0;
         $activeTotal = 0;
-        $rooms = $details->map(function ($detail) use ($booking, $nights, &$total, &$activeTotal) {
+        $cancellationFees = PhiHuyVaKhongDen::daChot($phieu);
+        $feeTotal = $cancellationFees->sum('phi_da_chot');
+        $noShowFees = in_array($booking->trang_thai, ['da_xac_nhan', 'dang_luu_tru'], true)
+            ? PhiHuyVaKhongDen::duKienKhongDen($phieu, $feeTotal) : collect();
+        $rooms = $details->map(function ($detail) use ($booking, $nights, $noShowFees, &$total, &$activeTotal) {
             $days = ($nights[$detail->id] ?? collect())->map(function ($night) use (&$total, &$activeTotal) {
                 $amount = (int) $night->gia_goc - (int) $night->tien_giam_theo_hang - (int) $night->tien_giam_khuyen_mai;
                 $total += $amount;
@@ -155,6 +160,7 @@ class QuanLyDonDatPhongController extends Controller
 
             return ['da_nhan' => (bool) $detail->thoi_diem_nhan_phong, 'da_tra' => (bool) $detail->thoi_diem_tra_phong,
                 'co_the_huy' => $canRelease, 'co_the_khong_den' => $canRelease && $now->gte($cutoff),
+                'phi_khong_den' => $canRelease ? $noShowFees->get($detail->id, 0) : 0,
                 'phi_huy' => $canRelease ? app(\App\Services\GuiYeuCauDoiHuy::class)->phiHuy($booking->id, $detail->id, $now) : 0,
                 'id' => $detail->id, 'ten_loai_phong' => $detail->ten_loai_phong,
                 'ngay_nhan' => $detail->ngay_nhan_phong, 'ngay_tra' => $detail->ngay_tra_phong,
@@ -165,15 +171,6 @@ class QuanLyDonDatPhongController extends Controller
         $paid = $payments->where('trang_thai', 'thanh_cong')->sum(fn ($row) => (int) $row->so_tien * ($row->loai === 'hoan_tien' ? -1 : 1));
         $requests = DB::table('yeu_cau_doi_huy')->where('phieu_dat_phong_id', $phieu)->orderByDesc('id')
             ->get(['id', 'chi_tiet_dat_phong_id', 'loai', 'ngay_nhan_de_nghi', 'ngay_tra_de_nghi', 'ly_do', 'trang_thai', 'thoi_diem_tao']);
-        $cancellationFees = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $phieu)
-            ->whereIn('hanh_dong', ['duyet_huy', 'danh_dau_khong_den'])->orderBy('id')->get()
-            ->map(function ($log) {
-                $snapshot = json_decode($log->noi_dung_thay_doi, true)['sau'] ?? [];
-
-                return ['loai' => $log->hanh_dong, 'phi_da_chot' => (int) ($snapshot['phi_da_chot'] ?? 0),
-                    'can_hoan_luc_xu_ly' => (int) ($snapshot['can_hoan'] ?? 0), 'thoi_diem' => $log->thoi_diem_tao];
-            });
-        $feeTotal = $cancellationFees->sum('phi_da_chot');
         $invoice = DB::table('hoa_don')->where('phieu_dat_phong_id', $phieu)->first();
         $invoiceLines = $invoice ? DB::table('chi_tiet_hoa_don')->where('hoa_don_id', $invoice->id)
             ->get(['loai', 'mo_ta', 'so_luong', 'don_gia', 'tien_giam']) : collect();
@@ -210,7 +207,7 @@ class QuanLyDonDatPhongController extends Controller
             'phong' => $rooms, 'giaoDich' => $payments, 'yeuCau' => $requests,
             'phiHuyTheoKhach' => $booking->trang_thai === 'da_xac_nhan' ? app(\App\Services\GuiYeuCauDoiHuy::class)->phiHuy($phieu, null, CarbonImmutable::now('Asia/Ho_Chi_Minh')) : 0,
             'phiHuy' => $cancellationFees, 'coTheKhongDen' => $canNoShow,
-            'phiKhongDenDuKien' => $activeTotal,
+            'phiKhongDenDuKien' => $rooms->sum('phi_khong_den'),
         ]);
     }
 }

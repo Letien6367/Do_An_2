@@ -65,6 +65,7 @@ export default function DauTrang() {
                                     <nav className="account-dropdown" id="account-navigation" aria-label="Tài khoản">
                                         <Link href={account.href}>{account.label}</Link>
                                         {!staff && <Link href="/dat-phong-cua-toi">Đặt phòng của tôi</Link>}
+                                        <Link href="/doi-mat-khau">Đổi mật khẩu</Link>
                                         <Link href="/dang-xuat" method="post" as="button">Đăng xuất</Link>
                                     </nav>
                                 )}

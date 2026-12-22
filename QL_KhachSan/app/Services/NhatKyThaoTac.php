@@ -19,7 +19,7 @@ class NhatKyThaoTac
             // Số tiền phải trả, tiền đã thu và quyết định hoàn tiền.
             'them_dich_vu', 'xu_ly_dich_vu', 'thu_tien_tai_quay', 'xac_nhan_coc', 'ket_qua_coc_vnpay',
             'doi_soat_coc_muon', 'de_nghi_hoan_tien', 'duyet_hoan_tien', 'tu_choi_hoan_tien',
-            'bo_sung_doi_soat_hoan', 'hoan_tien', 'lap_hoa_don',
+            'bo_sung_doi_soat_hoan', 'hoan_tien', 'lap_hoa_don', 'dieu_chinh_phi_khong_den',
             // Phòng có thể bán và chính sách kinh doanh.
             'tao_phong', 'cap_nhat_phong', 'xoa_phong', 'tao_loai_phong', 'cap_nhat_loai_phong',
             'xoa_loai_phong', 'bao_hong_phong', 'xu_ly_bao_hong', 'luu_bao_tri', 'sua_dich_vu',
@@ -27,6 +27,7 @@ class NhatKyThaoTac
             'xoa_khuyen_mai', 'xuat_ban_chinh_sach', 'cap_nhat_hang_thanh_vien',
             // Quyền truy cập hệ thống.
             'tao_nhan_vien', 'cap_nhat_nhan_vien', 'doi_trang_thai_tai_khoan', 'dat_lai_mat_khau_nhan_vien',
+            'doi_mat_khau_nhan_vien',
         ]);
     }
 

@@ -60,6 +60,9 @@ class XuLyYeuCauTest extends TestCase
     {
         try {
             DB::table('nhat_ky_thao_tac')->whereIn('phieu_dat_phong_id', $this->bookings)->delete();
+            $invoiceIds = DB::table('hoa_don')->whereIn('phieu_dat_phong_id', $this->bookings)->pluck('id');
+            DB::table('chi_tiet_hoa_don')->whereIn('hoa_don_id', $invoiceIds)->delete();
+            DB::table('hoa_don')->whereIn('id', $invoiceIds)->delete();
             DB::table('yeu_cau_doi_huy')->whereIn('phieu_dat_phong_id', $this->bookings)->delete();
             DB::table('giao_dich_thanh_toan')->whereIn('phieu_dat_phong_id', $this->bookings)->where('loai', 'hoan_tien')->delete();
             DB::table('giao_dich_thanh_toan')->whereIn('phieu_dat_phong_id', $this->bookings)->delete();
@@ -157,6 +160,15 @@ class XuLyYeuCauTest extends TestCase
         $this->assertSame(1, DB::table('giao_dich_thanh_toan')->where('phieu_dat_phong_id', $booking)->count());
         $audit = DB::table('nhat_ky_thao_tac')->where('hanh_dong', 'duyet_huy')->where('doi_tuong_id', $request)->first();
         $this->assertSame(0, json_decode($audit->noi_dung_thay_doi, true)['sau']['can_hoan']);
+
+        // Phí hủy 300.000 đã dùng một phần của khoản cọc 500.000.
+        $this->travelTo(CarbonImmutable::parse('2026-12-11 00:00', 'Asia/Ho_Chi_Minh'));
+        $url = "/le-tan/don-dat-phong/$booking";
+        $this->get($url)->assertInertia(fn ($page) => $page->where('phiKhongDenDuKien', 200000));
+        $this->post("$url/khong-den")->assertSessionHasNoErrors();
+        $this->post("$url/hoa-don")->assertSessionHasNoErrors();
+        $this->get("/hoa-don/$booking")->assertInertia(fn ($page) => $page
+            ->where('tong', 500000)->where('soDuHienTai', 0)->has('dong', 2));
     }
 
     public function test_email_outbox_is_durable_after_commit_and_replay_does_not_send_twice(): void
@@ -207,6 +219,144 @@ class XuLyYeuCauTest extends TestCase
         $this->assertSame(0, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
             ->whereIn('hanh_dong', ['email_cho_gui', 'email_da_gui'])->count());
         $this->assertSame(1, DB::table('phieu_dat_phong')->where('id', $booking)->count());
+    }
+
+    public function test_future_assignment_moves_to_today_on_the_board_and_both_overviews_at_local_midnight(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-22 23:59:00', 'Asia/Ho_Chi_Minh'));
+        [$booking, $details] = $this->booking(2, '2026-12-23');
+        $rooms = DB::table('phong')->where('loai_phong_id', $this->type)->orderBy('id')->get();
+        $this->actingAs($this->staff);
+        foreach ($details as $index => $detail) {
+            $path = "/le-tan/don-dat-phong/$booking/phong/$detail";
+            $this->post($path.'/xep', ['phong_id' => $rooms[$index]->id, 'danh_sach_khach' => ['Khách thử']])
+                ->assertSessionHasNoErrors();
+            $this->get($path.'/nhan')->assertInertia(fn ($page) => $page
+                ->where('chiTiet.so_phong', $rooms[$index]->so_phong)->where('coTheNhan', false)->where('coTheNhanSom', false));
+        }
+        $next = ['ngay' => '2026-12-23', 'so_phong' => 2];
+        $today = function ($list) use ($rooms, $details, $booking) {
+            $room = collect($list)->firstWhere('id', $rooms[0]->id);
+
+            return $room['trong_sach'] && ! $room['dang_o'] && ! $room['da_xep'] && $room['phieu_id'] === null
+                && $room['lich_ke_tiep']['phieu_id'] === $booking && $room['lich_ke_tiep']['id'] === $details[0]
+                && $room['lich_ke_tiep']['ngay_tra_phong'] === '2026-12-24';
+        };
+        $arrival = function ($list) use ($rooms, $booking) {
+            $room = collect($list)->firstWhere('id', $rooms[0]->id);
+
+            return $room['tinh_trang_luu_tru'] === 'da_xep' && $room['phieu_id'] === $booking
+                && ! $room['trong_sach'] && ! $room['dang_o'] && $room['lich_ke_tiep'] === null;
+        };
+        $this->get('/le-tan')->assertInertia(fn ($page) => $page
+            ->where('choNhan', 0)->where('chuaXep', 0)->where('phong', $today)->where('dotDenKeTiep', $next));
+        $this->get('/le-tan/bang-phong')->assertInertia(fn ($page) => $page
+            ->where('ngay', '2026-12-22')->where('ngayMai', '2026-12-23')->where('khachDen.total', 0)
+            ->has('chuaXep', 0)->where('phong', $today)->where('dotDenKeTiep', $next));
+        $this->get('/le-tan/bang-phong?ngay=2026-12-23')->assertInertia(fn ($page) => $page
+            ->where('khachDen.total', 2)->where('khachDen.data.0.so_phong', $rooms[0]->so_phong)
+            ->has('chuaXep', 0)->where('phong', $arrival)->where('dotDenKeTiep', null));
+
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
+        try {
+            $this->actingAs($admin)->get('/quan-tri')->assertInertia(fn ($page) => $page
+                ->where('tinhTrang.da_xep', 0)->where('choXuLy.cho_nhan', 0)->where('dotDenKeTiep', $next));
+            $this->travelTo(CarbonImmutable::parse('2026-12-23 00:00:00', 'Asia/Ho_Chi_Minh'));
+            $this->get('/quan-tri')->assertInertia(fn ($page) => $page
+                ->where('tinhTrang.da_xep', 2)->where('choXuLy.cho_nhan', 2)->where('dotDenKeTiep', null));
+        } finally {
+            $admin->delete();
+        }
+        $this->actingAs($this->staff)->get('/le-tan')->assertInertia(fn ($page) => $page
+            ->where('choNhan', 2)->where('chuaXep', 0)->where('phong', $arrival)->where('dotDenKeTiep', null));
+        $this->get('/le-tan/bang-phong')->assertInertia(fn ($page) => $page
+            ->where('ngay', '2026-12-23')->where('phong', $arrival)->has('chuaXep', 0));
+    }
+
+    public function test_next_room_assignment_skips_cancelled_released_and_continuing_nights(): void
+    {
+        $room = DB::table('phong')->where('loai_phong_id', $this->type)->first();
+        foreach (['da_huy', 'khong_den', 'cho_xac_nhan'] as $index => $status) {
+            [$id, $items] = $this->booking(1, '2026-12-0'.($index + 7));
+            DB::table('phieu_dat_phong')->where('id', $id)->update(['trang_thai' => $status]);
+            DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $items[0])->update(['phong_duoc_xep_id' => $room->id]);
+        }
+        [$booking, $details] = $this->booking(2);
+        DB::table('chi_tiet_dat_phong')->where('id', $details[0])->update(['ngay_tra_phong' => '2026-12-12']);
+        DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $details[0])->update(['phong_duoc_xep_id' => $room->id]);
+        DB::table('dem_luu_tru')->insert(['chi_tiet_dat_phong_id' => $details[0], 'loai_phong_id' => $this->type,
+            'ngay_luu_tru' => '2026-12-11', 'gia_goc' => 600000, 'phong_duoc_xep_id' => $room->id]);
+        [$later, $laterDetails] = $this->booking(1, '2026-12-12');
+        DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $laterDetails[0])->update(['phong_duoc_xep_id' => $room->id]);
+
+        $this->actingAs($this->staff)->get('/le-tan')->assertInertia(fn ($page) => $page
+            ->where('dotDenKeTiep.ngay', '2026-12-10')->where('dotDenKeTiep.so_phong', 1));
+        $this->get('/le-tan/bang-phong?ngay=2026-12-10')->assertInertia(fn ($page) => $page
+            ->where('chuaXep.0.so_phong_chua_xep', 1)->where('dotDenKeTiep.ngay', '2026-12-12')
+            ->where('phong', function ($list) use ($room, $booking, $later) {
+                $item = collect($list)->firstWhere('id', $room->id);
+
+                return $item['phieu_id'] === $booking && $item['lich_ke_tiep']['phieu_id'] === $later;
+            }));
+        DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $details[0])
+            ->update(['phong_duoc_xep_id' => null, 'trang_thai' => 'da_tra_cho']);
+        $this->get('/le-tan')->assertInertia(fn ($page) => $page->where('dotDenKeTiep.ngay', '2026-12-12'));
+    }
+
+    public function test_shift_overview_counts_rooms_per_booking_and_keeps_departing_guests_until_checkout(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-10 00:30:00', 'Asia/Ho_Chi_Minh'));
+        [$leaving, $out] = $this->booking(1, '2026-12-09');
+        [$arriving, $in] = $this->booking(2);
+        [$pending] = $this->booking();
+        [$cancelled] = $this->booking();
+        $this->requestChange($arriving, $in[0]);
+        $this->requestChange($arriving, $in[1], 'huy');
+        $rooms = DB::table('phong')->where('loai_phong_id', $this->type)->orderBy('id')->get();
+        DB::table('phieu_dat_phong')->where('id', $leaving)->update(['trang_thai' => 'dang_luu_tru']);
+        DB::table('phieu_dat_phong')->where('id', $pending)->update(['trang_thai' => 'cho_xac_nhan']);
+        DB::table('phieu_dat_phong')->where('id', $cancelled)->update(['trang_thai' => 'da_huy']);
+        DB::table('chi_tiet_dat_phong')->where('id', $out[0])->update(['thoi_diem_nhan_phong' => '2026-12-09 07:00:00']);
+        DB::table('dem_luu_tru')->whereIn('chi_tiet_dat_phong_id', [$out[0], $in[0]])
+            ->update(['phong_duoc_xep_id' => $rooms[0]->id]);
+        DB::table('phong')->where('id', $rooms[1]->id)->update(['trang_thai_ve_sinh' => 'can_don']);
+        DB::table('cong_viec_phong')->insert(['phong_id' => $rooms[1]->id, 'loai' => 'bao_tri',
+            'ngay_bat_dau' => '2026-12-10', 'ngay_ket_thuc' => '2026-12-11',
+            'trang_thai' => 'cho_thuc_hien', 'ghi_chu' => 'Bảo trì thử']);
+
+        $this->actingAs($this->staff)->get('/le-tan')->assertInertia(fn ($page) => $page
+            ->component('LeTan/TrangChu')->where('ngay', '2026-12-10')->where('choDuyet', 1)
+            ->where('choNhan', 2)->where('choTra', 1)->where('daNhan', 0)->where('daTra', 0)
+            ->where('chuaXep', 1)->where('donDoiHuy', 1)
+            ->has('lichNhan', 2)->where('lichNhan.1.so_phong', null)->missing('lichNhan.0.so_dien_thoai_lien_he')
+            ->where('lichTra.0.so_phong', $rooms[0]->so_phong)->has('quaNgayTra', 0)
+            ->where('phong', function ($list) use ($rooms, $leaving) {
+                $byId = collect($list)->keyBy('id');
+
+                return $byId[$rooms[0]->id]['dang_o'] && $byId[$rooms[0]->id]['da_xep']
+                    && $byId[$rooms[0]->id]['phieu_id'] === $leaving && $byId[$rooms[1]->id]['bao_tri']
+                    && $byId[$rooms[1]->id]['trang_thai_ve_sinh'] === 'can_don';
+            })->missing('hoatDong')->missing('tongQuan.thuc_thu_hom_nay'));
+
+        $this->get('/le-tan/bang-phong')->assertInertia(fn ($page) => $page
+            ->where('phong', function ($list) use ($rooms, $leaving, $arriving) {
+                $item = collect($list)->firstWhere('id', $rooms[0]->id);
+
+                return $item['tinh_trang_luu_tru'] === 'dang_o' && $item['da_xep']
+                    && $item['phieu_id'] === $leaving && $item['phieu_den_id'] === $arriving;
+            }));
+        DB::table('chi_tiet_dat_phong')->where('id', $out[0])->update(['thoi_diem_tra_phong' => now('UTC')]);
+        $this->get('/le-tan/bang-phong')->assertInertia(fn ($page) => $page
+            ->where('phong', fn ($list) => collect($list)->firstWhere('id', $rooms[0]->id)['tinh_trang_luu_tru'] === 'da_xep'));
+        DB::table('phong')->where('id', $rooms[1]->id)->update(['dang_hoat_dong' => false]);
+        $this->get('/le-tan')->assertInertia(fn ($page) => $page
+            ->where('choTra', 0)->where('daTra', 1)->has('lichTra', 0)
+            ->where('phong', function ($list) use ($rooms, $arriving) {
+                $byId = collect($list)->keyBy('id');
+
+                return ! $byId->has($rooms[1]->id) && ! $byId[$rooms[0]->id]['dang_o']
+                    && $byId[$rooms[0]->id]['phieu_id'] === $arriving;
+            }));
     }
 
     public function test_board_lists_unassigned_arrival_and_departure_by_detail_and_marks_future_maintenance(): void
@@ -403,11 +553,106 @@ class XuLyYeuCauTest extends TestCase
         $this->assertSame('khong_den', DB::table('phieu_dat_phong')->find($booking)->trang_thai);
         $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
             ->where('hanh_dong', 'danh_dau_khong_den')->count());
+        $this->post("/le-tan/don-dat-phong/$booking/hoa-don")->assertSessionHasNoErrors();
+        $this->get("/hoa-don/$booking")->assertInertia(fn ($page) => $page
+            ->where('tong', 0)->where('soDuHienTai', 0)->has('dong', 0));
         [$other, $details] = $this->booking();
         DB::table('chi_tiet_dat_phong')->where('id', $details[0])->update(['thoi_diem_nhan_phong' => now('UTC')]);
         DB::table('phieu_dat_phong')->where('id', $other)->update(['trang_thai' => 'dang_luu_tru']);
         $this->post("/le-tan/don-dat-phong/$other/khong-den")->assertSessionHasErrors('yeu_cau');
         $this->assertSame('dang_luu_tru', DB::table('phieu_dat_phong')->find($other)->trang_thai);
+    }
+
+    private function deposit(int $booking, int $amount): int
+    {
+        return DB::table('giao_dich_thanh_toan')->insertGetId(['phieu_dat_phong_id' => $booking,
+            'ma_yeu_cau_giao_dich' => 'COC-'.bin2hex(random_bytes(6)), 'loai' => 'dat_coc',
+            'phuong_thuc' => 'cong_thanh_toan', 'nha_cung_cap' => 'VNPAY', 'so_tien' => $amount,
+            'trang_thai' => 'thanh_cong', 'thoi_diem_thanh_toan' => now('UTC')]);
+    }
+
+    public function test_no_show_keeps_only_the_deposit_and_leaves_no_balance(): void
+    {
+        [$booking, [$room]] = $this->booking();
+        DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $room)->update(['gia_goc' => 850000]);
+        $this->deposit($booking, 255000);
+        $this->travelTo(CarbonImmutable::parse('2026-12-11 00:00', 'Asia/Ho_Chi_Minh'));
+        $url = "/le-tan/don-dat-phong/$booking";
+        $this->actingAs($this->staff)->get($url)->assertInertia(fn ($page) => $page
+            ->where('phiKhongDenDuKien', 255000)->where('phong.0.phi_khong_den', 255000));
+        $this->post("$url/khong-den")->assertSessionHasNoErrors();
+        $this->post("$url/khong-den")->assertSessionHasNoErrors();
+        $this->get("/le-tan/so-thu/$booking")->assertInertia(fn ($page) => $page
+            ->where('phiDaChot', 255000)->where('tongHop.thu_rong', 255000)->has('giaoDich', 1));
+        $this->post("$url/hoa-don")->assertRedirect("/hoa-don/$booking");
+        $this->get("/hoa-don/$booking")->assertInertia(fn ($page) => $page
+            ->where('tong', 255000)->where('conLucLap', 0)->where('soDuHienTai', 0)->has('dong', 1));
+        $this->post("/le-tan/so-thu/$booking/thu", ['ma_yeu_cau_giao_dich' => 'THU-THEM-'.$booking,
+            'loai' => 'thanh_toan', 'so_tien' => 595000, 'phuong_thuc' => 'tien_mat',
+            'ma_tham_chieu' => 'THU-'.$booking, 'da_doi_chieu' => true])->assertSessionHasErrors('giao_dich');
+        $code = DB::table('phieu_dat_phong')->find($booking)->ma;
+        $this->actingAs($this->guest)->get("/dat-phong/$code")->assertInertia(fn ($page) => $page
+            ->where('phieu.phi_huy_da_chot', 255000)->where('phieu.tien_co_the_can_hoan', 0));
+    }
+
+    public function test_partial_no_shows_share_the_deposit_by_discounted_room_price(): void
+    {
+        [$booking, [$first, $second]] = $this->booking(2);
+        DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $first)
+            ->update(['tien_giam_theo_hang' => 100000, 'tien_giam_khuyen_mai' => 200000]);
+        $this->deposit($booking, 270000);
+        $this->travelTo(CarbonImmutable::parse('2026-12-11 00:00', 'Asia/Ho_Chi_Minh'));
+        $url = "/le-tan/don-dat-phong/$booking";
+        $this->actingAs($this->staff)->get($url)->assertInertia(fn ($page) => $page
+            ->where('phong.0.phi_khong_den', 90000)->where('phong.1.phi_khong_den', 180000));
+        $this->post("$url/khong-den", ['chi_tiet_id' => $first])->assertSessionHasNoErrors();
+        $this->get($url)->assertInertia(fn ($page) => $page
+            ->where('phieu.phi_huy_da_chot', 90000)->where('phiKhongDenDuKien', 180000));
+        $this->post("$url/khong-den", ['chi_tiet_id' => $second])->assertSessionHasNoErrors();
+        $this->post("$url/hoa-don")->assertSessionHasNoErrors();
+        $this->get("/hoa-don/$booking")->assertInertia(fn ($page) => $page
+            ->where('tong', 270000)->where('soDuHienTai', 0)->has('dong', 2));
+    }
+
+    public function test_no_show_excludes_refunds_and_other_payments_from_the_deposit(): void
+    {
+        [$booking] = $this->booking();
+        $deposit = $this->deposit($booking, 300000);
+        foreach (['thanh_cong', 'cho_xu_ly', 'that_bai'] as $status) {
+            DB::table('giao_dich_thanh_toan')->insert(['phieu_dat_phong_id' => $booking,
+                'ma_yeu_cau_giao_dich' => 'HOAN-'.bin2hex(random_bytes(6)), 'loai' => 'hoan_tien',
+                'giao_dich_goc_id' => $deposit, 'phuong_thuc' => 'cong_thanh_toan', 'so_tien' => 50000,
+                'trang_thai' => $status, 'thoi_diem_thanh_toan' => $status === 'thanh_cong' ? now('UTC') : null]);
+        }
+        DB::table('giao_dich_thanh_toan')->insert(['phieu_dat_phong_id' => $booking,
+            'ma_yeu_cau_giao_dich' => 'THU-'.bin2hex(random_bytes(6)), 'loai' => 'thanh_toan',
+            'phuong_thuc' => 'tien_mat', 'so_tien' => 100000, 'trang_thai' => 'thanh_cong', 'thoi_diem_thanh_toan' => now('UTC')]);
+        $this->travelTo(CarbonImmutable::parse('2026-12-11 00:00', 'Asia/Ho_Chi_Minh'));
+        $url = "/le-tan/don-dat-phong/$booking";
+        $this->actingAs($this->staff)->post("$url/khong-den")->assertSessionHasNoErrors();
+        $this->get($url)->assertInertia(fn ($page) => $page
+            ->where('phieu.phi_huy_da_chot', 200000)->where('phieu.tien_can_hoan', 150000));
+    }
+
+    public function test_legacy_unbilled_no_show_is_adjusted_once_when_invoiced(): void
+    {
+        [$booking, [$room]] = $this->booking();
+        $this->deposit($booking, 180000);
+        DB::table('phieu_dat_phong')->where('id', $booking)->update(['trang_thai' => 'khong_den']);
+        DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $room)->update(['trang_thai' => 'da_tra_cho']);
+        $event = DB::table('nhat_ky_thao_tac')->insertGetId(['phieu_dat_phong_id' => $booking,
+            'loai_doi_tuong' => 'phieu_dat_phong', 'doi_tuong_id' => $booking, 'hanh_dong' => 'danh_dau_khong_den',
+            'noi_dung_thay_doi' => json_encode(['sau' => ['phi_da_chot' => 600000, 'da_thu_rong' => 180000]])]);
+        $url = "/le-tan/don-dat-phong/$booking";
+        $this->actingAs($this->staff)->get($url)->assertInertia(fn ($page) => $page->where('phieu.phi_huy_da_chot', 180000));
+        $this->post("$url/hoa-don")->assertSessionHasNoErrors();
+        $this->post("$url/hoa-don")->assertSessionHasNoErrors();
+        $this->get("/hoa-don/$booking")->assertInertia(fn ($page) => $page
+            ->where('tong', 180000)->where('soDuHienTai', 0));
+        $this->get("/le-tan/so-thu/$booking")->assertInertia(fn ($page) => $page
+            ->where('phiDaChot', 180000)->where('tongHoaDon', 180000));
+        $this->assertSame(1, DB::table('nhat_ky_thao_tac')->where('doi_tuong_id', $event)
+            ->where('hanh_dong', 'dieu_chinh_phi_khong_den')->count());
     }
 
     public function test_no_show_waits_for_pending_cancellation_and_stale_request_can_be_rejected(): void
@@ -716,8 +961,10 @@ class XuLyYeuCauTest extends TestCase
         $this->assertDatabaseHas('phieu_dat_phong', ['id' => $booking, 'trang_thai' => 'da_hoan_tat']);
         $this->assertDatabaseHas('dem_luu_tru', ['chi_tiet_dat_phong_id' => $first, 'trang_thai' => 'da_o']);
         $this->assertDatabaseHas('dem_luu_tru', ['chi_tiet_dat_phong_id' => $missing, 'trang_thai' => 'da_tra_cho']);
-        $this->assertEquals(600000, json_decode(DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
+        $this->assertEquals(0, json_decode(DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
             ->where('hanh_dong', 'danh_dau_khong_den')->value('noi_dung_thay_doi'), true)['sau']['phi_da_chot']);
+        $this->post("$base/hoa-don")->assertSessionHasNoErrors();
+        $this->get("/hoa-don/$booking")->assertInertia(fn ($page) => $page->where('tong', 600000)->has('dong', 1));
     }
 
     public function test_transfer_extension_service_and_checkout_keep_room_nights_and_money_consistent(): void
@@ -872,6 +1119,14 @@ class XuLyYeuCauTest extends TestCase
         $this->post("/le-tan/don-dat-phong/$booking/phong/{$details[1]}/tra")->assertRedirect();
         $this->assertSame('da_hoan_tat', DB::table('phieu_dat_phong')->find($booking)->trang_thai);
         $this->assertSame(2, DB::table('cong_viec_phong')->whereIn('phong_id', $rooms)->where('loai', 'don_phong')->count());
+        $this->get('/le-tan/bang-phong')->assertInertia(fn ($page) => $page
+            ->where('khachDen.total', 2)->where('khachDi.total', 2)->has('chuaXep', 0)
+            ->where('phong', fn ($list) => collect($list)->whereIn('id', $rooms)
+                ->every(fn ($room) => ! $room['dang_o'] && ! $room['da_xep'] && ! $room['trong_sach']
+                    && $room['trang_thai_ve_sinh'] === 'can_don')));
+        $this->travelTo(CarbonImmutable::parse('2026-12-11 09:00:00', 'Asia/Ho_Chi_Minh'));
+        $this->get('/le-tan/bang-phong?ngay=2026-12-10')->assertInertia(fn ($page) => $page
+            ->where('khachDen.total', 2)->where('khachDi.total', 2)->where('dotDenKeTiep', null));
     }
 
     public function test_cancel_booking_also_cancels_pending_services_and_cannot_mark_them_served(): void

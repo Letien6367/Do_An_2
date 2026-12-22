@@ -44,7 +44,7 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                     {phieu.so_dien_thoai_lien_he}
                 </p>
                 <p>
-                    <strong>Tổng tiền phòng:</strong> {tien(phieu.tong_tien)}
+                    <strong>{phieu.trang_thai === 'khong_den' ? 'Giá phòng khi đặt' : 'Tổng tiền phòng'}</strong> {tien(phieu.tong_tien)}
                 </p>
                 <p>
                     <strong>Đã thu:</strong> {tien(phieu.tien_da_thu)} · Trong
@@ -86,7 +86,7 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                                     <th>Giá gốc</th>
                                     <th>Giảm hạng</th>
                                     <th>Giảm mã</th>
-                                    <th>Phải trả</th>
+                                    <th>Giá sau giảm</th>
                                 </tr>
                             </thead>
                             <tbody>

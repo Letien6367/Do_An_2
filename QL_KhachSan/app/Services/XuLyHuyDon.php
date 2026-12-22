@@ -144,12 +144,10 @@ class XuLyHuyDon
         }
     }
 
-    private function doiSoatSauGiaiPhong(object $booking, int $fee): array
+    private function doiSoatSauGiaiPhong(object $booking, int $fee, ?int $previousFees = null): array
     {
         $paid = $this->daThu($booking->id);
-        $previousFees = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking->id)
-            ->whereIn('hanh_dong', ['duyet_huy', 'danh_dau_khong_den'])->get(['noi_dung_thay_doi'])
-            ->sum(fn ($row) => (int) (json_decode($row->noi_dung_thay_doi, true)['sau']['phi_da_chot'] ?? 0));
+        $previousFees ??= PhiHuyVaKhongDen::daChot($booking->id)->sum('phi_da_chot');
         $remainingPrice = (int) DB::table('chi_tiet_dat_phong as d')->join('dem_luu_tru as n', 'n.chi_tiet_dat_phong_id', '=', 'd.id')
             ->where('d.phieu_dat_phong_id', $booking->id)->whereIn('n.trang_thai', ['da_giu_cho', 'da_o'])
             ->selectRaw('COALESCE(SUM(n.gia_goc - n.tien_giam_theo_hang - n.tien_giam_khuyen_mai), 0) as tong')
@@ -262,16 +260,18 @@ class XuLyHuyDon
             if ($nights->isEmpty()) {
                 $this->loi('Đơn không còn đêm giữ chỗ.');
             }
-            $fee = $nights->sum(fn ($night) => (int) $night->gia_goc - (int) $night->tien_giam_theo_hang - (int) $night->tien_giam_khuyen_mai);
+            $roomPrice = $nights->sum(fn ($night) => (int) $night->gia_goc - (int) $night->tien_giam_theo_hang - (int) $night->tien_giam_khuyen_mai);
+            $previousFees = PhiHuyVaKhongDen::daChot($bookingId)->sum('phi_da_chot');
+            $fee = min($roomPrice, PhiHuyVaKhongDen::duKienKhongDen($bookingId, $previousFees)->only($details->pluck('id'))->sum());
             DB::table('dem_luu_tru')->whereIn('id', $nights->pluck('id'))->update(['trang_thai' => 'da_tra_cho', 'phong_duoc_xep_id' => null]);
             $pendingServices = DB::table('phieu_dich_vu')->whereIn('chi_tiet_dat_phong_id', $details->pluck('id'))
                 ->where('trang_thai', 'da_yeu_cau')->pluck('id');
             DB::table('phieu_dich_vu')->whereIn('id', $pendingServices)->update(['trang_thai' => 'da_huy']);
             $finalStatus = $this->capNhatSauGiaiPhong($booking, 'khong_den', $actorId);
-            [$paid, , $refundDue] = $this->doiSoatSauGiaiPhong($booking, $fee);
+            [$paid, , $refundDue] = $this->doiSoatSauGiaiPhong($booking, $fee, $previousFees);
             $this->audit->ghi('danh_dau_khong_den', 'phieu_dat_phong', $bookingId, $actorId,
                 ['trang_thai' => $booking->trang_thai], ['chi_tiet_id' => $detailId, 'trang_thai' => $finalStatus, 'phi_da_chot' => $fee, 'da_thu_rong' => $paid,
-                    'can_hoan' => $refundDue, 'moc_khong_den' => $cutoff->toIso8601String(),
+                    'tien_phong_giai_phong' => $roomPrice, 'can_hoan' => $refundDue, 'moc_khong_den' => $cutoff->toIso8601String(),
                     'dich_vu_cho_da_huy' => $pendingServices->all()], $bookingId);
         });
     }

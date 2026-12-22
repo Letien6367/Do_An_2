@@ -1,8 +1,9 @@
-import { Link, useForm } from '@inertiajs/react';
-import TaiKhoanLayout from '../../layouts/TaiKhoanLayout';
+import { Link, useForm, usePage } from '@inertiajs/react';
+import MatKhauLayout from '../../layouts/MatKhauLayout';
 import TruongNhap from '../../components/TruongNhap';
 
 export default function DatLaiMatKhau({ email }) {
+    const { auth } = usePage().props;
     const form = useForm({
         password: '', password_confirmation: '',
     });
@@ -15,7 +16,7 @@ export default function DatLaiMatKhau({ email }) {
     }
 
     return (
-        <TaiKhoanLayout title="Đặt lại mật khẩu">
+        <MatKhauLayout title="Đặt lại mật khẩu">
                 <form onSubmit={submit} noValidate>
                     <p className="text-break">{email}</p>
                     <TruongNhap name="password" label="Mật khẩu mới (ít nhất 8 ký tự)" type="password"
@@ -29,7 +30,9 @@ export default function DatLaiMatKhau({ email }) {
                     </button>
                 </form>
 
-            <Link href="/quen-mat-khau" className="d-inline-block mt-4">Yêu cầu mã OTP mới</Link>
-        </TaiKhoanLayout>
+            {auth.user
+                ? <Link href="/doi-mat-khau" className="d-inline-block mt-4">Quay lại đổi mật khẩu</Link>
+                : <Link href="/quen-mat-khau" className="d-inline-block mt-4">Yêu cầu mã OTP mới</Link>}
+        </MatKhauLayout>
     );
 }

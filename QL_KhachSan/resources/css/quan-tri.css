@@ -469,3 +469,52 @@
         transition: none;
     }
 }
+.booking-status {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-top: .2rem;
+    padding: .22rem .6rem;
+    border-radius: 1rem;
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--status-ink, var(--bs-secondary-text-emphasis));
+    background-color: var(--status-bg, var(--bs-secondary-bg-subtle));
+}
+.booking-status::before {
+    content: "";
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+.booking-status[data-status="cho_xu_ly"] {
+    --status-ink: var(--bs-warning-text-emphasis);
+    --status-bg: var(--bs-warning-bg-subtle);
+}
+.booking-status[data-status="cho_xac_nhan"] {
+    --status-ink: light-dark(#884108, #ffbd8a);
+    --status-bg: light-dark(#ffead8, #482c19);
+}
+.booking-status[data-status="da_xac_nhan"] {
+    --status-ink: var(--bs-success-text-emphasis);
+    --status-bg: var(--bs-success-bg-subtle);
+}
+.booking-status[data-status="dang_luu_tru"] {
+    --status-ink: var(--bs-primary-text-emphasis);
+    --status-bg: var(--bs-primary-bg-subtle);
+}
+.booking-status[data-status="da_hoan_tat"] {
+    --status-ink: light-dark(#175e65, #92d7da);
+    --status-bg: light-dark(#d9f0ef, #1d383d);
+}
+.booking-status[data-status="da_huy"] {
+    --status-ink: var(--bs-danger-text-emphasis);
+    --status-bg: var(--bs-danger-bg-subtle);
+}
+.booking-status[data-status="khong_den"] {
+    --status-ink: light-dark(#634188, #d7b2ff);
+    --status-bg: light-dark(#efe5fa, #36293f);
+}

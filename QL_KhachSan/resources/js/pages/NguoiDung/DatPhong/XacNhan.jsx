@@ -122,10 +122,11 @@ export default function XacNhan({
                             Nhận từ {luuTru.gio_nhan_phong}, trả trước{" "}
                             {luuTru.gio_tra_phong}, giờ Việt Nam. Hủy miễn phí
                             trước giờ nhận{" "}
-                            {chinhSach.so_gio_huy_mien_phi_truoc_khi_nhan} giờ;
-                            phí hủy muộn{" "}
+                            {chinhSach.so_gio_huy_mien_phi_truoc_khi_nhan} giờ.
+                            Phí hủy muộn{" "}
                             {Number(chinhSach.phan_tram_phi_huy_muon)}%.
                         </p>
+                        <p>Nếu quá {luuTru.so_gio_cho_khong_den} giờ kể từ giờ nhận phòng mà khách vẫn chưa đến, khách sạn có thể giải phóng phòng và chỉ giữ tiền cọc của phòng đó.</p>
                         {taiQuay ? <p className="alert alert-info">Thanh toán tại khách sạn. Chưa thu tiền trong bước đặt phòng này.</p> : <fieldset className="mb-3">
                             <legend className="h6">Hình thức thanh toán</legend>
                             <label className="d-block mb-2"><input type="radio" name="hinh_thuc" value="tai_khach_san" checked={data.hinh_thuc === 'tai_khach_san'} onChange={e => setData('hinh_thuc', e.target.value)} /> Thanh toán tại khách sạn</label>

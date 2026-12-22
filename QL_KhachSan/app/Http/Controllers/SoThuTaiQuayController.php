@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PhiHuyVaKhongDen;
 use App\Services\SoThuTaiQuay;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,9 +53,8 @@ class SoThuTaiQuayController extends Controller
             ->join('chi_tiet_dat_phong as d', 'd.id', '=', 's.chi_tiet_dat_phong_id')
             ->where('d.phieu_dat_phong_id', $phieu)->where('s.trang_thai', 'da_phuc_vu')
             ->selectRaw('COALESCE(SUM(s.so_luong * s.don_gia), 0) as tong')->value('tong');
-        $releases = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $phieu)
-            ->whereIn('hanh_dong', ['duyet_huy', 'danh_dau_khong_den'])->get();
-        $fees = $releases->sum(fn ($event) => (int) (json_decode($event->noi_dung_thay_doi, true)['sau']['phi_da_chot'] ?? 0));
+        $releases = PhiHuyVaKhongDen::daChot($phieu);
+        $fees = $releases->sum('phi_da_chot');
 
         return Inertia::render('LeTan/SoThu/ChiTiet', [
             'daGiaiPhong' => $releases->isNotEmpty(), 'phieu' => $booking, 'tongTienPhong' => $total, 'tienPhongConHieuLuc' => $activeRoomTotal,

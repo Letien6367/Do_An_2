@@ -1,0 +1,163 @@
+.shift-home, .shift-metrics, .shift-main, .shift-side, .shift-agenda {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+.shift-home { grid-template-columns: minmax(0, 1fr); }
+.shift-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shift-main { grid-template-columns: minmax(0, 1.85fr) minmax(20rem, 1fr); }
+.shift-side { grid-template-rows: auto 1fr; }
+.shift-agenda { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shift-home .work-panel { padding: clamp(1rem, 1.6vw, 1.55rem); }
+.shift-home .work-panel h2 {
+    margin: 0;
+    font: 500 1.38rem/1.35 var(--serif);
+}
+.shift-metrics .admin-metric { gap: .45rem; }
+.shift-metrics .admin-metric h2 { line-height: 1.4; }
+.shift-metrics .admin-metric small { display: block; }
+.shift-title, .shift-row, .shift-title a, .shift-search, .shift-empty {
+    display: flex;
+    gap: .55rem;
+    align-items: center;
+}
+.shift-title { justify-content: space-between; flex-wrap: wrap; }
+.shift-title a { gap: .25rem; text-decoration: none; font-size: .84rem; font-weight: 600; }
+.shift-title a:hover { text-decoration: underline; }
+.shift-search { margin-top: .85rem; }
+.shift-search .form-control { min-width: 0; font-size: .88rem; height: 44px; }
+.shift-search .btn { flex: none; }
+.shift-row {
+    color: var(--ink);
+    font-size: .9rem;
+    text-decoration: none;
+    padding-block: .88rem;
+    gap: .72rem;
+    border-top: 1px solid var(--admin-line);
+}
+.shift-tasks h2, .shift-schedule .shift-title { padding-bottom: .9rem; }
+.shift-row:last-child { padding-bottom: .15rem; }
+.shift-row span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.shift-row small { color: var(--muted); display: block; }
+.shift-row svg { color: var(--muted); flex: none; }
+.shift-row:hover span { text-decoration: underline; text-underline-offset: .2rem; }
+.shift-count {
+    min-width: 1.8rem;
+    padding: .18rem .42rem;
+    font-size: .82rem;
+    text-align: center;
+    border-radius: .43rem;
+    background: var(--admin-paper);
+    color: var(--muted);
+}
+.shift-count.active { color: var(--brass); background: color-mix(in srgb, var(--brass) 12%, transparent); }
+.shift-empty {
+    padding: 1rem 0 .1rem;
+    border-top: 1px solid var(--admin-line);
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+}
+.shift-filters {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+    gap: .5rem;
+}
+.shift-filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .35rem .72rem;
+    border-radius: 2rem;
+    border: 1px solid var(--admin-line);
+    background: transparent;
+    font-weight: 500;
+    font-size: .8rem;
+    color: var(--ink);
+    min-height: 34px;
+}
+.shift-filters button[aria-pressed="true"] {
+    color: var(--admin-surface);
+    background: var(--forest);
+    border-color: var(--forest);
+}
+.shift-filters button:hover, .shift-room:has(a:hover) { border-color: var(--forest); }
+.shift-home :is(button, a):focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+.shift-notice { display: block; margin-bottom: .8rem; font-size: .86rem; }
+.shift-floor {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: .6rem;
+    padding-block: .65rem;
+    border-top: 1px solid var(--admin-line);
+}
+.shift-floor:last-child { padding-bottom: 0; }
+.shift-floor h3 { margin: 0; font: 600 .85rem/1.4 var(--bs-font-sans-serif); overflow-wrap: anywhere; }
+.shift-rooms { display: grid; gap: .5rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shift-home [data-state] { --tone: #37956d; }
+.shift-home [data-state="Đang ở"] { --tone: #538dca; }
+.shift-home :is([data-state="Đã xếp"], [data-state="Có lịch sắp tới"]) { --tone: #9681c6; }
+.shift-home :is([data-state="Cần dọn"], [data-state="Đang dọn"]) { --tone: #d3963a; }
+.shift-home :is([data-state="Có sự cố"], [data-state="Bảo trì"]) { --tone: #cf6757; }
+.shift-dot { flex: none; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--tone); }
+.shift-room {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .25rem;
+    min-width: 0;
+    padding: .55rem .68rem;
+    min-height: 42px;
+    background: color-mix(in srgb, var(--tone) 8%, var(--admin-surface));
+    border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--admin-surface));
+    border-radius: .45rem;
+    color: var(--ink);
+    font-size: .93rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.shift-room-main {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .28rem .42rem;
+    color: inherit;
+    text-decoration: none;
+}
+a.shift-room-main:hover strong { text-decoration: underline; }
+.shift-room > a:not(.shift-room-main) { font-size: .77rem; text-underline-offset: .17em; }
+.shift-room small { color: var(--muted); font-size: .77rem; }
+@media (max-width: 1280px) {
+    .shift-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .shift-floor { grid-template-columns: 3.4rem minmax(0, 1fr); }
+}
+@media (max-width: 1140px) {
+    .shift-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shift-main { grid-template-columns: minmax(0, 1fr); }
+    .shift-rooms { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 730px) {
+    .shift-metrics, .shift-main, .shift-side, .shift-agenda, .shift-home { gap: .75rem; }
+    .shift-metrics .admin-metric { display: block; position: relative; padding: .85rem; }
+    .shift-metrics .admin-metric-icon {
+        position: absolute;
+        right: .75rem;
+        top: .7rem;
+        width: 1.7rem;
+        height: 1.7rem;
+    }
+    .shift-metrics .admin-metric-icon svg { width: 16px; height: 16px; }
+    .shift-metrics .admin-metric h2 { min-height: 2.8em; padding-right: 1.8rem; font-size: .81rem; }
+    .shift-metrics .admin-metric small { font-size: .75rem; }
+    .shift-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shift-agenda { grid-template-columns: minmax(0, 1fr); }
+    .shift-floor { grid-template-columns: minmax(0, 1fr); }
+    .shift-home .work-panel h2 { font-size: 1.19rem; }
+    .shift-filters button { min-height: 40px; }
+}
+@media (max-width: 380px) {
+    .shift-metrics .admin-metric-icon { display: none; }
+    .shift-metrics .admin-metric h2 { padding-right: 0; }
+}

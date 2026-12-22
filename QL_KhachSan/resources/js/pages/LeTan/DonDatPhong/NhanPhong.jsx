@@ -1,4 +1,5 @@
 import { useXacNhan } from '../../../components/XacNhanThaoTac';
+import { hienNgay } from '../../../components/LichXepPhong';
 import { Link, router, useForm } from "@inertiajs/react";
 import { useState } from "react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
@@ -19,7 +20,17 @@ export default function NhanPhong({ chiTiet: d, phongTrong, coTheNhan, coTheNhan
     const base = `/le-tan/don-dat-phong/${d.phieu_id}/phong/${d.id}`;
     return <NhanVienLayout title={`Phòng đặt #${d.id}`} description={`${d.ma} · ${d.ten_loai_phong}`} panel={false}>
         <Link href={`/le-tan/don-dat-phong/${d.phieu_id}`} className="d-inline-block mb-3">← Về đơn đặt phòng</Link>
-        <section className="work-panel mb-4"><h2 className="h5">Lịch ở</h2><p>{d.ngay_nhan} → {d.ngay_tra} · {d.so_khach} khách</p><p>Số phòng: <strong>{d.so_phong || "Chưa xếp"}</strong></p><p>Trạng thái: {d.thoi_diem_tra_phong ? `Đã trả lúc ${d.thoi_diem_tra_phong}` : d.thoi_diem_nhan_phong ? `Đã nhận lúc ${d.thoi_diem_nhan_phong}` : d.con_giu_cho ? "Chưa nhận phòng" : "Đã giải phóng phòng"}</p></section>
+        <section className="work-panel mb-4">
+            <h2 className="h5">Lịch ở</h2>
+            <p>{hienNgay(d.ngay_nhan)} → {hienNgay(d.ngay_tra)} · {d.so_khach} khách</p>
+            {d.so_phong && <p>Đã xếp phòng <strong>{d.so_phong}</strong></p>}
+            {choNhan && !d.so_phong && <p>Chưa xếp số phòng</p>}
+            <p>{d.thoi_diem_tra_phong ? `Đã trả lúc ${d.thoi_diem_tra_phong}` : d.thoi_diem_nhan_phong ?
+                `Đã nhận lúc ${d.thoi_diem_nhan_phong}` : d.con_giu_cho ? "Chưa nhận phòng" : "Đã giải phóng phòng"}</p>
+            {choNhan && <Link href={"/le-tan/bang-phong?ngay=" + d.ngay_nhan}>
+                Xem bảng lễ tân ngày {hienNgay(d.ngay_nhan)}
+            </Link>}
+        </section>
         {!d.so_phong && choNhan && <form className="work-panel mb-4" noValidate onSubmit={e => { e.preventDefault(); assign.transform(data => ({ ...data, danh_sach_khach: tenNguoiO.split("\n").map(name => name.trim()).filter(Boolean) })); assign.post(`${base}/xep`); }}><h2 className="h5">Xếp phòng vật lý</h2>
             {phongTrong.length === 0 ? <p role="status" className="alert alert-warning">Chưa có phòng cùng loại sạch và trống cho toàn kỳ. Hãy kiểm tra lịch phòng hoặc bảo trì.</p> : <><div className="mb-3"><label htmlFor="phong-xep" className="form-label">Phòng trống</label><select id="phong-xep" className="form-select" value={assign.data.phong_id} onChange={e => assign.setData("phong_id", e.target.value)}><option value="">Chọn phòng</option>{phongTrong.map(room => <option key={room.id} value={room.id}>Phòng {room.so_phong} · tầng {room.tang}</option>)}</select><small className="text-danger">{assign.errors.phong_id}</small></div>
                 <div className="mb-3"><label htmlFor="nguoi-o" className="form-label">Tên người ở, mỗi dòng một người</label><textarea id="nguoi-o" className="form-control" rows="4" value={tenNguoiO} onChange={e => setTenNguoiO(e.target.value)} /><small className="text-muted">Tối đa {d.so_khach} người.</small><small className="text-danger d-block">{Object.entries(assign.errors).filter(([key]) => key === "danh_sach_khach" || key.startsWith("danh_sach_khach.")).map(([, message]) => message).join(" ")}</small></div>

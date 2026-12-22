@@ -35,12 +35,46 @@ class PhanQuyenTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('tongQuan.loai_phong', DB::table('loai_phong')->count())
                 ->where('tongQuan.dang_mo_ban', DB::table('loai_phong')->where('dang_hoat_dong', true)->count())
-                ->where('tongQuan.nhan_vien', User::where('dang_hoat_dong', true)->count())
+                ->where('tongQuan.nhan_vien', User::whereIn('vai_tro', ['le_tan', 'quan_tri_vien'])->where('dang_hoat_dong', true)->count())
                 ->has('hoatDong', 5)
                 ->has('hoatDong.0', fn (Assert $log) => $log
                     ->has('id')->has('thoi_diem_tao')
                     ->where('hanh_dong', 'cap_nhat_nhan_vien')->where('nguoi_thuc_hien', $admin->ten))
                 ->missing('auth.user.password'));
+    }
+
+    public function test_admin_overview_separates_reception_accounts_from_customer_profiles(): void
+    {
+        $this->withoutVite();
+        $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
+        $reception = User::where('vai_tro', 'le_tan')->count();
+        $active = User::where('vai_tro', 'le_tan')->where('dang_hoat_dong', true)->count();
+        $customers = DB::table('khach_hang')->count();
+        $linked = DB::table('khach_hang')->whereNotNull('nguoi_dung_id')->count();
+        $staff = User::whereIn('vai_tro', ['le_tan', 'quan_tri_vien'])->where('dang_hoat_dong', true)->count();
+
+        $receptionist = User::factory()->create(['vai_tro' => 'le_tan']);
+        User::factory()->create(['vai_tro' => 'le_tan', 'dang_hoat_dong' => false]);
+        $guest = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $tier = DB::table('hang_thanh_vien')->where('ma', 'THUONG')->value('id');
+        DB::table('khach_hang')->insert([
+            ['ten' => 'Khách có tài khoản', 'nguoi_dung_id' => $guest->id, 'hang_thanh_vien_id' => $tier],
+            ['ten' => 'Khách vãng lai', 'nguoi_dung_id' => null, 'hang_thanh_vien_id' => $tier],
+        ]);
+
+        $this->actingAs($admin)->get('/quan-tri')->assertInertia(fn (Assert $page) => $page
+            ->where('tongQuan.nhan_vien', $staff + 1)
+            ->where('tongQuan.le_tan', $reception + 2)->where('tongQuan.le_tan_hoat_dong', $active + 1)
+            ->where('tongQuan.khach_hang', $customers + 2)->where('tongQuan.khach_co_tai_khoan', $linked + 1));
+        $this->get('/quan-tri/tai-khoan?vai_tro=le_tan')->assertInertia(fn (Assert $page) => $page
+            ->where('nhanVien.total', $reception + 2));
+        $this->get('/le-tan/khach-hang')->assertInertia(fn (Assert $page) => $page
+            ->where('khachHang.total', $customers + 2));
+
+        $receptionist->forceFill(['dang_hoat_dong' => false])->save();
+        $this->get('/quan-tri')->assertInertia(fn (Assert $page) => $page
+            ->where('tongQuan.le_tan', $reception + 2)->where('tongQuan.le_tan_hoat_dong', $active)
+            ->where('tongQuan.nhan_vien', $staff));
     }
 
     public function test_role_pages_enforce_access_and_share_navigation_permissions(): void

@@ -86,7 +86,12 @@ class BaoCaoTest extends TestCase
         $this->get('/quan-tri/bao-cao/doanh-thu?nhom=sai')->assertSessionHasErrors('nhom');
         $this->travelTo(CarbonImmutable::parse('2026-11-30 18:00:00', 'UTC'));
         $this->get('/quan-tri')->assertInertia(fn ($page) => $page
-            ->where('ngayBaoCao', '2026-12-01')->where('tongQuan.thuc_thu_hom_nay', 150000));
+            ->where('ngayBaoCao', '2026-12-01')->where('tongQuan.thuc_thu_hom_nay', 150000)
+            ->where('tongQuan.doanh_thu_hom_nay', 1005000)->where('tongQuan.so_hoa_don', 1)
+            ->where('tongQuan.da_hoan', 50000)->has('theoNgay', 7)
+            ->where('theoNgay.5.ky', '2026-11-30')->where('theoNgay.5.thu_rong', 300000)
+            ->where('theoNgay.5.doanh_thu', 0)->where('theoNgay.6.doanh_thu', 1005000)
+            ->where('theoNgay.6.thu_rong', 150000)->where('donThang.truc_tuyen', 0));
         $staff = User::factory()->create(['vai_tro' => 'le_tan']);
         $guest = User::factory()->create(['vai_tro' => 'khach_hang']);
         $this->actingAs($staff)->get('/quan-tri/bao-cao/doanh-thu')->assertForbidden();
@@ -120,7 +125,38 @@ class BaoCaoTest extends TestCase
         $this->actingAs($f['admin'])->get('/quan-tri')->assertInertia(fn ($page) => $page
             ->where('ngayBaoCao', '2026-12-08')
             ->where('tongQuan.phong_dang_mo', $activeRooms + 1)
+            ->where('tongQuan.don_hom_nay', 2)->where('donThang.truc_tuyen', 3)->where('donThang.tai_quay', 0)
+            ->where('donThang.trang_thai.da_xac_nhan', 2)->where('choXuLy.xac_nhan', 1)
+            ->has('theoNgay', 8)->where('theoNgay.7.thu_rong', 0)
             ->where('tongQuan.dem_phong_hom_nay', 2));
+    }
+
+    public function test_admin_dashboard_separates_pending_refunds_from_cash_and_protects_guest_details(): void
+    {
+        $this->withoutVite();
+        $this->travelTo(CarbonImmutable::parse('2026-12-22 14:30', 'Asia/Ho_Chi_Minh'));
+        $f = $this->fixture();
+        $booking = $this->booking($f, 'da_huy', '2026-12-21 07:00:00', 'tai_quay');
+        $deposit = DB::table('giao_dich_thanh_toan')->insertGetId([
+            'phieu_dat_phong_id' => $booking, 'loai' => 'dat_coc', 'so_tien' => 500000,
+            'ma_yeu_cau_giao_dich' => bin2hex(random_bytes(8)), 'phuong_thuc' => 'tien_mat',
+            'trang_thai' => 'thanh_cong', 'thoi_diem_thanh_toan' => '2026-12-21 07:00:00',
+        ]);
+        foreach (['cho_xu_ly', 'thanh_cong', 'that_bai'] as $status) {
+            DB::table('giao_dich_thanh_toan')->insert([
+                'phieu_dat_phong_id' => $booking, 'loai' => 'hoan_tien', 'so_tien' => 100000, 'giao_dich_goc_id' => $deposit,
+                'ma_yeu_cau_giao_dich' => bin2hex(random_bytes(8)), 'phuong_thuc' => 'tien_mat', 'trang_thai' => $status,
+                'thoi_diem_thanh_toan' => $status === 'thanh_cong' ? '2026-12-22 01:00:00' : null,
+            ]);
+        }
+        $this->actingAs($f['admin'])->get('/quan-tri')->assertInertia(fn ($page) => $page
+            ->where('tongQuan.doanh_thu_hom_nay', 0)->where('tongQuan.thuc_thu_hom_nay', -100000)
+            ->where('theoNgay.20.thu_rong', 500000)->where('theoNgay.21.thu_rong', -100000)
+            ->where('donThang.tai_quay', 1)->where('donThang.trang_thai.da_huy', 1)
+            ->has('choXuLy.hoan_tien', 1)->where('choXuLy.hoan_tien.0.phieu_dat_phong_id', $booking)
+            ->missing('choXuLy.hoan_tien.0.ma_yeu_cau_giao_dich')->missing('lichNhan')->missing('lichTra'));
+        $this->actingAs(User::factory()->create(['vai_tro' => 'le_tan']))->get('/quan-tri')->assertForbidden();
+        $this->get('/le-tan')->assertInertia(fn ($page) => $page->missing('theoNgay')->missing('choXuLy.hoan_tien'));
     }
 
     public function test_capacity_uses_room_nights_minus_maintenance_and_counts_each_order_once(): void

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\KhachHang;
 use App\Models\LoaiPhong;
 use App\Services\GuiYeuCauDoiHuy;
+use App\Services\PhiHuyVaKhongDen;
 use App\Services\TaoPhieuDatPhong;
 use App\Services\VnPaySandbox;
 use Carbon\CarbonImmutable;
@@ -157,9 +158,7 @@ class DatPhongOnlineController extends Controller
             ->orderBy('id')->get(['loai', 'phuong_thuc', 'so_tien', 'trang_thai', 'thoi_diem_thanh_toan']);
         $paid = $payments->where('trang_thai', 'thanh_cong')->sum(fn ($item) => (int) $item->so_tien * ($item->loai === 'hoan_tien' ? -1 : 1));
         $deposit = $payments->where('trang_thai', 'thanh_cong')->where('loai', 'dat_coc')->sum(fn ($item) => (int) $item->so_tien);
-        $feeTotal = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking->id)
-            ->whereIn('hanh_dong', ['duyet_huy', 'danh_dau_khong_den'])->get(['noi_dung_thay_doi'])
-            ->sum(fn ($row) => (int) (json_decode($row->noi_dung_thay_doi, true)['sau']['phi_da_chot'] ?? 0));
+        $feeTotal = PhiHuyVaKhongDen::daChot($booking->id)->sum('phi_da_chot');
         $services = DB::table('phieu_dich_vu')->whereIn('chi_tiet_dat_phong_id', $details->pluck('id'))
             ->orderBy('id')->get(['chi_tiet_dat_phong_id', 'ten_dich_vu', 'so_luong', 'don_gia', 'trang_thai']);
         $invoice = DB::table('hoa_don')->where('phieu_dat_phong_id', $booking->id)->first();

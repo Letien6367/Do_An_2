@@ -58,11 +58,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/dang-nhap', [TaiKhoanController::class, 'dangNhap'])->middleware('throttle:10,1');
     Route::inertia('/quen-mat-khau', 'TaiKhoan/QuenMatKhau')->name('password.request');
     Route::post('/quen-mat-khau', [MatKhauController::class, 'guiMa'])->middleware('throttle:password-email');
-    Route::get('/xac-minh-otp', [MatKhauController::class, 'nhapMa'])->name('password.otp');
-    Route::post('/xac-minh-otp', [MatKhauController::class, 'xacMinh'])->middleware('throttle:password-reset');
-    Route::get('/dat-lai-mat-khau', [MatKhauController::class, 'nhapMatKhau'])->name('password.reset');
-    Route::post('/dat-lai-mat-khau', [MatKhauController::class, 'datLai'])->middleware('throttle:password-reset');
 });
+Route::get('/xac-minh-otp', [MatKhauController::class, 'nhapMa'])->name('password.otp');
+Route::post('/xac-minh-otp', [MatKhauController::class, 'xacMinh'])->middleware('throttle:password-reset');
+Route::get('/dat-lai-mat-khau', [MatKhauController::class, 'nhapMatKhau'])->name('password.reset');
+Route::post('/dat-lai-mat-khau', [MatKhauController::class, 'datLai'])->middleware('throttle:password-reset');
 Route::get('/quan-tri/nhan-vien', fn (\Illuminate\Http\Request $request) => to_route('admin.staff', $request->query()))->middleware(['auth', 'can:quan_ly_nhan_vien']);
 Route::middleware(['auth', 'can:quan_ly_nhan_vien'])->prefix('quan-tri/tai-khoan')->group(function () {
     Route::get('/', [NhanVienController::class, 'index'])->name('admin.staff');
@@ -93,6 +93,9 @@ Route::middleware(['auth', 'can:quan_ly_chinh_sach'])->group(function () {
 });
 Route::post('/dang-xuat', [TaiKhoanController::class, 'dangXuat'])->middleware('auth')->name('logout');
 Route::middleware('auth')->group(function () {
+    Route::inertia('/doi-mat-khau', 'TaiKhoan/DoiMatKhau')->name('password.edit');
+    Route::post('/doi-mat-khau/gui-ma', [MatKhauController::class, 'guiMaTaiKhoan'])->middleware('throttle:password-email');
+    Route::patch('/doi-mat-khau', [MatKhauController::class, 'doi'])->middleware('throttle:5,1,doi-mat-khau')->name('password.update');
     Route::get('/dat-phong-cua-toi', [LichSuDatPhongController::class, 'index'])->name('bookings.history');
     Route::get('/ho-so/nhan-phieu-tai-quay', [NhanPhieuTaiQuayController::class, 'create']);
     Route::post('/ho-so/nhan-phieu-tai-quay', [NhanPhieuTaiQuayController::class, 'store'])->middleware('throttle:5,1');

@@ -27,6 +27,7 @@ const groups = [
         ['chinhSach', '/quan-tri/chinh-sach', 'Chính sách hủy', 'document'],
     ]],
     ['Hệ thống', [
+        ['leTan', '/doi-mat-khau', 'Đổi mật khẩu', 'key'],
         ['nhanVien', '/quan-tri/tai-khoan', 'Tài khoản', 'user'],
         ['nhatKy', '/quan-tri/nhat-ky', 'Nhật ký', 'clock'],
     ]],
