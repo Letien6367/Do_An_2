@@ -23,7 +23,7 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | [T03](tasks/T03.md) · Dữ liệu mẫu dùng lại được | Nền tảng | T02 | Đạt · [nhật ký](#t03-03122026) |
 | [T04](tasks/T04.md) · Đăng ký, đăng nhập và đăng xuất | F01 | T03 | Đạt · [nhật ký](#t04-03122026) |
 | [T05](tasks/T05.md) · Hồ sơ, đổi và đặt lại mật khẩu | F01 | T04 | Đạt · [nhật ký](#t05-03122026) · [đổi mật khẩu và xác minh OTP khi đang đăng nhập](#t05-22122026) |
-| [T06](tasks/T06.md) · Phân quyền và bố cục cho từng vai trò | F01 F08 F09 F12 | T04 | Đạt · [nhật ký](#t06-03122026) · [tổng quan quản trị, lễ tân và khách hàng](#t06-22122026) |
+| [T06](tasks/T06.md) · Phân quyền và bố cục cho từng vai trò | F01 F08 F09 F12 | T04 | Đạt · [nhật ký](#t06-03122026) · [tổng quan quản trị, lễ tân và khách hàng](#t06-22122026) · [lỗi nhập liệu](#t06-23122026) |
 | [T07](tasks/T07.md) · Ghi và tra cứu nhật ký thao tác | F12 | T06 | Đạt · [nhật ký](#t07-03122026) |
 | [T08](tasks/T08.md) · Quản lý tài khoản nhân viên | F12 | T07 | Đạt · [nhật ký](#t08-03122026) |
 
@@ -49,7 +49,7 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | [T19](tasks/T19.md) · Lịch sử và chi tiết đơn của khách | F05 | T18 | Chưa làm |
 | [T20](tasks/T20.md) · Đặt tại quầy và tra cứu hồ sơ khách | F01 F08 F12 | T07, T17, T19 | Chưa làm |
 | [T21](tasks/T21.md) · Giữ chỗ có hạn và tự giải phóng | F03 F04 | T17 | Chưa làm |
-| [T22](tasks/T22.md) · Sổ thu, cọc và hoàn tiền tại quầy | F04 F10 | T07, T20 | Đạt · [nhật ký](#t22-04122026) |
+| [T22](tasks/T22.md) · Sổ thu, cọc và hoàn tiền tại quầy | F04 F10 | T07, T20 | Đạt · [nhật ký](#t22-04122026) · [phiếu thu tiền mặt](#t22-23122026) |
 | [T23](tasks/T23.md) · Đặt cọc online qua cổng sandbox | F04 | T18, T21, T22 | Đang làm · [nhật ký](#t23-04122026) |
 | [T24](tasks/T24.md) · Khách gửi yêu cầu đổi ngày hoặc hủy | F05 | T19 | Đang làm · [nhật ký](#t24-04122026) |
 | [T24A](tasks/T24A.md) · Quản lý đơn đặt phòng online và tại quầy | F05 F08 | T20, T22, T24 | Đang làm · [nhật ký](#t24a-06122026) |
@@ -61,14 +61,14 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 
 | Task | Chức năng | Cần đạt trước | Trạng thái |
 |---|---|---|---|
-| [T28](tasks/T28.md) · Bảng lễ tân và sơ đồ phòng | F08 F09 | T06, T15, T20 | Đạt · [nhật ký](#t25t29-06122026) · [tổng quan ca](#t28-22122026) · [lịch xếp phòng](#t28-lich-22122026) |
+| [T28](tasks/T28.md) · Bảng lễ tân và sơ đồ phòng | F08 F09 | T06, T15, T20 | Đạt · [nhật ký](#t25t29-06122026) · [tổng quan ca](#t28-22122026) · [lịch xếp phòng](#t28-lich-22122026) · [lịch sử nhận và trả](#t28-23122026) |
 | [T29](tasks/T29.md) · Xếp phòng và làm thủ tục nhận phòng | F08 | T17, T28 | Đạt · [nhật ký](#t25t29-06122026) |
 | [T30](tasks/T30.md) · Chuyển phòng trong kỳ lưu trú | F08 | T29 | Đang làm · [nhật ký](#t30t34-06122026) |
 | [T31](tasks/T31.md) · Gia hạn kỳ nghỉ | F08 | T13, T14, T29 | Đang làm · [nhật ký](#t30t34-06122026) |
 | [T32](tasks/T32.md) · Quản lý danh mục dịch vụ | F10 F11 | T07 | Đang làm · [nhật ký](#t30t34-06122026) |
 | [T33](tasks/T33.md) · Đặt và ghi nhận sử dụng dịch vụ | F03 F10 | T18, T29, T32 | Đang làm · [nhật ký](#t30t34-06122026) |
 | [T34](tasks/T34.md) · Trả từng phòng và chốt đêm thực ở | F08 F09 F10 | T22, T26, T29, T33 | Đang làm · [nhật ký](#t30t34-06122026) |
-| [T35](tasks/T35.md) · Quyết toán và phát hành hóa đơn | F05 F10 | T22, T26, T33, T34 | Chưa làm |
+| [T35](tasks/T35.md) · Quyết toán và phát hành hóa đơn | F05 F10 | T22, T26, T33, T34 | Đang làm · [xem và in hóa đơn](#t35-23122026) |
 | [T36](tasks/T36.md) · Tích lũy đêm và hiển thị quyền lợi VIP | F06 | T11, T19, T34 | Chưa làm |
 | [T37](tasks/T37.md) · Phân công dọn phòng và báo hỏng | F09 | T15, T30, T34 | Chưa làm |
 
@@ -83,6 +83,14 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 | [T42](tasks/T42.md) · Nghiệm thu tích hợp và hướng dẫn demo | F01 F02 F03 F04 F05 F06 F07 F08 F09 F10 F11 F12 F13 | T08, T23, T25, T27, T31, T35, T36, T37, T38, T40, T41 | Đang làm · [nhật ký](#t40t42-06122026) |
 
 ## Nhật ký thực hiện
+
+### T06 23/12/2026
+
+**Đạt.** Đã rà soát 52 biểu mẫu React. Các ô có thể bật thông báo mặc định của trình duyệt nay hiển thị lỗi tiếng Việt màu đỏ ngay dưới ô. Trình duyệt vẫn chặn dữ liệu sai. Khi gửi, con trỏ chuyển đến ô sai đầu tiên. Lỗi nhập liệu tự cập nhật khi sửa. Giữ các biểu mẫu đã dùng `noValidate` và báo lỗi từ Laravel.
+
+Thêm `resources/js/components/ONhap.jsx`. Cập nhật `TimPhongTrangChu.jsx`, `TroLyKhachSan.jsx` và các trang trong `resources/js/pages` gồm `TaiKhoan/XacMinhOtp.jsx`, `NguoiDung/LoaiPhong/{DanhSach,ChiTiet}.jsx`, `NguoiDung/DatPhong/ThanhCong.jsx`, `LeTan/{TrangChu,BangPhong}.jsx`, `LeTan/DonDatPhong/{ChiTiet,NhanPhong}.jsx`, `LeTan/{KhachHang,DonPhong}/DanhSach.jsx`, `LeTan/SoThu/ChiTiet.jsx`, `QuanTri/BaoCao/CongSuat.jsx` và `QuanTri/NhanVien/DanhSach.jsx`.
+
+`npm.cmd run build` và `git diff --check` đạt. `php artisan test --compact --colors=never` đạt 250 ca với 4.486 kiểm chứng. Playwright chạy Chrome ở 1440 px chế độ tối và 390 px chế độ sáng trên MySQL thử nghiệm. Đã thử ô trống, số ngoài giới hạn, số thập phân, ngày sai, mã OTP sai định dạng và nội dung quá ngắn. Đã kiểm tra tìm phòng, trợ lý, tra đơn, thu tiền mặt, mã chuyển khoản, đề nghị và duyệt hoàn, hủy đơn và từng phòng, gia hạn, dịch vụ, xử lý báo hỏng và báo cáo công suất. Các ca đã thử hiện dòng báo lỗi màu đỏ dưới ô, không bật thông báo mặc định, không tràn ngang và không có lỗi JavaScript.
 
 ### Gọn menu khu vực làm việc 03/12/2026
 
@@ -364,6 +372,16 @@ File thay đổi: `config/khach_san.php`, `app/Services/{TaoPhieuDatPhong,GiuCho
 
 Kiểm thử MySQL thật đạt trước hạn 14 phút còn giữ, đúng hạn 15 phút giải phóng, lượt mã được dùng lại, gọi lệnh hai lần chỉ một nhật ký, xác nhận trước hạn không bị lệnh hết hạn thu hồi, hai kết nối tranh khóa chỉ một chuyển trạng thái. HTTP kiểm tra khách chọn chờ cọc, số cọc và gửi lại không sinh thêm phiếu. `php artisan test --compact` đạt **77 test / 1422 assertions**. `npm.cmd run build`, Pint và `php artisan schedule:list` đạt. Chrome 1440/390 px kiểm tra lựa chọn chờ cọc trong trang xác nhận, số cọc, không lỗi JavaScript và không tràn ngang. Dữ liệu thử cũ `WEB18` không có đơn liên quan được dọn khỏi `quanlykhachsan_test` để chạy bộ test. Database làm việc không bị xóa hoặc thay đổi trong kiểm thử này.
 
+### T22 23/12/2026
+
+**Đạt.** Khi thu tiền mặt, lễ tân xác nhận đã nhận đủ tiền. Máy chủ tự cấp mã phiếu thu theo ID giao dịch (ví dụ `PT000028`) và ghi cùng mã vào nhật ký. Chuyển khoản vẫn cần mã giao dịch ngân hàng duy nhất. Đổi phương thức hoặc sửa thông tin thu sẽ bỏ tích xác nhận. Giữ nguyên chứng từ cũ, luồng hoàn và VNPAY.
+
+Giao diện cảnh báo nếu nhập vượt số còn thu và ẩn biểu mẫu khi đã thu đủ. Máy chủ khóa phiếu rồi tính lại số còn thu từ tổng hóa đơn hoặc từ tiền phòng còn hiệu lực sau giảm, dịch vụ đã phục vụ và phí đã chốt, trừ thu ròng. Gửi lại một yêu cầu đã thành công giữ nguyên giao dịch và mã phiếu thu.
+
+Đã sửa `app/Http/Controllers/SoThuTaiQuayController.php`, `app/Services/SoThuTaiQuay.php`, `resources/js/pages/LeTan/SoThu/ChiTiet.jsx`, `tests/Feature/SoThuTaiQuayTest.php`, `tests/Feature/T35T38Test.php` và `docs/PROGRESS.md`.
+
+`php artisan test --compact --colors=never` đạt 250 ca với 4.486 kiểm chứng trên MySQL thử nghiệm, gồm thu ròng sau hoàn, chống ghi trùng, chặn hoàn vượt khi chạy đồng thời, phân quyền, mã ngân hàng và hạn mức trước/sau hóa đơn. `npm.cmd run build`, `vendor/bin/pint.bat --test` trên bốn tệp PHP và `git diff --check` đạt. Chrome qua Playwright ở 1440 và 390 px đã thử sổ trống, cọc chuyển khoản 382.500 ₫, chặn nhập 9.725.000 ₫, thu tiền mặt 972.500 ₫ và kiểm tra lịch sử khi đã thu đủ. Không có lỗi JavaScript hoặc tràn ngang. Đã dọn dữ liệu và công cụ thử tạm.
+
 ### T22 04/12/2026
 
 Trạng thái **Đạt**. Thêm sổ thu từng phiếu tại `/le-tan/so-thu/{phieu}`, truy cập từ hồ sơ khách. Lễ tân/quản trị viên ghi cọc hoặc thu thêm bằng tiền mặt/chuyển khoản sau khi xác nhận đã nhận tiền và đối chiếu mã biên nhận/tham chiếu. Mã yêu cầu duy nhất; gửi lại cùng nội dung trả giao dịch cũ, nội dung khác bị chặn. Giao dịch thành công giữ nguyên, không có thao tác sửa/xóa. Tổng thu ròng tính riêng cọc + thanh toán − hoàn thành công; yêu cầu hoàn đang chờ không trừ tiền.
@@ -456,6 +474,12 @@ File thêm: `app/Services/{ChuyenPhongLuuTru,GiaHanLuuTru,DichVuLuuTru,TraPhongL
 
 File thay đổi: `app/Http/Controllers/LoaiPhongController.php`, `app/Http/Requests/LoaiPhongRequest.php`, `resources/js/pages/QuanTri/LoaiPhong/BieuMau.jsx`, `tests/Feature/LoaiPhongTest.php`, `docs/PROGRESS.md`. `php artisan test --filter=LoaiPhongTest --compact`: 6 test / 61 assertions; `php artisan test --compact`: 112 test / 1906 assertions; `npm.cmd run build`, `php -l` và Pint đạt. Chưa kiểm tra trực quan bằng trình duyệt trên desktop/điện thoại; cần kiểm tra chọn ảnh thật, xem trước và hiển thị sau lưu để đóng mục này.
 
+### T35 23/12/2026
+
+**Đạt phần xem và in hóa đơn.** Đã sửa `resources/js/pages/HoaDon/ChiTiet.jsx`, thêm `resources/css/hoa-don.css` và cập nhật nhật ký này. Bản in A4 dùng logo An Nhiên, giờ Việt Nam, mô tả tiếng Việt và số tiền căn phải. Bảng kê lặp tiêu đề khi sang trang, giữ phần tổng tiền và lời cảm ơn cùng nhau. Màn hình nhỏ hiển thị nhãn và giá trị theo từng khoản. Giữ nguyên dữ liệu lúc phát hành và phân biệt số còn thu hoặc cần hoàn hiện tại.
+
+`npm.cmd run build` và `git diff --check` đạt. `php artisan test --compact --colors=never` đạt 250 ca với 4.486 kiểm chứng trên MySQL thử nghiệm, gồm quyết toán, chống lập trùng, giữ giá lúc lập và quyền xem hóa đơn. Playwright mở trang thật trên Chrome ở 320, 390, 515, 768 và 1440 px. Đã kiểm tra PDF A4 bằng PyMuPDF với hóa đơn còn thu 972.500 ₫, đã trả đủ, không phát sinh và hóa đơn 38 dòng có khoản cần hoàn. Bản dài in 3 trang, không mất dòng hoặc cắt số tiền. Chưa in trên máy in vật lý.
+
 ### T35–T39 · 06/12/2026
 
 **T35 · Đang làm.** Đã thêm quyết toán thủ công sau khi đơn hoàn tất/hủy/không đến, chụp từng đêm `da_o`, dịch vụ `da_phuc_vu` và từng phí đã chốt vào `hoa_don` + `chi_tiet_hoa_don` trong một transaction. Mỗi đơn chỉ có một hóa đơn; sổ thu hiển thị tổng hóa đơn và số dư hiện tại, cho thu phí còn thiếu trên đơn hủy/không đến sau khi lập hóa đơn và chặn thu vượt; khoản hoàn xử lý bằng luồng sổ thu. Trang hóa đơn xem/in cho nhân viên và chủ đơn hiển thị số còn lúc lập và số dư hiện tại. Test 2 đêm × 855.000đ + 100.000đ dịch vụ − 300.000đ cọc = 1.510.000đ; hủy chỉ còn phí, gửi lại không trùng, đổi giá sau khi lập không sửa bản in, khách khác bị chặn.
@@ -501,6 +525,18 @@ Theo yêu cầu, đặt lại mật khẩu cho đúng năm email `thuong`, `vip`
 Ứng dụng đã đặt `APP_LOCALE=vi` nhưng thiếu `lang/vi/validation.php`, nên các form dùng `$request->validate()` không có thông báo riêng hiển thị khóa như `validation.required`. Bổ sung bản dịch quy tắc kiểm tra dữ liệu và tên trường thông dụng tại một chỗ; các thông báo nghiệp vụ đã viết riêng vẫn được ưu tiên. Kiểm thử HTTP đường tạo đơn tại quầy thiếu khách và bộ lọc Đơn đặt phòng sai kiểu/ngày đều trả câu tiếng Việt, cùng các quy tắc `required`, `min`, `between`, `email`. File thêm: `lang/vi/validation.php`, `tests/Feature/ThongBaoLoiTiengVietTest.php`; file sửa: `docs/PROGRESS.md`. `php artisan test --compact` đạt **125 test / 2134 assertions**, Pint và `php -l` đạt. Chưa kiểm tra trực quan toàn bộ form trên trình duyệt; cần mở lại trang để thấy thông báo mới.
 
 <a id="t28-lich-22122026"></a>
+
+### T28 23/12/2026
+
+**Đạt phần chờ trả phòng.** Khi chọn Hôm nay, bảng lễ tân liệt kê mọi phòng đã nhận và chưa trả theo ngày trả tăng dần. Nhãn phân biệt phòng quá ngày trả, trả hôm nay và đang lưu trú đến ngày sau. Nút Quản lý lưu trú mở đúng chi tiết phòng. Các ngày khác vẫn lọc theo ngày trả dự kiến. Số Phòng chờ trả hôm nay ở trang Tổng quan vẫn chỉ đếm phòng đến ngày trả.
+
+Đã cập nhật `app/Http/Controllers/BangLeTanController.php`, `resources/js/pages/LeTan/BangPhong.jsx`, `tests/Feature/T35T38Test.php` và `docs/PROGRESS.md`. Đối chiếu chỉ đọc cho thấy phòng 402 trong cột chờ trả ngày 23/12 và lịch dự kiến ngày 24/12. Chrome qua Playwright trên MySQL thử nghiệm ở 1440, 390 và 320 px đã kiểm tra thứ tự, nhãn ngày trả, mở chi tiết lưu trú và lịch trống. `php artisan test --compact --colors=never` đạt 251 ca với 4.592 kiểm chứng. `npm.cmd run build`, `vendor/bin/pint.bat --test` trên hai tệp PHP vừa sửa và `git diff --check` đạt.
+
+**Đạt.** Bảng lễ tân tách phòng chờ nhận, phòng chờ trả và lịch sử trong ngày theo giờ Việt Nam. Ngày tương lai hiển thị lịch dự kiến kể cả phòng chưa xếp. Khi khách nhận và trả cùng ngày, mỗi chi tiết đặt phòng có một dòng lịch sử với cả hai giờ. Khi trả sớm, lịch sử ghi rõ ngày trả dự kiến ban đầu. Tìm theo tên, số điện thoại hoặc mã đơn áp dụng cho cả ba danh sách. Mỗi danh sách có phân trang riêng.
+
+Đã sửa `app/Http/Controllers/BangLeTanController.php`, `resources/js/pages/LeTan/BangPhong.jsx`, `tests/Feature/{XuLyYeuCauTest,T35T38Test}.php` và `docs/PROGRESS.md`. Đã đổi các kiểm thử từng yêu cầu phòng trả xong xuất hiện ở cả hai cột sang kiểm tra đủ giờ nhận và trả trong lịch sử, số phòng đang chờ và mốc nửa đêm.
+
+`php artisan test --compact --colors=never` đạt 250 ca với 4.544 kiểm chứng. `npm.cmd run build` và `git diff --check` đạt. Chrome qua Playwright ở 1440, 390 và 320 px đã kiểm tra ngày có hai phòng trả sớm, tìm khách, ngày trống và lịch dự kiến trên MySQL thử nghiệm. `vendor/bin/pint.bat --test` đạt trên controller và T35T38Test. XuLyYeuCauTest vẫn còn bốn nhóm cảnh báo định dạng có từ trước.
 
 ### T28 · Lịch xếp phòng ngày 22/12/2026
 
@@ -796,3 +832,49 @@ Trợ lý ưu tiên câu trả lời sẵn trong ThongTinTuVan, sau đó kiểm 
 Chatbot chuyển câu chưa có đáp án mẫu đến Gemini để xét phạm vi theo ngữ cảnh và tư vấn trong cùng lượt, kể cả khi thiếu từ khóa. Đã thử yêu cầu chuẩn bị hoa và thiệp qua giao diện thật. TuVanTest và TimPhongTest đạt 14 ca, 206 kiểm chứng.
 
 Khi khách hỏi đơn đã tạo chưa sau khi bấm xác nhận, chatbot hướng dẫn đối chiếu trong Đặt phòng của tôi ngay cả khi Gemini gián đoạn. Đã thử câu hỏi trên giao diện và thấy liên kết lịch sử đơn. TuVanTest và TimPhongTest đạt 15 ca, 212 kiểm chứng.
+
+### Trợ lý khách sạn · Hội thoại theo tình huống · 22/12/2026
+
+Đã bổ sung ví dụ hội thoại và hướng dẫn phân loại cho Gemini, kết hợp cách nhận diện tiếng Việt trong Laravel. Bot phân biệt chờ cọc, chờ xác nhận, cọc quá hạn, hủy, hoàn tiền, đến trễ, khách không đến và trả phòng muộn. Mốc giờ lấy từ cấu hình. Đối với đơn cụ thể, bot hướng khách đến chi tiết đơn để kiểm tra. Việc huấn luyện lại mô hình và thu thập lịch sử khách làm dữ liệu huấn luyện nằm ngoài phạm vi thay đổi.
+
+Bot giữ tiêu chí trong phiên, hiểu câu trả lời ngắn, thay đổi số người, phòng và đêm, ngày tương đối, ngân sách mỗi đêm hoặc cả kỳ. Khi khách thay đổi lựa chọn, máy chủ tra lại tồn và giá. Bot dùng báo giá vừa hiển thị để trả lời câu hỏi về lựa chọn rẻ nhất và tiền cọc. Màn chào cho biết khi còn ngữ cảnh và cho phép bắt đầu lại. Các thao tác đặt, hủy và xác nhận thanh toán vẫn do luồng nghiệp vụ hiện có xử lý.
+
+Đã sửa `app/Http/Controllers/TuVanController.php`, `app/Http/Middleware/HandleInertiaRequests.php`, `app/Services/{GeminiTuVan,ThongTinTuVan,TieuChiTuVan}.php`, `resources/js/components/TroLyKhachSan.jsx`, `resources/css/tro-ly-khach-san.css`, `tests/Feature/TuVanTest.php` và `docs/PROGRESS.md`.
+
+`npm.cmd run build` thành công. Một lượt kiểm thử chạy đồng thời lúc Vite thay manifest bị lỗi thiếu manifest. Chạy lại sau khi dựng xong bằng `php artisan test --compact --colors=never tests/Feature/TuVanTest.php` đạt 22 ca với 280 kiểm chứng. `php artisan test --compact --colors=never` trên MySQL thử nghiệm đạt 186 ca với 3.940 kiểm chứng. `vendor/bin/pint.bat --test` trên 6 tệp PHP và `git diff --check` đạt.
+
+Đã dùng Chrome qua Playwright ở 390 px và 1440 px, kiểm tra sáng và tối với dữ liệu giả. Đã thử hỏi báo giá, gửi biểu mẫu, đổi ngày, hỏi tiếp tiền cọc, xử lý ngày sai, tải lại và xóa ngữ cảnh. Hai lượt Gemini thật qua ứng dụng đều trả HTTP 200 cho tình huống gia đình hai người lớn và một bé tìm phòng rồi hỏi nhận phòng sớm. Đã thử riêng khi thiếu khóa. Dữ liệu mô phỏng được hoàn tác, các tệp và phiên thử đã được dọn. Câu hỏi ngoài các tình huống đã nhận diện vẫn phụ thuộc khả năng và hạn mức của Gemini.
+
+### Trợ lý khách sạn · Giữ hội thoại khi chuyển trang · 22/12/2026
+
+Đã kiểm tra trên local. Laravel lưu 20 lượt hỏi đáp gần nhất theo phiên và chủ sở hữu, tách riêng 4 lượt ngữ cảnh dành cho Gemini. Khi mở khung chat trên trang khác hoặc sau khi tải lại, giao diện gọi GET /tu-van/lich-su để khôi phục tin nhắn, thẻ báo giá và tiêu chí tìm kiếm đã gửi. Chỉ khôi phục được phần chữ còn lưu của các phiên trước bản cập nhật. Giá cũ là giá lúc tra cứu. Trang chi tiết kiểm tra lại giá và tồn phòng. Bắt đầu lại xóa lịch sử và ngữ cảnh.
+
+Tệp cập nhật gồm routes/web.php, app/Http/Controllers/TuVanController.php, app/Http/Middleware/HandleInertiaRequests.php, resources/js/components/TroLyKhachSan.jsx, tests/Feature/TuVanTest.php và docs/PROGRESS.md.
+
+Đã chạy npm.cmd run build, php artisan test --compact --colors=never tests/Feature/TuVanTest.php (25 ca, 342 kiểm chứng), php artisan test --compact --colors=never (189 ca, 4.002 kiểm chứng trên MySQL test), Pint cho controller, middleware và test, php -l routes/web.php. Đều đạt. Chrome qua Playwright ở 390 px sáng và 1440 px tối đã kiểm tra tìm Family 4 khách, mở chi tiết từ thẻ, tải lại, hỏi tiền cọc, đặt lại hội thoại, quay lại và khôi phục biểu mẫu ngày sai. Đã kiểm tra chuyển từ khách vãng lai sang tài khoản Thường, chuyển trang qua menu, thử lại khi tải lịch sử lỗi, đăng xuất và vào tài khoản VIP. Không gọi Gemini thật để khôi phục lịch sử. Chưa thử trên thiết bị di động vật lý.
+
+### Trợ lý khách sạn · So sánh chi phí khi chia phòng · 22/12/2026
+
+Đã kiểm tra trên local. Với yêu cầu tìm phòng rẻ hơn, máy chủ tra lại tồn và báo giá sau giảm cho cả nhóm. Chỉ so sánh với báo giá trước khi cùng ngày ở và số khách. Nếu vượt ngân sách, trợ lý nêu mức thấp nhất và khoản chênh, giữ giới hạn cũ và cho phép khách tìm lại theo tổng mới. Khi chưa đồng ý, không đưa thẻ đặt phòng vượt mức. Vẫn áp dụng quy tắc các phòng cùng loại và chia đều khách.
+
+Tệp cập nhật gồm app/Http/Controllers/TuVanController.php, resources/js/components/TroLyKhachSan.jsx, tests/Feature/TuVanTest.php và docs/PROGRESS.md.
+
+Đã chạy npm.cmd run build, php artisan test --compact --colors=never tests/Feature/TuVanTest.php (29 ca, 415 kiểm chứng), php artisan test --compact --colors=never (193 ca, 4.075 kiểm chứng trên MySQL test), Pint cho controller và test. Đều đạt. Chrome qua Playwright 390 px sáng và 1440 px tối đã kiểm tra 4 khách từ 23 đến 26/12/2026, chuyển từ Family sang 2 Standard, tiết kiệm 900.000 ₫, vượt 600.000 ₫ khi giới hạn 3 triệu. Đã thử tải lại, chấp nhận ngân sách mới, mở chi tiết, không đủ phòng và giả lập lỗi 503. Khi chạy liên tục gặp giới hạn 429, đã chạy lại thành công sau khi hết thời gian chờ. Không gọi Gemini thật cho phép so sánh này. Chưa thử trên thiết bị di động vật lý.
+
+### Trợ lý khách sạn · Điều chỉnh kích thước khung chat · 22/12/2026
+
+Khung neo ở góc dưới bên phải. Kéo cạnh trái, cạnh trên hoặc góc trên trái bằng chuột hay cảm ứng. Nút − và + thay đổi mỗi chiều 60 px mỗi lần trong khoảng 340 × 420 đến 680 × 800 px. Màn hình hẹp hoặc thấp ưu tiên phần hiển thị khả dụng. Lưu kích thước đã chọn trong sessionStorage của tab. Khung rộng bố trí ảnh và giá phòng cạnh nhau.
+
+Tệp cập nhật gồm resources/js/components/TroLyKhachSan.jsx, resources/js/components/useKichThuocTroLy.js, resources/js/components/BieuTuongTrangChu.jsx, resources/css/tro-ly-khach-san.css và docs/PROGRESS.md.
+
+Đã chạy npm.cmd run build và php artisan test --compact --colors=never tests/Feature/TuVanTest.php (29 ca đạt, 415 kiểm chứng). Đã kiểm tra Chrome qua Playwright ở 1440 px tối, 390 và 320 px sáng, chuyển sang 720 × 350 px và trở lại. Đã thử kéo, nút điều chỉnh, bàn phím, giới hạn hai chiều, giữ bản nháp khi đổi cỡ, đóng mở, trạng thái chào, tìm phòng, xem báo giá, chuyển trang chi tiết, tải lại, giả lập lỗi 503 khi lấy lịch sử rồi thử lại. Cảm ứng được mô phỏng trên Chrome, chưa thử với điện thoại vật lý.
+
+### Trợ lý khách sạn · Câu hỏi thường gặp và tư vấn báo giá · 23/12/2026
+
+Đã kiểm tra trên local. Kho cấu hình hiện có 24 chủ đề và 154 cụm từ, gồm cả chủ đề chưa có thông tin xác nhận. Bổ sung ví dụ tiếng Việt trong hướng dẫn Gemini và tính toán tại máy chủ theo mục đích hỏi. Khi tra phòng, hệ thống so sánh tổng tiền, cách chia nhóm và tiện nghi theo danh mục. Có thể hỏi tiếp tiền bình quân, chênh lệch, cọc và tiền phòng sau cọc. Giới hạn ngữ cảnh theo phiên, không huấn luyện lại mô hình hay thu thập hội thoại để huấn luyện. Khi chỉ đổi ngày, không tự gán ngân sách 0 từ phản hồi Gemini.
+
+Để bổ sung nội dung, cập nhật tu_khoa và noi_dung trong config/tu_van.php theo thông tin lễ tân xác nhận. Chủ đề chưa rõ giữ nội dung trống để hướng khách tới lễ tân. Bổ sung câu mẫu trong tests/Feature/CauHoiTuVanTest.php và chạy php artisan test --compact --colors=never --filter=TuVanTest. Giá, giờ, tồn phòng, tỷ lệ cọc và phí hủy tiếp tục dùng dữ liệu nghiệp vụ tương ứng.
+
+Tệp thay đổi gồm config/tu_van.php, app/Http/Controllers/TuVanController.php, app/Services/GeminiTuVan.php, app/Services/ThongTinTuVan.php, app/Services/TieuChiTuVan.php, app/Services/TuVanBaoGia.php, tests/Feature/CauHoiTuVanTest.php, tests/Feature/TuVanTest.php và docs/PROGRESS.md.
+
+Đã chạy php artisan test --compact --colors=never --filter=TuVanTest (84 ca, 799 kiểm chứng, gồm 49 cách hỏi khi không có AI), php artisan test --compact --colors=never (248 ca, 4.459 kiểm chứng trên MySQL test) và Pint --test cho các tệp PHP trên. Đều đạt. Chrome qua Playwright ở 1440 px và 390 px đã thử với Gemini thật, dùng câu mẫu tự soạn, kiểm tra hỏi đổi ngày, Standard và Deluxe, tiền mỗi người, cọc và tiền còn lại, nhận sớm, xếp phòng cạnh nhau và gửi xe. Không thử trên điện thoại vật lý.

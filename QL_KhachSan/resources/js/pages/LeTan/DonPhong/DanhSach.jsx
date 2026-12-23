@@ -1,3 +1,4 @@
+import ONhap from '../../../components/ONhap';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { useXacNhan } from '../../../components/XacNhanThaoTac';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
@@ -28,8 +29,7 @@ function XuLySuCo({ id }) {
             form.post(`/quan-tri/bao-hong/${id}/xu-ly`, { preserveScroll: true });
         }
     }}><label htmlFor={`ket-qua-${id}`} className="form-label">Kết quả xử lý sự cố nhẹ hoặc lịch đã hủy</label>
-        <input id={`ket-qua-${id}`} required minLength={5} maxLength={2000} className="form-control mb-2" value={form.data.ket_qua} onChange={e => form.setData('ket_qua', e.target.value)} />
-        {form.errors.ket_qua && <p className="text-danger" role="alert">{form.errors.ket_qua}</p>}
+        <ONhap label="Kết quả xử lý sự cố" error={form.errors.ket_qua} id={`ket-qua-${id}`} required minLength={5} maxLength={2000} className="form-control mb-2" value={form.data.ket_qua} onChange={e => form.setData('ket_qua', e.target.value)} />
         <button className="btn btn-outline-success btn-sm" disabled={form.processing}>Ghi nhận đã xử lý</button>
     </form>;
 }

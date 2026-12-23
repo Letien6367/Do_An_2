@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\PhiHuyVaKhongDen;
 use App\Services\SoThuTaiQuay;
+use App\Services\XuLyHuyDon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -41,31 +41,19 @@ class SoThuTaiQuayController extends Controller
         $total = (int) DB::table('chi_tiet_dat_phong as d')->join('dem_luu_tru as n', 'n.chi_tiet_dat_phong_id', '=', 'd.id')
             ->where('d.phieu_dat_phong_id', $phieu)
             ->selectRaw('COALESCE(SUM(n.gia_goc - n.tien_giam_theo_hang - n.tien_giam_khuyen_mai), 0) as tong')->value('tong');
-        $activeRoomTotal = (int) DB::table('chi_tiet_dat_phong as d')
-            ->join('dem_luu_tru as n', 'n.chi_tiet_dat_phong_id', '=', 'd.id')
-            ->where('d.phieu_dat_phong_id', $phieu)->whereIn('n.trang_thai', ['da_o', 'da_giu_cho'])
-            ->selectRaw('COALESCE(SUM(n.gia_goc - n.tien_giam_theo_hang - n.tien_giam_khuyen_mai), 0) as tong')->value('tong');
         $ledgerData = $ledger->tongHop($phieu);
-        $invoice = DB::table('hoa_don')->where('phieu_dat_phong_id', $phieu)->first();
-        $invoiceTotal = $invoice ? (int) DB::table('chi_tiet_hoa_don')->where('hoa_don_id', $invoice->id)
-            ->selectRaw('COALESCE(SUM(so_luong * don_gia - tien_giam), 0) as tong')->value('tong') : null;
-        $servedServices = (int) DB::table('phieu_dich_vu as s')
-            ->join('chi_tiet_dat_phong as d', 'd.id', '=', 's.chi_tiet_dat_phong_id')
-            ->where('d.phieu_dat_phong_id', $phieu)->where('s.trang_thai', 'da_phuc_vu')
-            ->selectRaw('COALESCE(SUM(s.so_luong * s.don_gia), 0) as tong')->value('tong');
-        $releases = PhiHuyVaKhongDen::daChot($phieu);
-        $fees = $releases->sum('phi_da_chot');
+        $invoiceTotal = $ledger->tongHoaDon($phieu);
 
         return Inertia::render('LeTan/SoThu/ChiTiet', [
-            'daGiaiPhong' => $releases->isNotEmpty(), 'phieu' => $booking, 'tongTienPhong' => $total, 'tienPhongConHieuLuc' => $activeRoomTotal,
-            'tienDichVuDaPhucVu' => $servedServices, 'phiDaChot' => $fees,
-            'tongHoaDon' => $invoiceTotal, 'coHoaDon' => (bool) $invoice,
+            ...$ledger->chiPhiTamTinh($phieu),
+            'phieu' => $booking, 'tongTienPhong' => $total,
+            'tongHoaDon' => $invoiceTotal, 'coHoaDon' => $invoiceTotal !== null,
             'tongHop' => ['thu' => $ledgerData['thu'], 'hoan' => $ledgerData['hoan'], 'thu_rong' => $ledgerData['thu_rong']],
             'giaoDich' => $ledgerData['giao_dich'],
-        ], $this->messages(), $this->attributes());
+        ]);
     }
 
-    public function boSungDoiSoat(Request $request, int $phieu, \App\Services\XuLyHuyDon $service)
+    public function boSungDoiSoat(Request $request, int $phieu, XuLyHuyDon $service)
     {
         $service->boSungDoiSoat($phieu, $request->user()->id);
 
@@ -79,10 +67,14 @@ class SoThuTaiQuayController extends Controller
             'loai' => ['required', Rule::in(['dat_coc', 'thanh_toan'])],
             'phuong_thuc' => ['required', Rule::in(['tien_mat', 'chuyen_khoan'])],
             'so_tien' => ['required', 'integer', 'min:1', 'max:99999999999999'],
-            'ma_tham_chieu' => ['required', 'string', 'max:150'],
+            'ma_tham_chieu' => ['exclude_unless:phuong_thuc,chuyen_khoan', 'required', 'string', 'max:150'],
             'da_doi_chieu' => ['accepted'],
-        ], $this->messages(), $this->attributes());
-        $data['ma_tham_chieu'] = trim($data['ma_tham_chieu']);
+        ], $this->messages(), [
+            ...$this->attributes(),
+            'ma_tham_chieu' => 'mã giao dịch ngân hàng',
+            'da_doi_chieu' => $request->input('phuong_thuc') === 'tien_mat'
+                ? 'đã nhận đủ tiền mặt' : 'đã đối chiếu và nhận được tiền',
+        ]);
         $ledger->thu($phieu, $data, $request->user()->id);
 
         return redirect()->route('reception.ledger', $phieu)->with('status', 'Đã ghi khoản thu.');

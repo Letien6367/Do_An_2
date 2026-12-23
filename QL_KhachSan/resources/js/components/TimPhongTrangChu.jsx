@@ -1,3 +1,4 @@
+import ONhap from './ONhap';
 import { useRef, useState } from 'react';
 import Icon from './BieuTuongTrangChu';
 
@@ -10,10 +11,13 @@ function nextDay(iso) {
 function DateField({ label, name, value, min, onChange }) {
     return <label className="searchfield datefield">
         <Icon name="calendar" size={21} />
-        <span><small>{label}</small><strong>{value.split('-').reverse().join('/')}</strong></span>
+        <span>
+            <small>{label}</small>
+            <strong>{value ? value.split('-').reverse().join('/') : 'Chọn ngày'}</strong>
+            <ONhap label={`Ngày ${label.toLowerCase()}`} type="date" aria-label={label} name={name} value={value} min={min} required
+                onClick={e => e.currentTarget.showPicker?.()} onChange={e => onChange(e.target.value)} />
+        </span>
         <Icon name="chevron" size={15} />
-        <input type="date" aria-label={label} name={name} value={value} min={min} required
-            onClick={e => e.currentTarget.showPicker?.()} onChange={e => onChange(e.target.value)} />
     </label>;
 }
 

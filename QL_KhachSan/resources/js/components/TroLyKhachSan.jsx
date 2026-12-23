@@ -1,3 +1,4 @@
+import ONhap from './ONhap';
 import { useEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import axios from 'axios';
@@ -182,13 +183,13 @@ function Chat() {
                         Tìm lại với {money(suggestedBudget)} cả kỳ
                     </button>}
                     {fields.map(([key,label,type]) =>
-                        <label key={key}>{label}<input type={type} required={['start','end','guests'].includes(key)} value={criteria[key] ?? ''}
+                        <label key={key}>{label}<ONhap label={label} currency={key === budget[0]} type={type} required={['start','end','guests'].includes(key)} value={criteria[key] ?? ''}
                             min={type === 'number' ? (key === budget[0] ? 0 : 1) : undefined} maxLength={key === 'type' ? 120 : key === 'amenity' ? 100 : 50}
                             onChange={e => updateCriteria(key, e.target.value)} /></label>)}
                     <button disabled={busy}>Xem phòng trống</button>
                 </form>}
             </div>
-            <footer className="assistant-compose"><form onSubmit={e => { e.preventDefault(); if (draft.trim()) send({ action: 'message', message: draft.trim() }, draft.trim()); }}>
+            <footer className="assistant-compose"><form noValidate onSubmit={e => { e.preventDefault(); if (draft.trim()) send({ action: 'message', message: draft.trim() }, draft.trim()); }}>
                 <input ref={input} aria-label="Tin nhắn" placeholder="Hỏi An Nhiên về kỳ nghỉ của bạn…" value={draft} maxLength={600} onChange={e => setDraft(e.target.value)} />
                 <button disabled={historyState !== 'ready' || busy || !draft.trim()} aria-label="Gửi" title="Gửi tin nhắn">↑</button></form>
                 <small>Vui lòng giữ riêng thông tin cá nhân.</small>

@@ -34,6 +34,34 @@ class SoThuTaiQuay
         return ['thu' => $thu, 'hoan' => $hoan, 'thu_rong' => $thu - $hoan, 'giao_dich' => $rows];
     }
 
+    public function chiPhiTamTinh(int $bookingId): array
+    {
+        $rooms = (int) DB::table('chi_tiet_dat_phong as d')
+            ->join('dem_luu_tru as n', 'n.chi_tiet_dat_phong_id', '=', 'd.id')
+            ->where('d.phieu_dat_phong_id', $bookingId)->whereIn('n.trang_thai', ['da_o', 'da_giu_cho'])
+            ->sum(DB::raw('n.gia_goc - n.tien_giam_theo_hang - n.tien_giam_khuyen_mai'));
+        $services = (int) DB::table('phieu_dich_vu as s')
+            ->join('chi_tiet_dat_phong as d', 'd.id', '=', 's.chi_tiet_dat_phong_id')
+            ->where('d.phieu_dat_phong_id', $bookingId)->where('s.trang_thai', 'da_phuc_vu')
+            ->sum(DB::raw('s.so_luong * s.don_gia'));
+        $releases = PhiHuyVaKhongDen::daChot($bookingId);
+        $fees = $releases->sum('phi_da_chot');
+
+        return [
+            'daGiaiPhong' => $releases->isNotEmpty(), 'tienPhongConHieuLuc' => $rooms,
+            'tienDichVuDaPhucVu' => $services, 'phiDaChot' => $fees,
+            'tongTamTinh' => $rooms + $services + $fees,
+        ];
+    }
+
+    public function tongHoaDon(int $bookingId): ?int
+    {
+        $invoiceId = DB::table('hoa_don')->where('phieu_dat_phong_id', $bookingId)->value('id');
+
+        return $invoiceId === null ? null : (int) DB::table('chi_tiet_hoa_don')->where('hoa_don_id', $invoiceId)
+            ->sum(DB::raw('so_luong * don_gia - tien_giam'));
+    }
+
     public function thu(int $bookingId, array $data, int $actorId): int
     {
         if ((int) $data['so_tien'] <= 0) {
@@ -46,11 +74,16 @@ class SoThuTaiQuay
                 if (! $booking) {
                     $this->loi('Không tìm thấy phiếu đặt phòng.');
                 }
+                $cash = $data['phuong_thuc'] === 'tien_mat';
+                $reference = $cash ? null : trim($data['ma_tham_chieu'] ?? '');
+                if ($reference === '') {
+                    throw ValidationException::withMessages(['ma_tham_chieu' => 'Vui lòng nhập mã giao dịch ngân hàng.']);
+                }
                 $old = DB::table('giao_dich_thanh_toan')->where('ma_yeu_cau_giao_dich', $data['ma_yeu_cau_giao_dich'])->first();
                 if ($old) {
                     if ((int) $old->phieu_dat_phong_id !== $bookingId || $old->loai !== $data['loai']
                         || $old->phuong_thuc !== $data['phuong_thuc'] || (int) $old->so_tien !== (int) $data['so_tien']
-                        || $old->ma_tham_chieu !== $data['ma_tham_chieu'] || $old->trang_thai !== 'thanh_cong') {
+                        || (! $cash && $old->ma_tham_chieu !== $reference) || $old->trang_thai !== 'thanh_cong') {
                         $this->loi('Mã yêu cầu đã được dùng với nội dung khác.');
                     }
 
@@ -59,32 +92,34 @@ class SoThuTaiQuay
                 if (in_array($booking->trang_thai, ['cho_xu_ly', 'cho_xac_nhan', 'het_han'], true)) {
                     $this->loi('Phiếu này không nhận thu tại quầy ở trạng thái hiện tại.');
                 }
-                $invoice = DB::table('hoa_don')->where('phieu_dat_phong_id', $bookingId)->first();
-                if ($invoice || in_array($booking->trang_thai, ['da_huy', 'khong_den', 'da_hoan_tat'], true)) {
-                    if (! $invoice || $data['loai'] !== 'thanh_toan') {
-                        $this->loi('Vui lòng lập hóa đơn và chọn thanh toán phần còn thiếu.');
-                    }
-                    $total = (int) DB::table('chi_tiet_hoa_don')->where('hoa_don_id', $invoice->id)
-                        ->selectRaw('COALESCE(SUM(so_luong * don_gia - tien_giam), 0) as tong')->value('tong');
-                    $due = $total - $this->tongHop($bookingId)['thu_rong'];
-                    if ((int) $data['so_tien'] > $due) {
-                        $this->loi('Số tiền thu vượt khoản còn thiếu trên hóa đơn.');
-                    }
+                $invoiceTotal = $this->tongHoaDon($bookingId);
+                if (($invoiceTotal !== null && $data['loai'] !== 'thanh_toan')
+                    || ($invoiceTotal === null && in_array($booking->trang_thai, ['da_huy', 'khong_den', 'da_hoan_tat'], true))) {
+                    $this->loi('Vui lòng lập hóa đơn và chọn thanh toán phần còn thiếu.');
                 }
-                $provider = $data['phuong_thuc'] === 'tien_mat' ? 'bien_nhan_tien_mat' : 'ngan_hang_tai_quay';
-                if (DB::table('giao_dich_thanh_toan')->where('nha_cung_cap', $provider)
-                    ->where('ma_tham_chieu', $data['ma_tham_chieu'])->exists()) {
+                $total = $invoiceTotal ?? $this->chiPhiTamTinh($bookingId)['tongTamTinh'];
+                $due = $total - $this->tongHop($bookingId)['thu_rong'];
+                if ((int) $data['so_tien'] > $due) {
+                    $this->loi('Số tiền thu vượt khoản còn thiếu. Có thể thu tối đa '.number_format(max(0, $due), 0, ',', '.').' đ.');
+                }
+                $provider = $cash ? 'bien_nhan_tien_mat' : 'ngan_hang_tai_quay';
+                if (! $cash && DB::table('giao_dich_thanh_toan')->where('nha_cung_cap', $provider)
+                    ->where('ma_tham_chieu', $reference)->exists()) {
                     $this->loi('Mã chứng từ đã được ghi nhận.');
                 }
                 $id = DB::table('giao_dich_thanh_toan')->insertGetId([
                     'phieu_dat_phong_id' => $bookingId, 'ma_yeu_cau_giao_dich' => $data['ma_yeu_cau_giao_dich'],
                     'loai' => $data['loai'], 'phuong_thuc' => $data['phuong_thuc'], 'nha_cung_cap' => $provider,
-                    'ma_tham_chieu' => $data['ma_tham_chieu'], 'so_tien' => $data['so_tien'],
+                    'ma_tham_chieu' => $reference, 'so_tien' => $data['so_tien'],
                     'trang_thai' => 'thanh_cong', 'thoi_diem_thanh_toan' => now('UTC'), 'nguoi_ghi_nhan_id' => $actorId,
                 ]);
+                if ($cash) {
+                    $reference = sprintf('PT%06d', $id);
+                    DB::table('giao_dich_thanh_toan')->where('id', $id)->update(['ma_tham_chieu' => $reference]);
+                }
                 $this->nhatKy->ghi('thu_tien_tai_quay', 'giao_dich_thanh_toan', $id, $actorId, [],
                     ['loai' => $data['loai'], 'phuong_thuc' => $data['phuong_thuc'], 'so_tien' => $data['so_tien'],
-                        'ma_tham_chieu' => $data['ma_tham_chieu']], $bookingId);
+                        'ma_tham_chieu' => $reference], $bookingId);
 
                 return $id;
             }, 3);

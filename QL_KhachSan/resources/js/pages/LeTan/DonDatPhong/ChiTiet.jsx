@@ -1,3 +1,4 @@
+import ONhap from '../../../components/ONhap';
 import { useXacNhan } from '../../../components/XacNhanThaoTac';
 import { Link, useForm, usePage } from "@inertiajs/react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
@@ -22,10 +23,10 @@ function XuLyPhong({ bookingId, room }) {
                 <option value="huy_theo_khach">Hủy theo yêu cầu khách</option><option value="huy_tu_khach_san">Khách sạn chủ động hủy</option>
                 {room.co_the_khong_den && <option value="khong_den">Khách không đến</option>}
             </select></label>
-            {!absent && <label className="d-block my-2">Lý do<textarea className="form-control" required maxLength={1000} value={form.data.ly_do} onChange={e => form.setData('ly_do', e.target.value)} /></label>}
+            {!absent && <label className="d-block my-2">Lý do<ONhap as="textarea" label="Lý do hủy phòng" error={form.errors.ly_do} className="form-control" required maxLength={1000} value={form.data.ly_do} onChange={e => form.setData('ly_do', e.target.value)} /></label>}
             <p>{absent ? 'Tiền cọc giữ lại cho phòng này' : 'Phí dự kiến cho phòng này'} <strong>{tien(fee)}</strong></p>
             <button disabled={form.processing} className="btn btn-sm btn-outline-danger">Xác nhận xử lý phòng</button>
-            {Object.entries(form.errors).map(([field, error]) => field !== 'yeu_cau' && <p key={field} role="alert">{error}</p>)}
+            {Object.entries(form.errors).map(([field, error]) => field !== 'yeu_cau' && field !== 'ly_do' && <p key={field} role="alert">{error}</p>)}
         </form></details>;
 }
 
@@ -66,10 +67,10 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
                     </select></label>}
                 {decision.data.hanh_dong && decision.data.hanh_dong !== "xac_nhan" && <>
                     <label htmlFor="booking-reason">Lý do hiển thị cho khách</label>
-                    <textarea id="booking-reason" required maxLength={1000} className="form-control mb-2" value={decision.data.ly_do} onChange={e => decision.setData("ly_do", e.target.value)} />
+                    <ONhap as="textarea" label={pending ? "Lý do từ chối đơn" : "Lý do hủy đơn"} error={decision.errors.ly_do} id="booking-reason" required maxLength={1000} className="form-control mb-2" value={decision.data.ly_do} onChange={e => decision.setData("ly_do", e.target.value)} />
                     <p>{decision.data.hanh_dong === "huy_theo_khach" ? `Phí hủy dự kiến theo chính sách: ${tien(phiHuyTheoKhach)}.` : "Khách sạn chịu trách nhiệm, phí hủy bằng 0."} Kiểm tra khoản hoàn trong sổ thu.</p>
                 </>}
-                {Object.entries(decision.errors).map(([field, error]) => field !== 'yeu_cau' && <p key={field} role="alert" className="text-danger">{error}</p>)}
+                {Object.entries(decision.errors).map(([field, error]) => field !== 'yeu_cau' && field !== 'ly_do' && <p key={field} role="alert" className="text-danger">{error}</p>)}
                 {decision.data.hanh_dong && <button className="btn btn-danger" disabled={decision.processing}>{pending ? "Xác nhận từ chối" : "Xác nhận hủy đơn"}</button>}
             </form>
         </section>}
@@ -117,8 +118,7 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
             {danhGia.so_sao && <section className="work-panel mt-4"><h2 className="h5">Đánh giá của khách</h2><p>{danhGia.so_sao}/5 sao · {danhGia.binh_luan || 'Không có bình luận'}</p>
                 {danhGia.noi_dung_phan_hoi && <p>Phản hồi hiện tại: {danhGia.noi_dung_phan_hoi}</p>}
                 {canReply && <form onSubmit={e => { e.preventDefault(); reply.post(`/quan-tri/don-dat-phong/${p.id}/phan-hoi`); }}><label className="form-label" htmlFor="phan_hoi">Phản hồi của quản trị viên</label>
-                    <textarea id="phan_hoi" className="form-control mb-2" maxLength="2000" value={reply.data.noi_dung_phan_hoi} onChange={e => reply.setData('noi_dung_phan_hoi', e.target.value)} />
-                    {reply.errors.noi_dung_phan_hoi && <p className="text-danger" role="alert">{reply.errors.noi_dung_phan_hoi}</p>}
+                    <ONhap as="textarea" label="Nội dung phản hồi" error={reply.errors.noi_dung_phan_hoi} id="phan_hoi" className="form-control mb-2" maxLength="2000" value={reply.data.noi_dung_phan_hoi} onChange={e => reply.setData('noi_dung_phan_hoi', e.target.value)} />
                     <button className="btn btn-outline-success" disabled={reply.processing}>Lưu phản hồi</button></form>}</section>}
         </div></div>
     </NhanVienLayout>;

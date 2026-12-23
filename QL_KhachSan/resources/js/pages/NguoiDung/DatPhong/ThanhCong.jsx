@@ -1,3 +1,4 @@
+import ONhap from '../../../components/ONhap';
 import { useXacNhan } from '../../../components/XacNhanThaoTac';
 import { Link, useForm } from "@inertiajs/react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
@@ -151,7 +152,7 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                 {phieu.so_sao ? <><p>{phieu.so_sao}/5 sao · {phieu.binh_luan || 'Không có bình luận'}</p>{phieu.noi_dung_phan_hoi && <p>Khách sạn phản hồi: {phieu.noi_dung_phan_hoi}</p>}</> :
                     <form onSubmit={e => { e.preventDefault(); review.post(`/dat-phong/${phieu.ma}/danh-gia`); }}>
                         <label className="form-label" htmlFor="so_sao">Số sao</label><select id="so_sao" className="form-select mb-2" value={review.data.so_sao} onChange={e => review.setData('so_sao', e.target.value)}>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} sao</option>)}</select>
-                        <label className="form-label" htmlFor="binh_luan">Bình luận</label><textarea id="binh_luan" className="form-control mb-2" maxLength="2000" value={review.data.binh_luan} onChange={e => review.setData('binh_luan', e.target.value)} />
+                        <label className="form-label" htmlFor="binh_luan">Bình luận</label><ONhap as="textarea" label="Bình luận" id="binh_luan" className="form-control mb-2" maxLength="2000" value={review.data.binh_luan} onChange={e => review.setData('binh_luan', e.target.value)} />
                         {Object.values(review.errors).map((error, i) => <p key={i} className="text-danger" role="alert">{error}</p>)}<button className="btn btn-success" disabled={review.processing}>Gửi đánh giá</button></form>}</section>}
             {phieu.phong.length > 0 && <section className="work-panel mb-4"><h2 className="h5">Đặt lại</h2><p>Xem giá và chỗ hiện tại cho ngày mai, sau đó bạn có thể chọn ngày khác. Chưa tạo đơn mới ở bước này.</p>
                 {phieu.phong.map(room => room.loai_dang_mo_ban ? <Link key={room.id} className="btn btn-outline-success btn-sm me-2 mb-2" href={`/phong/${room.loai_phong_id}?ngay_nhan=${ngayDatLai}&ngay_tra=${ngayTraDatLai}&so_phong=1&so_khach=${room.so_khach}`}>Xem lại {room.ten_loai_phong}</Link>

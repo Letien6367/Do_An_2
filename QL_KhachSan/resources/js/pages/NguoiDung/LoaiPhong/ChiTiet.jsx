@@ -1,3 +1,4 @@
+import ONhap from '../../../components/ONhap';
 import { Link, useForm } from "@inertiajs/react";
 import { useState } from "react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
@@ -86,12 +87,12 @@ export default function ChiTiet({
                             stay.get(`/phong/${room.id}`, { preserveScroll: true });
                         }}>
                             <div className="row g-3">
-                                <div className="col-6"><label htmlFor="detail-checkin" className="form-label">Ngày nhận</label><input id="detail-checkin" type="date" className="form-control" required value={stay.data.ngay_nhan} onChange={e => stay.setData("ngay_nhan", e.target.value)} /></div>
-                                <div className="col-6"><label htmlFor="detail-checkout" className="form-label">Ngày trả</label><input id="detail-checkout" type="date" className="form-control" required min={stay.data.ngay_nhan || undefined} value={stay.data.ngay_tra} onChange={e => stay.setData("ngay_tra", e.target.value)} /></div>
-                                <div className="col-6"><label htmlFor="detail-count" className="form-label">Số phòng</label><input id="detail-count" type="number" className="form-control" required min="1" max="20" value={stay.data.so_phong} onChange={e => stay.setData("so_phong", e.target.value)} /></div>
-                                <div className="col-6"><label htmlFor="detail-guests" className="form-label">Khách mỗi phòng</label><input id="detail-guests" type="number" className="form-control" required min="1" max={room.so_khach_toi_da} value={stay.data.so_khach} onChange={e => stay.setData("so_khach", e.target.value)} /></div>
+                                <div className="col-6"><label htmlFor="detail-checkin" className="form-label">Ngày nhận</label><ONhap label="Ngày nhận phòng" error={stay.errors.ngay_nhan} id="detail-checkin" type="date" className="form-control" required value={stay.data.ngay_nhan} onChange={e => stay.setData("ngay_nhan", e.target.value)} /></div>
+                                <div className="col-6"><label htmlFor="detail-checkout" className="form-label">Ngày trả</label><ONhap label="Ngày trả phòng" error={stay.errors.ngay_tra} id="detail-checkout" type="date" className="form-control" required min={stay.data.ngay_nhan || undefined} value={stay.data.ngay_tra} onChange={e => stay.setData("ngay_tra", e.target.value)} /></div>
+                                <div className="col-6"><label htmlFor="detail-count" className="form-label">Số phòng</label><ONhap label="Số phòng" error={stay.errors.so_phong} id="detail-count" type="number" className="form-control" required min="1" max="20" value={stay.data.so_phong} onChange={e => stay.setData("so_phong", e.target.value)} /></div>
+                                <div className="col-6"><label htmlFor="detail-guests" className="form-label">Khách mỗi phòng</label><ONhap label="Số khách mỗi phòng" error={stay.errors.so_khach} id="detail-guests" type="number" className="form-control" required min="1" max={room.so_khach_toi_da} value={stay.data.so_khach} onChange={e => stay.setData("so_khach", e.target.value)} /></div>
                             </div>
-                            {Object.values(stay.errors).map((message, index) => <p key={index} role="alert" className="text-danger mt-2">{message}</p>)}
+                            {Object.entries(stay.errors).map(([field, message]) => !['ngay_nhan', 'ngay_tra', 'so_phong', 'so_khach'].includes(field) && <p key={field} role="alert" className="text-danger mt-2">{message}</p>)}
                             <button className="btn btn-outline-success w-100 mt-3" disabled={stay.processing}>{stay.processing ? "Đang kiểm tra…" : "Kiểm tra phòng trống và giá"}</button>
                         </form>
                         {ketQua && quoteMatches && (

@@ -1,3 +1,4 @@
+import ONhap from '../../components/ONhap';
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import { DotDenKeTiep, hienNgay, LichKeTiep } from '../../components/LichXepPhong';
@@ -143,9 +144,12 @@ export default function TrangChu({ taiKhoan, capNhat, ngay, dotDenKeTiep, phong,
                             <h2>Tra cứu đơn</h2>
                             <form className="shift-search" method="get" action={orders} role="search">
                                 <input type="hidden" name="che_do" value="tat_ca" />
-                                <input className="form-control" name="tim" aria-label="Mã đơn, tên hoặc số điện thoại"
-                                    placeholder="Mã đơn, tên hoặc số điện thoại" maxLength={100} required pattern=".*\S.*" />
-                                <button className="btn btn-success" aria-label="Tìm đơn"><Icon name="search" /></button>
+                                <div className="flex-grow-1">
+                                    <ONhap label="Mã đơn, tên hoặc số điện thoại" className="form-control" name="tim" aria-label="Mã đơn, tên hoặc số điện thoại"
+                                        placeholder="Mã đơn, tên hoặc số điện thoại" maxLength={100} required pattern=".*\S.*"
+                                        patternError="Vui lòng nhập mã đơn, tên hoặc số điện thoại." />
+                                </div>
+                                <button className="btn btn-success align-self-start" aria-label="Tìm đơn"><Icon name="search" /></button>
                             </form>
                         </section>
                         <section className="work-panel shift-tasks">

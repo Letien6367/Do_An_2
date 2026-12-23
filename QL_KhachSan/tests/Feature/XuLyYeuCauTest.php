@@ -339,6 +339,8 @@ class XuLyYeuCauTest extends TestCase
             })->missing('hoatDong')->missing('tongQuan.thuc_thu_hom_nay'));
 
         $this->get('/le-tan/bang-phong')->assertInertia(fn ($page) => $page
+            ->where('khachDen.total', 2)->where('khachDi.total', 1)->where('khachDi.data.0.id', $out[0])
+            ->where('lichSu.total', 0)
             ->where('phong', function ($list) use ($rooms, $leaving, $arriving) {
                 $item = collect($list)->firstWhere('id', $rooms[0]->id);
 
@@ -347,6 +349,8 @@ class XuLyYeuCauTest extends TestCase
             }));
         DB::table('chi_tiet_dat_phong')->where('id', $out[0])->update(['thoi_diem_tra_phong' => now('UTC')]);
         $this->get('/le-tan/bang-phong')->assertInertia(fn ($page) => $page
+            ->where('khachDen.total', 2)->where('khachDi.total', 0)->where('lichSu.total', 1)
+            ->where('lichSu.data.0.id', $out[0])->where('lichSu.data.0.gio_tra', '00:30:00')
             ->where('phong', fn ($list) => collect($list)->firstWhere('id', $rooms[0]->id)['tinh_trang_luu_tru'] === 'da_xep'));
         DB::table('phong')->where('id', $rooms[1]->id)->update(['dang_hoat_dong' => false]);
         $this->get('/le-tan')->assertInertia(fn ($page) => $page
@@ -1120,13 +1124,15 @@ class XuLyYeuCauTest extends TestCase
         $this->assertSame('da_hoan_tat', DB::table('phieu_dat_phong')->find($booking)->trang_thai);
         $this->assertSame(2, DB::table('cong_viec_phong')->whereIn('phong_id', $rooms)->where('loai', 'don_phong')->count());
         $this->get('/le-tan/bang-phong')->assertInertia(fn ($page) => $page
-            ->where('khachDen.total', 2)->where('khachDi.total', 2)->has('chuaXep', 0)
+            ->where('khachDen.total', 0)->where('khachDi.total', 0)->has('chuaXep', 0)
+            ->where('lichSu.total', 2)->where('lichSu.data', fn ($list) => collect($list)->pluck('id')->sort()->values()->all() === $details
+                && collect($list)->every(fn ($row) => $row['gio_nhan'] === '15:00:00' && $row['gio_tra'] === '15:00:00'))
             ->where('phong', fn ($list) => collect($list)->whereIn('id', $rooms)
                 ->every(fn ($room) => ! $room['dang_o'] && ! $room['da_xep'] && ! $room['trong_sach']
                     && $room['trang_thai_ve_sinh'] === 'can_don')));
         $this->travelTo(CarbonImmutable::parse('2026-12-11 09:00:00', 'Asia/Ho_Chi_Minh'));
         $this->get('/le-tan/bang-phong?ngay=2026-12-10')->assertInertia(fn ($page) => $page
-            ->where('khachDen.total', 2)->where('khachDi.total', 2)->where('dotDenKeTiep', null));
+            ->where('khachDen.total', 0)->where('khachDi.total', 0)->where('lichSu.total', 2)->where('dotDenKeTiep', null));
     }
 
     public function test_cancel_booking_also_cancels_pending_services_and_cannot_mark_them_served(): void

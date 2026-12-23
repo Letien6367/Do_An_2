@@ -1,3 +1,4 @@
+import ONhap from '../../components/ONhap';
 import { useEffect, useState } from 'react';
 import { Link, useForm, usePage } from '@inertiajs/react';
 import MatKhauLayout from '../../layouts/MatKhauLayout';
@@ -33,10 +34,12 @@ export default function XacMinhOtp({ email, giayCho = 0 }) {
         <p className="text-break">Nhập mã 6 chữ số trong email mới nhất gửi đến <strong>{email}</strong>. Mã có hiệu lực 10 phút.</p>
         <form onSubmit={submit}>
             <label className="form-label" htmlFor="otp">Mã OTP</label>
-            <input className="form-control" id="otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code"
-                required pattern="[0-9]{6}" maxLength={6} value={form.data.otp} onChange={e => form.setData('otp', e.target.value)}
-                aria-invalid={Boolean(form.errors.otp)} aria-describedby={form.errors.otp ? 'otp-error' : undefined} />
-            {form.errors.otp && <p id="otp-error" role="alert" className="text-danger">{form.errors.otp}</p>}
+            <ONhap label="Mã OTP" patternError="Mã OTP phải gồm đúng 6 chữ số." error={form.errors.otp}
+                className="form-control" id="otp" name="otp" type="text" inputMode="numeric" autoComplete="one-time-code"
+                required pattern="[0-9]{6}" maxLength={6} value={form.data.otp} onChange={e => {
+                    form.clearErrors('otp');
+                    form.setData('otp', e.target.value);
+                }} />
             <button className="btn btn-success w-100 mt-3" disabled={form.processing || resend.processing}>Xác minh mã</button>
         </form>
         <p className="small mt-3">{remaining > 0 ? `Có thể gửi lại mã sau ${remaining} giây.` : 'Bạn có thể yêu cầu mã mới.'}</p>

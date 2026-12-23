@@ -156,7 +156,18 @@ class T35T38Test extends TestCase
         $this->get('/le-tan/so-thu/'.$f['booking'])
             ->assertInertia(fn ($page) => $page->where('tienPhongConHieuLuc', 900000)
                 ->where('tienDichVuDaPhucVu', 200000)->where('phiDaChot', 0)
+                ->where('tongTamTinh', 1100000)
                 ->where('tongHop.thu_rong', 900000)->where('coHoaDon', false));
+
+        $url = "/le-tan/so-thu/{$f['booking']}/thu";
+        $payment = ['ma_yeu_cau_giao_dich' => 'THU-'.$f['booking'], 'loai' => 'thanh_toan',
+            'phuong_thuc' => 'tien_mat', 'so_tien' => 200000, 'da_doi_chieu' => true];
+        $this->post($url, [...$payment, 'so_tien' => 200001])->assertSessionHasErrors('giao_dich');
+        $this->post($url, [...$payment, 'so_tien' => 200001, 'phuong_thuc' => 'chuyen_khoan',
+            'ma_tham_chieu' => 'BANK-'.$f['booking']])->assertSessionHasErrors('giao_dich');
+        $this->post($url, $payment)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('giao_dich_thanh_toan', ['ma_yeu_cau_giao_dich' => $payment['ma_yeu_cau_giao_dich'],
+            'so_tien' => 200000]);
     }
 
     public function test_invoice_snapshots_nights_services_and_paid_amount_once(): void
@@ -190,6 +201,35 @@ class T35T38Test extends TestCase
         $this->actingAs($owner)->get('/hoa-don/'.$f['booking'])->assertOk();
     }
 
+    public function test_today_lists_all_checked_in_rooms_by_due_date_and_future_days_only_show_scheduled_departures(): void
+    {
+        $this->withoutVite();
+        $this->travelTo(now('Asia/Ho_Chi_Minh')->setDate(2026, 12, 8)->setTime(16, 45));
+        $staff = User::factory()->create(['vai_tro' => 'le_tan']);
+        $rooms = [];
+        foreach (['2026-12-09', '2026-12-08', '2026-12-07'] as $due) {
+            $room = $this->booking('dang_luu_tru');
+            $rooms[$due] = $room;
+            DB::table('chi_tiet_dat_phong')->where('id', $room['detail'])->update([
+                'ngay_nhan_phong' => '2026-12-06', 'ngay_tra_phong' => $due,
+                'thoi_diem_nhan_phong' => '2026-12-06 07:00:00',
+            ]);
+            $this->night($room, '2026-12-06', 'da_giu_cho');
+        }
+        $waiting = $this->booking('da_xac_nhan');
+        $this->night($waiting, '2026-12-07', 'da_giu_cho');
+        $url = '/le-tan/bang-phong';
+        $this->actingAs($staff)->get($url)->assertInertia(fn ($page) => $page
+            ->where('khachDi.total', 3)
+            ->where('khachDi.data.0.id', $rooms['2026-12-07']['detail'])
+            ->where('khachDi.data.1.id', $rooms['2026-12-08']['detail'])
+            ->where('khachDi.data.2.id', $rooms['2026-12-09']['detail']));
+        $this->get($url.'?tim='.$rooms['2026-12-09']['code'])->assertInertia(fn ($page) => $page
+            ->where('khachDi.total', 1)->where('khachDi.data.0.ngay_tra_phong', '2026-12-09'));
+        $this->get($url.'?ngay=2026-12-09')->assertInertia(fn ($page) => $page->where('khachDi.total', 2));
+        $this->get($url.'?ngay=2026-12-10')->assertInertia(fn ($page) => $page->where('khachDi.total', 0));
+    }
+
     public function test_departure_board_keeps_completed_early_checkout_and_clears_occupied_label(): void
     {
         $this->withoutVite();
@@ -200,17 +240,23 @@ class T35T38Test extends TestCase
             'thoi_diem_nhan_phong' => '2026-12-07 07:00:00',
             'thoi_diem_tra_phong' => '2026-12-07 17:30:00',
         ]);
-        $this->actingAs($staff)->get('/le-tan/bang-phong?ngay=2026-12-08')
-            ->assertInertia(fn ($page) => $page->where('khachDi.total', 1)
-                ->where('khachDi.data.0.id', $f['detail']));
+        $this->actingAs($staff)->get('/le-tan/bang-phong?ngay=2026-12-07')
+            ->assertInertia(fn ($page) => $page->where('khachDen.total', 0)->where('lichSu.total', 1)
+                ->where('lichSu.data.0.gio_nhan', '14:00:00')->where('lichSu.data.0.gio_tra', null));
+        $this->get('/le-tan/bang-phong?ngay=2026-12-08')
+            ->assertInertia(fn ($page) => $page->where('khachDi.total', 0)->where('lichSu.total', 1)
+                ->where('lichSu.data.0.id', $f['detail'])->where('lichSu.data.0.gio_nhan', null)
+                ->where('lichSu.data.0.gio_tra', '00:30:00'));
         $this->get('/le-tan/bang-phong?ngay=2026-12-09')
-            ->assertInertia(fn ($page) => $page->where('khachDi.total', 0));
+            ->assertInertia(fn ($page) => $page->where('khachDi.total', 0)->where('lichSu.total', 0));
         DB::table('chi_tiet_dat_phong')->where('id', $f['detail'])->update([
             'thoi_diem_tra_phong' => '2026-12-07 10:00:00',
         ]);
         $roomId = DB::table('dem_luu_tru')->where('chi_tiet_dat_phong_id', $f['detail'])->value('phong_duoc_xep_id');
         $this->get('/le-tan/bang-phong?ngay=2026-12-07')
-            ->assertInertia(fn ($page) => $page->where('khachDi.total', 1)
+            ->assertInertia(fn ($page) => $page->where('khachDen.total', 0)->where('khachDi.total', 0)
+                ->where('lichSu.total', 1)->where('lichSu.data.0.gio_nhan', '14:00:00')
+                ->where('lichSu.data.0.gio_tra', '17:00:00')->where('lichSu.data.0.ngay_tra_phong', '2026-12-09')
                 ->where('phong', fn ($rooms) => collect($rooms)->firstWhere('id', $roomId)['tinh_trang_luu_tru'] === 'trong'));
     }
 

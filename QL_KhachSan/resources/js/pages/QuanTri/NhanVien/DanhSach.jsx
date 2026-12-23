@@ -1,3 +1,4 @@
+import ONhap from '../../../components/ONhap';
 import Icon from '../../../components/BieuTuongTrangChu';
 import { useState } from 'react';
 import { useXacNhan } from '../../../components/XacNhanThaoTac';
@@ -19,7 +20,7 @@ export default function DanhSach({ nhanVien, boLoc }) {
             {statusError && <p className="alert alert-danger" role="alert">{statusError}</p>}
             <form onSubmit={submit} className="filter-bar">
                 <div className="row gx-3">
-                    <div className="col-md-4"><label htmlFor="tim-tai-khoan" className="form-label">Tên hoặc email</label><input id="tim-tai-khoan" className="form-control" maxLength={254} value={form.data.q} onChange={e => form.setData('q', e.target.value)} /></div>
+                    <div className="col-md-4"><label htmlFor="tim-tai-khoan" className="form-label">Tên hoặc email</label><ONhap label="Tên hoặc email" id="tim-tai-khoan" className="form-control" maxLength={254} value={form.data.q} onChange={e => form.setData('q', e.target.value)} /></div>
                     <div className="col-md-3"><TruongChon name="vai_tro" label="Vai trò" value={form.data.vai_tro}
                         onChange={e => form.setData('vai_tro', e.target.value)} error={form.errors.vai_tro}>
                         <option value="">Tất cả vai trò</option><option value="khach_hang">Khách hàng</option><option value="le_tan">Lễ tân</option><option value="quan_tri_vien">Quản trị viên</option>

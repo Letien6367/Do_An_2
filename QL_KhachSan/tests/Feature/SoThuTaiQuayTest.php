@@ -22,6 +22,8 @@ class SoThuTaiQuayTest extends TestCase
 
     private int $policy;
 
+    private int $roomType;
+
     private array $bookings = [];
 
     protected function setUp(): void
@@ -35,6 +37,8 @@ class SoThuTaiQuayTest extends TestCase
             'hang_thanh_vien_id' => DB::table('hang_thanh_vien')->where('ma', 'THUONG')->value('id')]);
         $this->policy = DB::table('chinh_sach_dat_phong')->insertGetId(['ten' => 'Thử sổ thu', 'dieu_khoan' => 'Không áp dụng',
             'so_gio_huy_mien_phi_truoc_khi_nhan' => 24, 'phan_tram_phi_huy_muon' => 50]);
+        $this->roomType = DB::table('loai_phong')->insertGetId(['ma' => 'T22-'.bin2hex(random_bytes(4)),
+            'ten' => 'Phòng thử sổ thu', 'so_khach_toi_da' => 2, 'gia_co_ban' => 1500000]);
         $this->newBooking();
         $this->newBooking();
     }
@@ -49,6 +53,10 @@ class SoThuTaiQuayTest extends TestCase
             'phan_tram_giam_theo_hang_khi_dat' => 0,
         ]);
         $this->bookings[] = $id;
+        $detail = DB::table('chi_tiet_dat_phong')->insertGetId(['phieu_dat_phong_id' => $id,
+            'loai_phong_id' => $this->roomType, 'ngay_nhan_phong' => '2026-12-23', 'ngay_tra_phong' => '2026-12-24', 'so_khach' => 1]);
+        DB::table('dem_luu_tru')->insert(['chi_tiet_dat_phong_id' => $detail, 'loai_phong_id' => $this->roomType,
+            'ngay_luu_tru' => '2026-12-23', 'gia_goc' => 1500000, 'tien_giam_khuyen_mai' => 225000]);
 
         return $id;
     }
@@ -60,6 +68,9 @@ class SoThuTaiQuayTest extends TestCase
             DB::table('giao_dich_thanh_toan')->whereIn('phieu_dat_phong_id', $this->bookings)
                 ->where('loai', 'hoan_tien')->delete();
             DB::table('giao_dich_thanh_toan')->whereIn('phieu_dat_phong_id', $this->bookings)->delete();
+            DB::table('dem_luu_tru')->where('loai_phong_id', $this->roomType)->delete();
+            DB::table('chi_tiet_dat_phong')->whereIn('phieu_dat_phong_id', $this->bookings)->delete();
+            DB::table('loai_phong')->where('id', $this->roomType)->delete();
             DB::table('phieu_dat_phong')->whereIn('id', $this->bookings)->delete();
             DB::table('chinh_sach_dat_phong')->where('id', $this->policy)->delete();
             $this->customer->delete();
@@ -74,7 +85,38 @@ class SoThuTaiQuayTest extends TestCase
     private function collectData(string $code, int $amount, string $type = 'dat_coc'): array
     {
         return ['ma_yeu_cau_giao_dich' => $code, 'loai' => $type, 'phuong_thuc' => 'tien_mat',
-            'so_tien' => $amount, 'ma_tham_chieu' => 'BN-'.$code, 'da_doi_chieu' => true];
+            'so_tien' => $amount, 'da_doi_chieu' => true];
+    }
+
+    public function test_cash_receipt_is_assigned_once_and_logged_by_the_server(): void
+    {
+        $booking = $this->bookings[0];
+        $url = "/le-tan/so-thu/$booking/thu";
+        $payment = $this->collectData('CASH', 1275000, 'thanh_toan');
+        $this->actingAs($this->staff)->post($url, [...$payment, 'da_doi_chieu' => false])
+            ->assertSessionHasErrors('da_doi_chieu');
+        $this->post($url, $payment)->assertSessionHasNoErrors();
+        $this->post($url, [...$payment, 'ma_tham_chieu' => 'NHAP-TAY'])->assertSessionHasNoErrors();
+        $row = DB::table('giao_dich_thanh_toan')->where('phieu_dat_phong_id', $booking)->sole();
+        $this->assertSame(sprintf('PT%06d', $row->id), $row->ma_tham_chieu);
+        $log = DB::table('nhat_ky_thao_tac')->where('phieu_dat_phong_id', $booking)
+            ->where('hanh_dong', 'thu_tien_tai_quay')->sole();
+        $this->assertSame($row->ma_tham_chieu, json_decode($log->noi_dung_thay_doi, true)['sau']['ma_tham_chieu']);
+        $this->post($url, $this->collectData('EXTRA', 1))->assertSessionHasErrors('giao_dich');
+    }
+
+    public function test_transfer_requires_unique_bank_reference_and_replay_checks_it(): void
+    {
+        $url = "/le-tan/so-thu/{$this->bookings[0]}/thu";
+        $payment = [...$this->collectData('TRANSFER', 300000), 'phuong_thuc' => 'chuyen_khoan'];
+        $this->actingAs($this->staff)->post($url, $payment)->assertSessionHasErrors('ma_tham_chieu');
+        $this->post($url, [...$payment, 'ma_tham_chieu' => '   '])->assertSessionHasErrors('ma_tham_chieu');
+        $payment['ma_tham_chieu'] = 'REF-1';
+        $this->post($url, $payment)->assertSessionHasNoErrors();
+        $this->post($url, $payment)->assertSessionHasNoErrors();
+        $this->post($url, [...$payment, 'ma_tham_chieu' => 'REF-2'])->assertSessionHasErrors('giao_dich');
+        $this->post($url, [...$payment, 'ma_yeu_cau_giao_dich' => 'TRANSFER2'])->assertSessionHasErrors('giao_dich');
+        $this->assertDatabaseHas('giao_dich_thanh_toan', ['ma_yeu_cau_giao_dich' => 'TRANSFER', 'ma_tham_chieu' => 'REF-1']);
     }
 
     public function test_net_amount_replay_validation_and_permissions(): void

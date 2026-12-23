@@ -1,3 +1,4 @@
+import ONhap from '../../../components/ONhap';
 import { Link } from "@inertiajs/react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
 import PhanTrang from "../../../components/PhanTrang";
@@ -26,7 +27,8 @@ export default function DanhSach({ khachHang, tim, chonKhach }) {
                     <label htmlFor="tim" className="form-label">
                         Mã đặt, tên, email hoặc số điện thoại
                     </label>
-                    <input
+                    <ONhap
+                        label="Từ khóa tìm khách"
                         id="tim"
                         name="tim"
                         className="form-control"

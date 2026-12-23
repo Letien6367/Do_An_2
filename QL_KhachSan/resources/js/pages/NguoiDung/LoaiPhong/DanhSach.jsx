@@ -1,3 +1,4 @@
+import ONhap from '../../../components/ONhap';
 import { Link } from "@inertiajs/react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import AnhPhong from "../../../components/AnhPhong";
@@ -39,7 +40,8 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                         <label htmlFor="ngay_nhan" className="form-label">
                             Ngày nhận
                         </label>
-                        <input
+                        <ONhap
+                            label="Ngày nhận phòng"
                             required
                             id="ngay_nhan"
                             name="ngay_nhan"
@@ -52,7 +54,8 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                         <label htmlFor="ngay_tra" className="form-label">
                             Ngày trả
                         </label>
-                        <input
+                        <ONhap
+                            label="Ngày trả phòng"
                             required
                             id="ngay_tra"
                             name="ngay_tra"
@@ -65,7 +68,8 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                         <label htmlFor="so_phong" className="form-label">
                             Số phòng
                         </label>
-                        <input
+                        <ONhap
+                            label="Số phòng"
                             required
                             id="so_phong"
                             name="so_phong"
@@ -80,7 +84,8 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                         <label htmlFor="so_khach" className="form-label">
                             Khách mỗi phòng
                         </label>
-                        <input
+                        <ONhap
+                            label="Số khách mỗi phòng"
                             required
                             id="so_khach"
                             name="so_khach"
@@ -95,7 +100,8 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                         <label htmlFor="gia_tu" className="form-label">
                             Tổng giá từ (₫)
                         </label>
-                        <input
+                        <ONhap
+                            label="Giá thấp nhất" currency
                             id="gia_tu"
                             name="gia_tu"
                             type="number"
@@ -108,7 +114,8 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                         <label htmlFor="gia_den" className="form-label">
                             Tổng giá đến (₫)
                         </label>
-                        <input
+                        <ONhap
+                            label="Giá cao nhất" currency
                             id="gia_den"
                             name="gia_den"
                             type="number"

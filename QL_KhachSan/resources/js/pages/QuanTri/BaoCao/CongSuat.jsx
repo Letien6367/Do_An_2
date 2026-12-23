@@ -1,3 +1,4 @@
+import ONhap from '../../../components/ONhap';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import NhanVienLayout from '../../../layouts/NhanVienLayout';
@@ -8,8 +9,8 @@ export default function CongSuat({ boLoc, congSuat, don, loaiPhoBien, khachQuayL
     const submit = event => { event.preventDefault(); router.get('/quan-tri/bao-cao/cong-suat', { tu_ngay: from, den_ngay: to }); };
     return <NhanVienLayout title="Báo cáo công suất và khách hàng" panel={false}>
         <form className="work-panel row g-3 mb-4" onSubmit={submit}>
-            <div className="col-md-5"><label className="form-label" htmlFor="tu_ngay">Từ ngày</label><input className="form-control" id="tu_ngay" type="date" value={from} onChange={e => setFrom(e.target.value)} required /></div>
-            <div className="col-md-5"><label className="form-label" htmlFor="den_ngay">Đến ngày</label><input className="form-control" id="den_ngay" type="date" value={to} onChange={e => setTo(e.target.value)} required /></div>
+            <div className="col-md-5"><label className="form-label" htmlFor="tu_ngay">Từ ngày</label><ONhap label="Ngày bắt đầu báo cáo" className="form-control" id="tu_ngay" type="date" value={from} onChange={e => setFrom(e.target.value)} required /></div>
+            <div className="col-md-5"><label className="form-label" htmlFor="den_ngay">Đến ngày</label><ONhap label="Ngày kết thúc báo cáo" className="form-control" id="den_ngay" type="date" value={to} onChange={e => setTo(e.target.value)} required /></div>
             <div className="col-md-2 d-flex align-items-end"><button className="btn btn-success w-100">Xem báo cáo</button></div>
         </form><p>Khoảng {boLoc.tu_ngay} đến hết {boLoc.den_ngay}. <Link href="/quan-tri/bao-cao/doanh-thu">Xem doanh thu và dòng tiền</Link></p>
         <div className="row g-4"><section className="col-lg-6"><div className="work-panel h-100"><h2 className="h5">Công suất phòng</h2>
