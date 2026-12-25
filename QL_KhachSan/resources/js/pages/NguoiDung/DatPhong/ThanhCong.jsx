@@ -1,6 +1,7 @@
 import ONhap from '../../../components/ONhap';
 import { useXacNhan } from '../../../components/XacNhanThaoTac';
-import { Link, useForm } from "@inertiajs/react";
+import { Link, useForm, usePage } from "@inertiajs/react";
+import DanhGia, { ChonSao } from "../../../components/DanhGia";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import { tien } from "../../../components/TomTatBaoGia";
 import YeuCauDoiHuy from "./YeuCauDoiHuy";
@@ -22,7 +23,19 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
     const confirmAction = useXacNhan();
     const withdrawal = useForm({});
     const payment = useForm({});
-    const review = useForm({ so_sao: 5, binh_luan: '' });
+    const { auth } = usePage().props;
+    const review = useForm({ so_sao: 0, binh_luan: '' });
+
+    function submitReview(event) {
+        event.preventDefault();
+        if (!review.data.so_sao) {
+            review.setError('so_sao', 'Vui lòng chọn từ 1 đến 5 sao.');
+            event.currentTarget.elements.so_sao[0].focus();
+            return;
+        }
+        review.post(`/dat-phong/${phieu.ma}/danh-gia`, { preserveScroll: true });
+    }
+
     const latest = [...phieu.thanh_toan].reverse().find(item => item.loai === 'dat_coc' && item.phuong_thuc === 'cong_thanh_toan');
     return (
         <CongKhaiLayout title={`Đơn ${phieu.ma}`}>
@@ -148,12 +161,25 @@ export default function ThanhCong({ phieu, luuTru, yeuCauDoiHuy = [], coTheGuiYe
                     ))}
                 </section>
             )}
-            {phieu.trang_thai === 'da_hoan_tat' && <section className="work-panel mb-4"><h2 className="h5">Đánh giá kỳ nghỉ</h2>
-                {phieu.so_sao ? <><p>{phieu.so_sao}/5 sao · {phieu.binh_luan || 'Không có bình luận'}</p>{phieu.noi_dung_phan_hoi && <p>Khách sạn phản hồi: {phieu.noi_dung_phan_hoi}</p>}</> :
-                    <form onSubmit={e => { e.preventDefault(); review.post(`/dat-phong/${phieu.ma}/danh-gia`); }}>
-                        <label className="form-label" htmlFor="so_sao">Số sao</label><select id="so_sao" className="form-select mb-2" value={review.data.so_sao} onChange={e => review.setData('so_sao', e.target.value)}>{[5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{n} sao</option>)}</select>
-                        <label className="form-label" htmlFor="binh_luan">Bình luận</label><ONhap as="textarea" label="Bình luận" id="binh_luan" className="form-control mb-2" maxLength="2000" value={review.data.binh_luan} onChange={e => review.setData('binh_luan', e.target.value)} />
-                        {Object.values(review.errors).map((error, i) => <p key={i} className="text-danger" role="alert">{error}</p>)}<button className="btn btn-success" disabled={review.processing}>Gửi đánh giá</button></form>}</section>}
+            {phieu.trang_thai === 'da_hoan_tat' && <section className="work-panel mb-4">
+                <h2 className="h5">Đánh giá kỳ nghỉ</h2>
+                {phieu.so_sao ? <DanhGia item={phieu} author={auth.user.ten} /> :
+                    <form onSubmit={submitReview}>
+                        <ChonSao value={review.data.so_sao} error={review.errors.so_sao} onChange={score => {
+                            review.setData('so_sao', score);
+                            review.clearErrors('so_sao');
+                        }} />
+                        <label className="form-label" htmlFor="binh_luan">Bình luận (không bắt buộc)</label>
+                        <ONhap as="textarea" label="Bình luận" id="binh_luan" className="form-control"
+                            rows={3} maxLength={2000} placeholder="Chia sẻ cảm nhận của bạn về kỳ nghỉ…"
+                            value={review.data.binh_luan} error={review.errors.binh_luan}
+                            onChange={e => review.setData('binh_luan', e.target.value)} />
+                        <p className="small text-body-secondary mt-2 text-break">
+                            Đánh giá sẽ hiển thị công khai dưới tên <strong>{auth.user.ten}</strong>.
+                        </p>
+                        <button className="btn btn-success" disabled={review.processing}>Gửi đánh giá</button>
+                    </form>}
+            </section>}
             {phieu.phong.length > 0 && <section className="work-panel mb-4"><h2 className="h5">Đặt lại</h2><p>Xem giá và chỗ hiện tại cho ngày mai, sau đó bạn có thể chọn ngày khác. Chưa tạo đơn mới ở bước này.</p>
                 {phieu.phong.map(room => room.loai_dang_mo_ban ? <Link key={room.id} className="btn btn-outline-success btn-sm me-2 mb-2" href={`/phong/${room.loai_phong_id}?ngay_nhan=${ngayDatLai}&ngay_tra=${ngayTraDatLai}&so_phong=1&so_khach=${room.so_khach}`}>Xem lại {room.ten_loai_phong}</Link>
                     : <span key={room.id} className="d-inline-block me-2 mb-2">{room.ten_loai_phong} hiện ngừng bán. <Link href="/phong">Xem loại khác</Link></span>)}</section>}

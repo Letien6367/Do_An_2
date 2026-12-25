@@ -325,20 +325,49 @@ class T35T38Test extends TestCase
         $this->assertDatabaseMissing('cong_viec_phong', ['phong_id' => $room, 'loai' => 'bao_tri']);
     }
 
+    public function test_owner_can_rate_without_a_comment_only_after_checkout(): void
+    {
+        $owner = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $f = $this->booking('dang_luu_tru', $owner);
+        $url = '/dat-phong/'.$f['code'].'/danh-gia';
+        $this->actingAs($owner)->post($url, ['so_sao' => 1])->assertSessionHasErrors('so_sao');
+        $this->assertDatabaseHas('phieu_dat_phong', ['id' => $f['booking'], 'so_sao' => null]);
+
+        DB::table('phieu_dat_phong')->where('id', $f['booking'])->update(['trang_thai' => 'da_hoan_tat']);
+        $this->post($url, ['so_sao' => 1])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('phieu_dat_phong', ['id' => $f['booking'], 'so_sao' => 1, 'binh_luan' => null]);
+    }
+
     public function test_review_once_admin_reply_and_public_deduplication(): void
     {
         $this->withoutVite();
-        $owner = User::factory()->create(['vai_tro' => 'khach_hang']);
+        $owner = User::factory()->create(['vai_tro' => 'khach_hang', 'ten' => 'Nguyễn Minh Anh']);
         $other = User::factory()->create(['vai_tro' => 'khach_hang']);
         $staff = User::factory()->create(['vai_tro' => 'le_tan']);
         $admin = User::factory()->create(['vai_tro' => 'quan_tri_vien']);
         $f = $this->booking(owner: $owner);
+        DB::table('chi_tiet_dat_phong')->insert(['phieu_dat_phong_id' => $f['booking'],
+            'loai_phong_id' => $f['type'], 'ngay_nhan_phong' => '2026-12-07', 'ngay_tra_phong' => '2026-12-09',
+            'so_khach' => 1]);
+        $this->get('/phong/'.$f['type'])->assertInertia(fn ($page) => $page->has('danhGia', 0));
         $this->actingAs($other)->post('/dat-phong/'.$f['code'].'/danh-gia', ['so_sao' => 5])->assertForbidden();
+        foreach ([0, 6] as $score) {
+            $this->actingAs($owner)->post('/dat-phong/'.$f['code'].'/danh-gia', ['so_sao' => $score])->assertSessionHasErrors('so_sao');
+        }
         $this->actingAs($owner)->post('/dat-phong/'.$f['code'].'/danh-gia', ['so_sao' => 4, 'binh_luan' => 'Phòng sạch'])->assertRedirect();
         $this->post('/dat-phong/'.$f['code'].'/danh-gia', ['so_sao' => 2])->assertSessionHasErrors('so_sao');
+        $this->actingAs($other)->post('/quan-tri/don-dat-phong/'.$f['booking'].'/phan-hoi', ['noi_dung_phan_hoi' => 'Cảm ơn'])->assertForbidden();
         $this->actingAs($staff)->post('/quan-tri/don-dat-phong/'.$f['booking'].'/phan-hoi', ['noi_dung_phan_hoi' => 'Cảm ơn'])->assertForbidden();
         $this->actingAs($admin)->post('/quan-tri/don-dat-phong/'.$f['booking'].'/phan-hoi', ['noi_dung_phan_hoi' => 'Cảm ơn'])->assertRedirect();
-        $this->get('/phong/'.$f['type'])->assertInertia(fn ($page) => $page->has('danhGia', 1)->where('danhGia.0.so_sao', 4));
+        $this->assertDatabaseHas('phieu_dat_phong', ['id' => $f['booking'], 'nguoi_phan_hoi_id' => $admin->id]);
+        $this->get('/phong/'.$f['type'])->assertInertia(fn ($page) => $page
+            ->has('danhGia', 1)
+            ->has('danhGia.0', fn ($review) => $review
+                ->where('ten_nguoi_danh_gia', $owner->ten)
+                ->where('so_sao', 4)
+                ->where('binh_luan', 'Phòng sạch')
+                ->where('noi_dung_phan_hoi', 'Cảm ơn')
+                ->has('thoi_diem_danh_gia')));
     }
 
     public function test_cancelled_booking_invoice_contains_each_committed_fee_once(): void

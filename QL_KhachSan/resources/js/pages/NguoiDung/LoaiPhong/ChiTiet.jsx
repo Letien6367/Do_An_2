@@ -3,6 +3,7 @@ import { Link, useForm } from "@inertiajs/react";
 import { useState } from "react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import AnhPhong from "../../../components/AnhPhong";
+import DanhGia from "../../../components/DanhGia";
 import TomTatBaoGia from "../../../components/TomTatBaoGia";
 
 export default function ChiTiet({
@@ -145,10 +146,11 @@ export default function ChiTiet({
                     </div>
                 </section>
             </div>
-            <section className="work-panel mt-4"><h2 className="h4">Đánh giá của khách đã lưu trú</h2>
-                {danhGia.length === 0 ? <p>Chưa có đánh giá.</p> : danhGia.map((item, index) => <div className="border-bottom py-3" key={index}>
-                    <strong>{item.so_sao}/5 sao</strong> · <small>{item.thoi_diem_danh_gia}</small><p className="mb-1">{item.binh_luan || 'Khách không để lại bình luận.'}</p>
-                    {item.noi_dung_phan_hoi && <p className="small mb-0">Khách sạn phản hồi: {item.noi_dung_phan_hoi}</p>}</div>)}</section>
+            <section className="work-panel mt-4">
+                <h2 className="h4">Đánh giá của khách đã lưu trú</h2>
+                {danhGia.length === 0 ? <p className="mb-0 text-body-secondary">Chưa có đánh giá.</p>
+                    : danhGia.map((item, index) => <DanhGia key={index} item={item} />)}
+            </section>
         </CongKhaiLayout>
     );
 }

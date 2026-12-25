@@ -1,4 +1,5 @@
 import ONhap from '../../../components/ONhap';
+import { SoSao } from '../../../components/DanhGia';
 import { useXacNhan } from '../../../components/XacNhanThaoTac';
 import { Link, useForm, usePage } from "@inertiajs/react";
 import NhanVienLayout from "../../../layouts/NhanVienLayout";
@@ -115,7 +116,9 @@ export default function ChiTiet({ phieu: p, phong, giaoDich, yeuCau, phiHuy = []
                 : ["da_hoan_tat", "da_huy", "khong_den"].includes(p.trang_thai) && <section className="work-panel"><h2 className="h5">Quyết toán</h2><p>Xem tiền phòng, dịch vụ và phí hủy trên hóa đơn. Thu hoặc hoàn tiền trong sổ thu.</p>
                     <button type="button" className="btn btn-success" disabled={invoiceForm.processing} onClick={() => invoiceForm.post(`/le-tan/don-dat-phong/${p.id}/hoa-don`)}>Lập hóa đơn</button>
                     {invoiceForm.errors.hoa_don && <p role="alert" className="text-danger">{invoiceForm.errors.hoa_don}</p>}</section>}
-            {danhGia.so_sao && <section className="work-panel mt-4"><h2 className="h5">Đánh giá của khách</h2><p>{danhGia.so_sao}/5 sao · {danhGia.binh_luan || 'Không có bình luận'}</p>
+            {danhGia.so_sao && <section className="work-panel mt-4"><h2 className="h5">Đánh giá của khách</h2>
+                <SoSao value={danhGia.so_sao} />
+                <p className="text-break">{danhGia.binh_luan || 'Không có bình luận'}</p>
                 {danhGia.noi_dung_phan_hoi && <p>Phản hồi hiện tại: {danhGia.noi_dung_phan_hoi}</p>}
                 {canReply && <form onSubmit={e => { e.preventDefault(); reply.post(`/quan-tri/don-dat-phong/${p.id}/phan-hoi`); }}><label className="form-label" htmlFor="phan_hoi">Phản hồi của quản trị viên</label>
                     <ONhap as="textarea" label="Nội dung phản hồi" error={reply.errors.noi_dung_phan_hoi} id="phan_hoi" className="form-control mb-2" maxLength="2000" value={reply.data.noi_dung_phan_hoi} onChange={e => reply.setData('noi_dung_phan_hoi', e.target.value)} />

@@ -76,7 +76,7 @@ Thay cả ba chỗ `T01` bằng mã muốn giao. Giao việc trong thư mục ch
 
 | Task | Chức năng | Cần đạt trước | Trạng thái |
 |---|---|---|---|
-| [T38](tasks/T38.md) · Đánh giá, phản hồi và đặt lại | F02 F07 | T12, T19, T34 | Chưa làm |
+| [T38](tasks/T38.md) · Đánh giá, phản hồi và đặt lại | F02 F07 | T12, T19, T34 | Đang làm · [giao diện đánh giá](#t38-sao) |
 | [T39](tasks/T39.md) · Email nhắc nhận phòng theo lịch | F04 | T27, T28 | Bỏ theo yêu cầu đồ án |
 | [T40](tasks/T40.md) · Báo cáo doanh thu và dòng tiền | F13 | T06, T35 | Đang làm · [nhật ký](#t40t42-06122026) |
 | [T41](tasks/T41.md) · Báo cáo công suất và khách hàng | F13 | T15, T20, T34 | Đang làm · [nhật ký](#t40t42-06122026) |
@@ -878,3 +878,15 @@ Tệp cập nhật gồm resources/js/components/TroLyKhachSan.jsx, resources/js
 Tệp thay đổi gồm config/tu_van.php, app/Http/Controllers/TuVanController.php, app/Services/GeminiTuVan.php, app/Services/ThongTinTuVan.php, app/Services/TieuChiTuVan.php, app/Services/TuVanBaoGia.php, tests/Feature/CauHoiTuVanTest.php, tests/Feature/TuVanTest.php và docs/PROGRESS.md.
 
 Đã chạy php artisan test --compact --colors=never --filter=TuVanTest (84 ca, 799 kiểm chứng, gồm 49 cách hỏi khi không có AI), php artisan test --compact --colors=never (248 ca, 4.459 kiểm chứng trên MySQL test) và Pint --test cho các tệp PHP trên. Đều đạt. Chrome qua Playwright ở 1440 px và 390 px đã thử với Gemini thật, dùng câu mẫu tự soạn, kiểm tra hỏi đổi ngày, Standard và Deluxe, tiền mỗi người, cọc và tiền còn lại, nhận sớm, xếp phòng cạnh nhau và gửi xe. Không thử trên điện thoại vật lý.
+
+<a id="t38-sao"></a>
+### T38 · Tên người đánh giá và chọn sao · 24/12/2026
+
+Trang loại phòng hiển thị tên hiện tại của tài khoản chủ đơn, giờ Việt Nam, số sao, bình luận và phản hồi. Nếu thiếu tên tài khoản, dùng “Khách lưu trú”. Trang đơn báo trước tên công khai và cho khách tự chọn 1–5 sao bằng chuột, cảm ứng hoặc bàn phím. Trang nhân viên dùng cùng biểu tượng sao.
+
+Tệp thay đổi gồm `app/Http/Controllers/PhongCongKhaiController.php`, `resources/js/components/DanhGia.jsx`, `resources/css/danh-gia.css`, `resources/js/pages/{NguoiDung/LoaiPhong/ChiTiet,NguoiDung/DatPhong/ThanhCong,LeTan/DonDatPhong/ChiTiet}.jsx`, `tests/Feature/T35T38Test.php`, `docs/PROGRESS.md` và [ảnh demo](demo-danh-gia/).
+
+- `php artisan test --compact --colors=never --filter="T35T38Test|PhongCongKhaiTest|DatPhongOnlineTest|QuanLyDonDatPhongTest|TimPhongTest"` đạt 32 ca, 1.107 kiểm chứng trên MySQL test. Đã kiểm tra chủ đơn, trạng thái hoàn tất, điểm ngoài phạm vi, gửi lại, bỏ trống bình luận, tên tài khoản, các trường công khai và đơn hai phòng cùng loại. Chỉ quản trị viên phản hồi được và hệ thống lưu đúng người phản hồi.
+- `npm.cmd run build`, `vendor\bin\pint.bat --test app/Http/Controllers/PhongCongKhaiController.php tests/Feature/T35T38Test.php` và `git diff --check` đạt.
+- Chrome qua Playwright ở 1200, 390 và 320 px với dữ liệu thử riêng. Đã kiểm tra danh sách trống, lỗi chưa chọn sao, xem trước, phím mũi tên, chạm cả năm mức và gửi 4 sao. Đánh giá hiện đúng trên đơn và trang phòng. Đặt lại khi hết chỗ báo không thể đặt và không tạo thêm đơn. Đã dọn dữ liệu thử.
+- Đã kiểm tra giao diện khách trên trình duyệt mô phỏng điện thoại. Chưa kiểm tra trực quan trang nhân viên và trường hợp đổi giá khi đặt lại trong lượt này.
