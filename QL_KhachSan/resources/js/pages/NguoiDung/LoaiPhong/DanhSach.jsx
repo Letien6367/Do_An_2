@@ -2,6 +2,7 @@ import ONhap from '../../../components/ONhap';
 import { Link } from "@inertiajs/react";
 import CongKhaiLayout from "../../../layouts/CongKhaiLayout";
 import AnhPhong from "../../../components/AnhPhong";
+import Icon from "../../../components/BieuTuongTrangChu";
 import PhanTrang from "../../../components/PhanTrang";
 import TomTatBaoGia, { tien } from "../../../components/TomTatBaoGia";
 
@@ -161,12 +162,13 @@ export default function DanhSach({ loaiPhong, boLoc, tienNghi }) {
                             </div>
                         </fieldset>
                     )}
-                    <div className="col-12">
+                    <div className="col-12 room-filter-actions">
                         <button className="btn btn-success" type="submit">
                             Tìm phòng
                         </button>
                         {boLoc && (
-                            <Link href="/phong" className="btn btn-link">
+                            <Link href="/phong" className="btn room-filter-reset">
+                                <Icon name="reset" size={17} />
                                 Xóa bộ lọc
                             </Link>
                         )}

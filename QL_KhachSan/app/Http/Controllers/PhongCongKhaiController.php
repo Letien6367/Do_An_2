@@ -47,12 +47,15 @@ class PhongCongKhaiController extends Controller
             'luuTru' => config('khach_san'),
             'boLoc' => $filter,
             'ketQua' => $filter ? $search->ketQua($type, $filter, $prices, $stock, $request->user()) : null,
-            'danhGia' => DB::table('phieu_dat_phong as p')->where('p.trang_thai', 'da_hoan_tat')
+            'danhGia' => DB::table('phieu_dat_phong as p')
+                ->join('khach_hang as k', 'k.id', '=', 'p.khach_hang_id')
+                ->leftJoin('nguoi_dung as n', 'n.id', '=', 'k.nguoi_dung_id')
+                ->where('p.trang_thai', 'da_hoan_tat')
                 ->whereNotNull('p.so_sao')->whereExists(fn ($q) => $q->selectRaw('1')
                 ->from('chi_tiet_dat_phong as d')->whereColumn('d.phieu_dat_phong_id', 'p.id')
                 ->where('d.loai_phong_id', $type->id))
                 ->orderByDesc('p.thoi_diem_danh_gia')->limit(10)
-                ->get(['p.so_sao', 'p.binh_luan', 'p.thoi_diem_danh_gia', 'p.noi_dung_phan_hoi']),
+                ->get(['n.ten as ten_nguoi_danh_gia', 'p.so_sao', 'p.binh_luan', 'p.thoi_diem_danh_gia', 'p.noi_dung_phan_hoi']),
         ]);
     }
 }

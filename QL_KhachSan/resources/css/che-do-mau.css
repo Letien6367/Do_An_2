@@ -115,6 +115,7 @@ html[data-bs-theme="dark"] {
     & .action-menu-item { color: var(--ink); }
     & :is(.room-detail-content > p, .action-reason) { color: var(--muted); }
     & .guest-eyebrow { color: var(--brass); }
+    & .room-filter-reset { --bs-btn-color: var(--brass); }
     & .btn-success {
         --bs-btn-color: #211c14;
         --bs-btn-bg: var(--brass);

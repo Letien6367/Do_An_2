@@ -200,6 +200,14 @@ html[data-bs-theme="dark"] .hotel-assistant {
 .hotel-assistant .assistant-compose input:focus { outline: none; }
 @media (max-width: 575px) {
     .hotel-assistant { --chat-gap: 8px; }
+    .guest-page:has(.room-filter-reset) ~ .hotel-assistant .assistant-toggle {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        justify-content: center;
+        gap: 0;
+        font-size: 0;
+    }
     .assistant-panel { height: 640px; }
     .assistant-compose input, .assistant-search input { font-size: 16px; }
 }

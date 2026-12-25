@@ -498,6 +498,28 @@ a { text-underline-offset: .2em; }
 .guest-page .home-room-card .btn { border-color: #cdbb91; color: #304a3b; background: #fcf6e9; }
 .guest-page .home-room-card .btn:hover { background: #f5ebd4; }
 .room-search-panel { background: #fffefb; box-shadow: 0 6px 24px #1b3a2c09 !important; }
+.room-filter-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.room-filter-reset {
+    --bs-btn-color: var(--forest);
+    --bs-btn-bg: color-mix(in srgb, currentColor 5%, transparent);
+    --bs-btn-border-color: color-mix(in srgb, currentColor 45%, transparent);
+    --bs-btn-hover-color: var(--bs-btn-color);
+    --bs-btn-hover-bg: color-mix(in srgb, currentColor 12%, transparent);
+    --bs-btn-hover-border-color: currentColor;
+    --bs-btn-active-color: var(--bs-btn-color);
+    --bs-btn-active-bg: color-mix(in srgb, currentColor 18%, transparent);
+    --bs-btn-active-border-color: currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+}
+.room-filter-reset:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 575px) {
+    .room-filter-actions { gap: .5rem; }
+    .room-filter-actions .btn { flex: 1 0 auto; padding-inline: .35rem; }
+    .room-filter-reset { gap: .375rem; margin-inline-end: 1rem; }
+}
 .room-detail-content > p { margin-block: 1.3rem; color: #53695c; }
 .room-detail-content > h2 { font: 400 1.65rem/1.3 var(--serif); }
 .room-detail-content > ul { display: flex; flex-wrap: wrap; gap: .55rem; list-style: none; padding: 0; }
