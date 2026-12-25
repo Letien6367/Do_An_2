@@ -890,3 +890,10 @@ Tệp thay đổi gồm `app/Http/Controllers/PhongCongKhaiController.php`, `res
 - `npm.cmd run build`, `vendor\bin\pint.bat --test app/Http/Controllers/PhongCongKhaiController.php tests/Feature/T35T38Test.php` và `git diff --check` đạt.
 - Chrome qua Playwright ở 1200, 390 và 320 px với dữ liệu thử riêng. Đã kiểm tra danh sách trống, lỗi chưa chọn sao, xem trước, phím mũi tên, chạm cả năm mức và gửi 4 sao. Đánh giá hiện đúng trên đơn và trang phòng. Đặt lại khi hết chỗ báo không thể đặt và không tạo thêm đơn. Đã dọn dữ liệu thử.
 - Đã kiểm tra giao diện khách trên trình duyệt mô phỏng điện thoại. Chưa kiểm tra trực quan trang nhân viên và trường hợp đổi giá khi đặt lại trong lượt này.
+
+### 25/12/2026 — T16 · Nút xóa bộ lọc phòng
+
+- Trang Phòng nghỉ dùng nút “Xóa bộ lọc” có viền, biểu tượng đặt lại và trạng thái khi rê chuột hoặc dùng bàn phím. Nút nằm cùng hàng với “Tìm phòng” ở cả giao diện sáng và tối.
+- Trên màn hình rộng tối đa 575 px, nút tư vấn thu gọn thành biểu tượng khi có nút xóa để tránh che thao tác.
+- `npm.cmd run build` thành công. `php artisan test --compact --colors=never --filter="TimPhongTest|PhongCongKhaiTest|TuVanTest"` đạt 86 ca với 935 kiểm chứng.
+- Đã kiểm tra trên Chrome qua Playwright ở 320, 390, 575, 576 và 1440 px. Đã thử xóa bằng chuột, dùng Enter khi không có kết quả, gửi thiếu ngày và mở lại trợ lý trên màn hình nhỏ.
